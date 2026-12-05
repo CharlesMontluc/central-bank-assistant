@@ -4,6 +4,8 @@ beautifulsoup4
 pdfplumber
 pysbd
 pandas
+pyarrow
+openpyxl
 
 # RAG
 sentence-transformers
