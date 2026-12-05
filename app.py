@@ -13,7 +13,7 @@ demo = gr.Interface(
     fn=answer,
     inputs=[
         gr.Textbox(label="Question"),
-        gr.Dropdown(["All", "Fed", "ECB", "BoE", "BoJ"], value="All", label="Central bank"),
+        gr.Dropdown(["All", "Fed", "ECB"], value="All", label="Central bank"),
     ],
     outputs=gr.Textbox(label="Answer"),
     title="Central Bank Communications Assistant",
