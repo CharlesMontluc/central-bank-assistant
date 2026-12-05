@@ -163,7 +163,11 @@ def extract_paragraphs(html: str, bank: str, doc_type: str) -> tuple[str, list[s
     if bank == "fed":
         root = soup.select_one("#article") or soup.select_one("#content") or soup.body
     else:
-        root = soup.select_one("main .section") or soup.select_one("main") or soup.body
+        # ECB pages have several "section" blocks; the text is in the one with the most paragraphs
+        # (taking the first one gave an empty document for some accounts).
+        sections = soup.select("main .section")
+        root = (max(sections, key=lambda s: len(s.find_all("p"))) if sections else None) \
+            or soup.select_one("main") or soup.body
     if root is None:
         return title, []
 
