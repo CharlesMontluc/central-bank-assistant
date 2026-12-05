@@ -7,7 +7,6 @@ Outputs, in --out (default: data/):
     raw/<bank>/<doc_id>.html   cached downloads (ignored by git)
     documents.jsonl            one line per document, with numbered paragraphs
     sentences.csv              one line per sentence (input for labelling)
-    test_docs.txt              documents held out for testing (never used for training)
 
 Usage:
     python scripts/collect.py                       # Fed + ECB, 2022-2026
@@ -18,7 +17,6 @@ from __future__ import annotations
 import argparse
 import csv
 import json
-import random
 import re
 import time
 from dataclasses import dataclass, field
@@ -200,21 +198,6 @@ def split_sentences(text: str) -> list[str]:
     return [clean(s) for s in sentences if len(s.split()) >= MIN_SENTENCE_WORDS]
 
 
-# --------------------------------------------------------------------------- test split
-
-def choose_test_docs(docs: list[Document], per_bank: int, seed: int) -> list[str]:
-    """Hold out whole documents for testing: `per_bank` per bank and document type."""
-    rng = random.Random(seed)
-    chosen: list[str] = []
-    groups: dict[tuple[str, str], list[str]] = {}
-    for doc in docs:
-        groups.setdefault((doc.bank, doc.doc_type), []).append(doc.doc_id)
-    for key in sorted(groups):
-        ids = sorted(groups[key])
-        chosen += rng.sample(ids, min(per_bank, len(ids)))
-    return sorted(chosen)
-
-
 # --------------------------------------------------------------------------- main
 
 def main() -> None:
@@ -223,9 +206,6 @@ def main() -> None:
     parser.add_argument("--start", type=int, default=2022)
     parser.add_argument("--end", type=int, default=2026)
     parser.add_argument("--out", type=Path, default=Path("data"))
-    parser.add_argument("--test-per-type", type=int, default=1,
-                        help="documents held out per bank and document type")
-    parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
     listers = {"fed": list_fed, "ecb": list_ecb}
@@ -266,14 +246,6 @@ def main() -> None:
                     writer.writerow([f"{doc.doc_id}_p{para['n']}_s{k}", doc.doc_id, doc.bank,
                                      doc.doc_type, doc.date, para["n"], sentence])
                     n_sentences += 1
-
-    test_file = args.out / "test_docs.txt"
-    if test_file.exists():
-        print(f"{test_file} already exists, keeping it (delete it to draw a new split)")
-    else:
-        test_docs = choose_test_docs(kept, args.test_per_type, args.seed)
-        test_file.write_text("\n".join(test_docs) + "\n", encoding="utf-8")
-        print(f"held out {len(test_docs)} test documents -> {test_file}")
 
     print(f"done: {len(kept)} documents, {n_sentences} sentences -> {args.out}")
 
