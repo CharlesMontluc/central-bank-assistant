@@ -120,6 +120,39 @@ def clean(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+# Paragraphs that are lists of people or page furniture, not policy text.
+BOILERPLATE_PREFIXES = (
+    "Present:", "PRESENT:", "Attendance", "Others present", "Others Present", "Alternate Members",
+    "Members of the Governing Council", "Other members of the Executive Board",
+    "Representatives of the Commission", "Release Date", "Last Update", "Reproduction is permitted",
+    "Media contacts", "Contact:", "Back to Top",
+)
+
+
+def is_boilerplate(text: str) -> bool:
+    """True for attendance lists and similar paragraphs that should not enter the corpus."""
+    if text.startswith(BOILERPLATE_PREFIXES):
+        return True
+    # Attendance entries ("Lorie K. Logan, Manager, System Open Market Account", "Mr Lane, ...")
+    # and section labels never end like a sentence; policy text always does.
+    if not re.search(r"[.?!][\"”')\]]*$", text):
+        return True
+    # Footnotes ("2. Attended Tuesday's session only."), starred notes, signature lines,
+    # the opening greeting of ECB press conferences and the hand-over to the Q&A.
+    if re.match(r"^\d+\.\s", text) or text.startswith("*") or "____" in text:
+        return True
+    if text.startswith(("Notation Vote", "Release of the next", "Good afternoon")):
+        return True
+    if "ready to take your questions" in text.lower():
+        return True
+    # Lists of names: many separators and almost no verbs in a long paragraph,
+    # e.g. "Jerome H. Powell, Chair; John C. Williams, Vice Chair; Michael S. Barr; ...".
+    separators = text.count(";") + text.count(" and ")
+    if separators >= 6 and len(re.findall(r"\b[A-Z]\. ", text)) >= 4:
+        return True
+    return False
+
+
 def extract_paragraphs(html: str, bank: str, doc_type: str) -> tuple[str, list[str]]:
     """Return (title, paragraphs) from a document page."""
     soup = BeautifulSoup(html, "html.parser")
@@ -141,12 +174,14 @@ def extract_paragraphs(html: str, bank: str, doc_type: str) -> tuple[str, list[s
         text = clean(p.get_text(" "))
         if len(text) < MIN_PARAGRAPH_CHARS:
             continue
-        if bank == "fed" and text.startswith(("For media inquiries", "Implementation Note", "Voting for")):
+        if bank == "fed" and text.startswith(("For media inquiries", "Implementation Note", "Voting for", "Voting against")):
             continue
-        paragraphs.append(text)
         # ECB statements: keep the statement, stop before the journalists' Q&A.
         if bank == "ecb" and doc_type == "statement" and "ready to take your questions" in text.lower():
             break
+        if is_boilerplate(text):
+            continue
+        paragraphs.append(text)
     return title, paragraphs
 
 
