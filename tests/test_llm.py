@@ -87,6 +87,34 @@ def test_module_refuses_to_load_when_label_equals_baseline():
     assert "LLM_BASELINE_PROVIDER" in result.stderr
 
 
+SPACE_SCRIPT = """
+from types import SimpleNamespace
+from common import llm
+response = SimpleNamespace(content=[SimpleNamespace(type="text", text="ok")], stop_reason="end_turn",
+                           stop_details=None, usage=SimpleNamespace(input_tokens=5, output_tokens=1))
+llm._anthropic_client = lambda key: SimpleNamespace(messages=SimpleNamespace(create=lambda **kwargs: response))
+print(llm.complete("ping", "answer"))
+for role in ("label", "baseline"):
+    try:
+        llm.complete("ping", role)
+    except llm.LLMConfigError as error:
+        print(role, "->", error)
+"""
+
+
+def test_space_case_only_the_answer_role_is_configured(tmp_path):
+    """On the Space only LLM_ANSWER_PROVIDER and its key exist: import and answer calls work, other roles fail clearly."""
+    env = {k: v for k, v in os.environ.items() if k not in LLM_VARS}
+    env.update({var: "" for var in LLM_VARS})  # set but empty, so a local .env cannot fill them in
+    env.update(LLM_ANSWER_PROVIDER="anthropic", ANTHROPIC_API_KEY="sk-space", LLM_LOG_PATH=str(tmp_path / "log.jsonl"))
+    result = subprocess.run([sys.executable, "-c", SPACE_SCRIPT], cwd=ROOT, env=env, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    answer, label, baseline = result.stdout.splitlines()
+    assert answer == "ok"
+    assert "LLM_LABEL_PROVIDER is not set" in label
+    assert "LLM_BASELINE_PROVIDER is not set" in baseline
+
+
 def test_role_settings_errors():
     with pytest.raises(llm.LLMConfigError, match="unknown role"):
         llm.role_settings("summary", {"LLM_ANSWER_PROVIDER": "anthropic"})
