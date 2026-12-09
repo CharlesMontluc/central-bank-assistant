@@ -36,6 +36,8 @@ SEED = 42
 N_SENTENCES = 3000
 MIN_WORDS = 8
 BATCH_SIZE = 20
+MAX_TOKENS_PER_SENTENCE = 40
+MAX_TOKENS_EXTRA = 2000   # room for reasoning models (e.g. gpt-oss), which think before the JSON
 MAX_FAILED_BATCHES = 3   # stop early on a wrong key or provider instead of looping on errors
 
 SYSTEM = ("You are an expert annotator of central bank communication. You label the monetary policy "
@@ -98,7 +100,7 @@ def label_batch(batch: list[tuple[str, str]], role: str) -> dict[str, str]:
     for attempt in (1, 2):
         try:
             return parse_answer(complete(build_prompt(batch), role=role, system=SYSTEM,
-                                         max_tokens=40 * len(batch) + 100), ids)
+                                         max_tokens=MAX_TOKENS_PER_SENTENCE * len(batch) + MAX_TOKENS_EXTRA), ids)
         except (LLMError, ValueError, json.JSONDecodeError) as error:
             print(f"  batch {ids[0]}..: attempt {attempt} failed ({str(error)[:120]})")
     return {}
