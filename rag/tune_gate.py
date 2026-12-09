@@ -91,6 +91,21 @@ def choose_end_to_end(rows: list[dict]) -> dict:
                                         "score, tuning + dev) is kept for off-topic questions", "gain": gain(floor)}
 
 
+def check_counts(rows: list[dict], t: float) -> dict:
+    """Per set: refusals by Step A and by the gate at threshold t, and traps left to the LLM."""
+    out = {}
+    for s in ("tuning", "dev"):
+        part = [r for r in rows if r["set"] == s]
+        gated = [r for r in part if not r["step_a_refusal"]]
+        out[s] = {"step_a_refusals_answerable": sum(r["step_a_refusal"] for r in part if r["answerable"]),
+                  "step_a_refusals_traps": sum(r["step_a_refusal"] for r in part if not r["answerable"]),
+                  "gate_refusals_answerable": sum(r["best"] < t for r in gated if r["answerable"]),
+                  "gate_refusals_traps": sum(r["best"] < t for r in gated if not r["answerable"]),
+                  "traps_left_to_the_llm": sum(r["best"] >= t for r in gated if not r["answerable"]),
+                  "n": len(part)}
+    return out
+
+
 def plot(rows: list[dict], threshold: float, path) -> None:
     import matplotlib
 
@@ -124,6 +139,7 @@ def main() -> None:
         report["choice"] = choose_end_to_end(report["rows"])
         report["end_to_end"][str(report["choice"]["threshold"])] = end_to_end(report["rows"],
                                                                            report["choice"]["threshold"])
+        report["check"] = check_counts(report["rows"], report["choice"]["threshold"])
         (config.RESULTS_DIR / "gate.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
         plot(report["rows"], report["choice"]["threshold"], config.RESULTS_DIR / "gate_scores.png")
         print(json.dumps({"choice": report["choice"], "gate_only_choice": report["choice_gate_only"],
@@ -146,18 +162,13 @@ def main() -> None:
                               [r["best"] for r in tune if not r["answerable"]],
                               [r["best"] for r in gated if r["answerable"]])
     t = choice["threshold"]
-    report = {"choice": choice, "check": {
-        s: {"step_a_refusals_answerable": sum(r["step_a_refusal"] for r in rows if r["set"] == s and r["answerable"]),
-            "step_a_refusals_traps": sum(r["step_a_refusal"] for r in rows if r["set"] == s and not r["answerable"]),
-            "gate_refusals_answerable": sum(r["best"] < t for r in gated if r["set"] == s and r["answerable"]),
-            "gate_refusals_traps": sum(r["best"] < t for r in gated if r["set"] == s and not r["answerable"]),
-            "traps_left_to_the_llm": sum(r["best"] >= t for r in gated if r["set"] == s and not r["answerable"]),
-            "n": sum(r["set"] == s for r in rows)} for s in ("tuning", "dev")}, "rows": rows}
+    report = {"choice": choice, "rows": rows}
     if args.with_llm:
         report["choice_gate_only"], report["choice"] = choice, choose_end_to_end(rows)
         thresholds = sorted({0.0, t, report["choice"]["threshold"], *candidates([r["best"] for r in gated])})
         report["end_to_end"] = {str(x): end_to_end(rows, x) for x in thresholds}
         t = report["choice"]["threshold"]
+    report["check"] = check_counts(rows, t)
     config.RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     (config.RESULTS_DIR / "gate.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
     plot(rows, t, config.RESULTS_DIR / "gate_scores.png")

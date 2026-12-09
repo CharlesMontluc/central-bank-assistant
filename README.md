@@ -101,18 +101,18 @@ From the shell: `python -m rag.rag "What did the ECB decide in October 2026?" --
 returns `{"ecb": "2026-10-29", "fed": "2026-10-28"}` before the 10 Dec refresh.
 
 **Latency, and two rules for the app.** A free 2-vCPU machine (Colab CPU, our proxy for the Space) is about 12×
-slower than a laptop for the reranker. With `bge-reranker-base` on 30 passages:
+slower than a laptop for the reranker.
+- With the first choice, `BAAI/bge-reranker-base` on 30 passages, reranking took 20.9 s at p95 on Colab.
+- `answer()` therefore uses `cross-encoder/ms-marco-MiniLM-L-6-v2` on 20 passages, 256 tokens.
+  - On Colab: reranking p95 2.41 s.
+  - On a laptop: a full answer, LLM included, takes about 2-3 s.
+  - On the dev set it finds the gold passage in the top 5 almost as often as bge-reranker-base: 0.940 against
+    0.952, intervals overlapping (`rag/results/reranker_options.md`).
+- Models downloaded on a new Space: 135 MB + 91 MB.
 
-| | Colab, 2 vCPU | Apple M4 laptop, 2 threads |
-|---|---|---|
-| Rerank, p95 | 20.9 s | 1.7 s |
-| Loading the models | 29 s | 6 s |
-| First query | 17 s | 1.5 s |
-
-The reranker setting is being changed so that a question fits the 9 s deadline on the Space (see
-`rag/results/reranker_options.md`). Whatever the setting, the app must:
+Whatever the machine, the app must:
 1. **Call `warm_up()` once at start-up**, before the interface accepts questions. The first user must never
-   hit a cold model: on Colab that alone took 46 s.
+   hit a cold model: the earlier setup took 46 s cold on Colab.
 2. **Answer one question at a time.** Two concurrent questions roughly doubled the latency of each, so
    queue requests instead of running them in parallel. In Gradio, use the queue with a concurrency limit of 1
    (`Blocks.queue`; check the argument name for the installed version).

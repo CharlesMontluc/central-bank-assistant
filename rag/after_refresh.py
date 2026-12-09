@@ -58,8 +58,8 @@ def steps(skip_test: bool) -> list[tuple[str, list[str] | None]]:
         merge,
         ("dev ablation", PY + ["rag.eval_retrieval", "--arms",
                                "dense,bm25,rrf,rerank,filters_noperiods,filters,filters_rewrite", *dev]),
-        ("reranker variants", PY + ["rag.eval_retrieval", "--arms", "rerank,rerank_len512,rerank20,rerank_minilm",
-                                    "--compare-to", "rerank", "--tag", "rerank_variants", *dev]),
+        ("reranker options", PY + ["rag.eval_retrieval", "--arms", "filters,bge30_256,minilm10_256,filters_norerank",
+                                   "--compare-to", "filters", "--tag", "reranker_options", *dev]),
         ("latency", PY + ["rag.bench_latency", *dev]),
         ("gate check on the tuning questions", PY + ["rag.tune_gate", "--with-llm", *dev]),
     ]

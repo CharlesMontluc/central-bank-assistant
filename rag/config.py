@@ -73,13 +73,15 @@ EVAL_CANDIDATES = 20              # passages each arm returns; metrics look at t
 RRF_K = 60                        # reciprocal rank fusion constant (Cormack et al. 2009)
 HYBRID_CANDIDATES = 50            # per retriever, before fusion
 RERANKERS = {"bge": "BAAI/bge-reranker-base", "minilm": "cross-encoder/ms-marco-MiniLM-L-6-v2"}   # 1,134 / 91 MB
-RERANK_MODEL = RERANKERS["bge"]
+# Chosen 9 Dec 2026 (rag/results/reranker_options*.md, Colab benchmark): on a 2-vCPU Colab CPU, the proxy for the
+# Space, bge-reranker-base needs 20.9 s (30 passages), 5.1 s (15/128) or 3.3 s (15/128 int8) at p95: over the 3 s
+# rule. MiniLM-L6 on 20 passages / 256 tokens: 2.41 s p95 on Colab, hit@5 0.940 vs 0.952 for bge 30/256 on the
+# provisional dev set (-0.012 [-0.036, 0.000]), recall@10 0.780 (10 passages: 1.15 s but recall@10 0.714).
+RERANK_MODEL = RERANKERS["minilm"]
 FALLBACK_RERANK_MODEL = RERANKERS["minilm"]
 RERANK_INT8 = False               # dynamic int8 quantisation of the reranker's linear layers (CPU)
-RERANK_N = 30                     # fused passages rescored; rule: p95 <= 3 s on 2 threads, else 20, else no reranker
-# Tokens per (question, passage) pair (pairs: median 199, p95 339, max 392). 256 vs 512 on the provisional
-# dev set (84 answerable): hit@5 +0.000, recall@10 -0.005 [-0.014, 0.000], rerank p95 1.68 s vs 2.87 s.
-RERANK_MAX_LENGTH = 256
+RERANK_N = 20                     # fused passages rescored per question (per compared meeting: RERANK_N // 2)
+RERANK_MAX_LENGTH = 256           # tokens per (question, passage) pair; pairs: median 199, p95 339, max 392
 
 # answer() (rag/rag.py)
 ANSWER_TOP_K = 5                  # passages given to the LLM and returned as citations
@@ -87,12 +89,13 @@ ANSWER_DEADLINE_S = 9.0           # one deadline per answer() call (Space rule: 
 ANSWER_MIN_LLM_S = 1.0            # below this much time left, the LLM is not called
 ANSWER_MAX_TOKENS = 400
 # Confidence gate on the best reranker score (sigmoid, 0-1): below it, refuse without calling the LLM.
-# P7 (python -m rag.tune_gate --with-llm, rag/results/gate.json): on the 10 tuning questions, end to end
-# (Step A + gate + LLM), every threshold up to the lowest answerable score refuses 4/4 traps and 0/6
-# answerable; the LLM already refuses the close-but-absent traps. So the gate is a safety floor for
-# off-topic questions: half the lowest answerable score. (Gate-only rule on one trap: 0.866, which would
-# refuse 13/84 answerable dev questions instead of 3/84.)
-GATE_THRESHOLD = 0.015
+# Re-tuned for MiniLM 20/256 (python -m rag.tune_gate --with-llm, rag/results/gate.json): on the 10 tuning
+# questions, end to end (Step A + gate + LLM), every threshold up to the lowest answerable score refuses 4/4
+# traps and 0/6 answerable; the LLM already refuses most close-but-absent traps (their scores, 0.93-0.999,
+# overlap the answerable ones). So the gate is a safety floor for off-topic questions: half the lowest
+# answerable score (0.766 -> 0.383). Dev, end to end: 25/28 traps and 2/84 answerable refused.
+# (The 0.015 used with bge-reranker-base does not carry over: the two models' scores differ in scale.)
+GATE_THRESHOLD = 0.3831
 
 # The single test run (rag/eval_rag.py; passation 5.4)
 QUESTIONS_FILE = INDEX_DIR / "questions.json"
