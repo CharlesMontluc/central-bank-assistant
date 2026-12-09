@@ -19,6 +19,13 @@ BOILERPLATE_MIN_DOCS = 3
 # Fed statements are 3-5 paragraphs of policy text; their repeated paragraphs (forward guidance)
 # are content, not boilerplate.
 BOILERPLATE_EXEMPT = frozenset({("fed", "statement")})
+# Repeated texts that carry policy content (reviewed by hand on 9 Dec 2026). When one reaches the
+# boilerplate threshold, only its copy from the latest meeting is kept instead of dropping every copy.
+# Limitation: a question restricted to an older meeting cannot find these texts.
+BOILERPLATE_KEEP_NEWEST = (
+    "In assessing the appropriate stance of monetary policy",   # forward guidance quoted in Fed minutes
+    "Engage in dollar roll and coupon swap transactions",       # Desk directive on agency MBS (Fed minutes)
+)
 
 # Chunking (passation 5.1): paragraphs over 250 words -> ~200-word chunks, 40-word overlap
 MAX_PARAGRAPH_WORDS = 250

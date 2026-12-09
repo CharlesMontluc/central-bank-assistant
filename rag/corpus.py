@@ -86,7 +86,7 @@ class Passage:
 class Dropped:
     doc_id: str
     paragraph: int
-    rule: str                 # "short" | "duplicate_in_doc" | "boilerplate"
+    rule: str                 # "short" | "duplicate_in_doc" | "boilerplate" | "boilerplate_older_copy"
     text: str
 
 
@@ -151,10 +151,27 @@ def boilerplate_texts(docs: Iterable[Document], share: float = config.BOILERPLAT
             for text, n in texts.items() if n >= max(min_docs, share * n_docs[(bank, doc_type)])}
 
 
+def newest_copies(docs: Iterable[Document], boilerplate: set[tuple[str, str, str]],
+                  keep_newest: tuple[str, ...] = config.BOILERPLATE_KEEP_NEWEST) -> dict[tuple[str, str, str], str]:
+    """For boilerplate texts with policy content (they start with a `keep_newest` prefix): the doc_id of the copy
+    at the latest meeting, which is the one copy kept."""
+    newest: dict[tuple[str, str, str], tuple[str, str]] = {}
+    for doc in docs:
+        for _, text in doc.paragraphs:
+            key = (doc.bank, doc.doc_type, text)
+            if key in boilerplate and text.startswith(keep_newest):
+                newest[key] = max(newest.get(key, ("", "")), (doc.meeting_date, doc.doc_id))
+    return {key: doc_id for key, (_, doc_id) in newest.items()}
+
+
 def clean_paragraphs(docs: list[Document], min_words: int = config.MIN_PARAGRAPH_WORDS
                      ) -> tuple[list[tuple[Document, int, str]], list[Dropped]]:
-    """Drop short paragraphs, repeats inside a document and boilerplate; return (kept, dropped)."""
+    """Drop short paragraphs, repeats inside a document and boilerplate; return (kept, dropped).
+
+    Procedural boilerplate loses every copy; boilerplate with policy content keeps its newest copy only.
+    """
     boilerplate = boilerplate_texts(docs)
+    newest = newest_copies(docs, boilerplate)
     kept: list[tuple[Document, int, str]] = []
     dropped: list[Dropped] = []
     for doc in docs:
@@ -164,6 +181,8 @@ def clean_paragraphs(docs: list[Document], min_words: int = config.MIN_PARAGRAPH
                 rule = "short"
             elif text in seen:
                 rule = "duplicate_in_doc"
+            elif (doc.bank, doc.doc_type, text) in newest:
+                rule = None if newest[(doc.bank, doc.doc_type, text)] == doc.doc_id else "boilerplate_older_copy"
             elif (doc.bank, doc.doc_type, text) in boilerplate:
                 rule = "boilerplate"
             else:

@@ -1,18 +1,114 @@
 {
-  "built_at": "2026-12-08T23:42:33+00:00",
+  "built_at": "2026-12-09T00:15:06+00:00",
   "documents_path": "data/documents.jsonl",
   "documents_sha256": "6a8434a494185ad94fbba8edac20587d2836cd40f020e3d3a9817e38040d38f3",
   "embed_model": "BAAI/bge-small-en-v1.5",
   "n_documents": 158,
   "n_paragraphs": 6425,
-  "n_paragraphs_kept": 6191,
+  "n_paragraphs_kept": 6193,
   "n_paragraphs_chunked": 195,
-  "n_passages": 6394,
+  "n_passages": 6396,
   "dropped_per_rule": {
     "short": 50,
-    "boilerplate": 179,
-    "duplicate_in_doc": 5
+    "boilerplate": 128,
+    "duplicate_in_doc": 5,
+    "boilerplate_older_copy": 49
   },
+  "boilerplate_procedural": [
+    {
+      "bank": "ecb",
+      "doc_type": "statement",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions.",
+      "copies_dropped": 35
+    },
+    {
+      "bank": "fed",
+      "doc_type": "minutes",
+      "text": "By unanimous vote, the Committee ratified the Desk's domestic transactions over the intermeeting period. There were no intervention operations in foreign currencies for the System's account during the intermeeting period.",
+      "copies_dropped": 35
+    },
+    {
+      "bank": "ecb",
+      "doc_type": "account",
+      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting.",
+      "copies_dropped": 29
+    },
+    {
+      "bank": "ecb",
+      "doc_type": "statement",
+      "text": "The decisions taken today are set out in a press release available on our website.",
+      "copies_dropped": 29
+    }
+  ],
+  "boilerplate_single_copies": [
+    {
+      "bank": "fed",
+      "doc_type": "minutes",
+      "text": "Engage in dollar roll and coupon swap transactions as necessary to facilitate settlement of the Federal Reserve's agency MBS transactions.\"",
+      "kept_passage": "fed_minutes_20250129_p61",
+      "kept_meeting_date": "2025-01-29",
+      "dropped_copies": [
+        "fed_minutes_20220126",
+        "fed_minutes_20220316",
+        "fed_minutes_20220504",
+        "fed_minutes_20220615",
+        "fed_minutes_20220727",
+        "fed_minutes_20220921",
+        "fed_minutes_20221102",
+        "fed_minutes_20221214",
+        "fed_minutes_20230201",
+        "fed_minutes_20230322",
+        "fed_minutes_20230503",
+        "fed_minutes_20230614",
+        "fed_minutes_20230726",
+        "fed_minutes_20230920",
+        "fed_minutes_20231101",
+        "fed_minutes_20231213",
+        "fed_minutes_20240131",
+        "fed_minutes_20240320",
+        "fed_minutes_20240501",
+        "fed_minutes_20240612",
+        "fed_minutes_20240731",
+        "fed_minutes_20240918",
+        "fed_minutes_20241107",
+        "fed_minutes_20241218"
+      ]
+    },
+    {
+      "bank": "fed",
+      "doc_type": "minutes",
+      "text": "In assessing the appropriate stance of monetary policy, the Committee will continue to monitor the implications of incoming information for the economic outlook. The Committee would be prepared to adjust the stance of monetary policy as appropriate if risks emerge that could impede the attainment of the Committee's goals. The Committee's assessments will take into account a wide range of information, including readings on labor market conditions, inflation pressures and inflation expectations, and financial and international developments.\"",
+      "kept_passage": "fed_minutes_20260429_p59",
+      "kept_meeting_date": "2026-04-29",
+      "dropped_copies": [
+        "fed_minutes_20230201",
+        "fed_minutes_20230322",
+        "fed_minutes_20230503",
+        "fed_minutes_20230614",
+        "fed_minutes_20230726",
+        "fed_minutes_20230920",
+        "fed_minutes_20231101",
+        "fed_minutes_20231213",
+        "fed_minutes_20240131",
+        "fed_minutes_20240320",
+        "fed_minutes_20240501",
+        "fed_minutes_20240612",
+        "fed_minutes_20240731",
+        "fed_minutes_20240918",
+        "fed_minutes_20241107",
+        "fed_minutes_20241218",
+        "fed_minutes_20250129",
+        "fed_minutes_20250319",
+        "fed_minutes_20250507",
+        "fed_minutes_20250618",
+        "fed_minutes_20250730",
+        "fed_minutes_20250917",
+        "fed_minutes_20251029",
+        "fed_minutes_20260128",
+        "fed_minutes_20260318"
+      ]
+    }
+  ],
   "non_meeting_documents": [
     "fed_statement_20250822"
   ],
@@ -648,7 +744,7 @@
     {
       "doc_id": "fed_minutes_20220126",
       "paragraph": 116,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "Engage in dollar roll and coupon swap transactions as necessary to facilitate settlement of the Federal Reserve's agency MBS transactions.\""
     },
     {
@@ -666,7 +762,7 @@
     {
       "doc_id": "fed_minutes_20220316",
       "paragraph": 61,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "Engage in dollar roll and coupon swap transactions as necessary to facilitate settlement of the Federal Reserve's agency MBS transactions.\""
     },
     {
@@ -690,7 +786,7 @@
     {
       "doc_id": "fed_minutes_20220504",
       "paragraph": 70,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "Engage in dollar roll and coupon swap transactions as necessary to facilitate settlement of the Federal Reserve's agency MBS transactions.\""
     },
     {
@@ -714,7 +810,7 @@
     {
       "doc_id": "fed_minutes_20220615",
       "paragraph": 57,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "Engage in dollar roll and coupon swap transactions as necessary to facilitate settlement of the Federal Reserve's agency MBS transactions.\""
     },
     {
@@ -738,7 +834,7 @@
     {
       "doc_id": "fed_minutes_20220727",
       "paragraph": 60,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "Engage in dollar roll and coupon swap transactions as necessary to facilitate settlement of the Federal Reserve's agency MBS transactions.\""
     },
     {
@@ -756,7 +852,7 @@
     {
       "doc_id": "fed_minutes_20220921",
       "paragraph": 55,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "Engage in dollar roll and coupon swap transactions as necessary to facilitate settlement of the Federal Reserve's agency MBS transactions.\""
     },
     {
@@ -774,7 +870,7 @@
     {
       "doc_id": "fed_minutes_20221102",
       "paragraph": 57,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "Engage in dollar roll and coupon swap transactions as necessary to facilitate settlement of the Federal Reserve's agency MBS transactions.\""
     },
     {
@@ -792,7 +888,7 @@
     {
       "doc_id": "fed_minutes_20221214",
       "paragraph": 55,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "Engage in dollar roll and coupon swap transactions as necessary to facilitate settlement of the Federal Reserve's agency MBS transactions.\""
     },
     {
@@ -810,13 +906,13 @@
     {
       "doc_id": "fed_minutes_20230201",
       "paragraph": 59,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "Engage in dollar roll and coupon swap transactions as necessary to facilitate settlement of the Federal Reserve's agency MBS transactions.\""
     },
     {
       "doc_id": "fed_minutes_20230201",
       "paragraph": 63,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "In assessing the appropriate stance of monetary policy, the Committee will continue to monitor the implications of incoming information for the economic outlook. The Committee would be prepared to adjust the stance of monetary policy as appropriate if risks emerge that could impede the attainment of the Committee's goals. The Committee's assessments will take into account a wide range of information, including readings on labor market conditions, inflation pressures and inflation expectations, and financial and international developments.\""
     },
     {
@@ -834,13 +930,13 @@
     {
       "doc_id": "fed_minutes_20230322",
       "paragraph": 53,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "Engage in dollar roll and coupon swap transactions as necessary to facilitate settlement of the Federal Reserve's agency MBS transactions.\""
     },
     {
       "doc_id": "fed_minutes_20230322",
       "paragraph": 57,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "In assessing the appropriate stance of monetary policy, the Committee will continue to monitor the implications of incoming information for the economic outlook. The Committee would be prepared to adjust the stance of monetary policy as appropriate if risks emerge that could impede the attainment of the Committee's goals. The Committee's assessments will take into account a wide range of information, including readings on labor market conditions, inflation pressures and inflation expectations, and financial and international developments.\""
     },
     {
@@ -858,13 +954,13 @@
     {
       "doc_id": "fed_minutes_20230503",
       "paragraph": 59,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "Engage in dollar roll and coupon swap transactions as necessary to facilitate settlement of the Federal Reserve's agency MBS transactions.\""
     },
     {
       "doc_id": "fed_minutes_20230503",
       "paragraph": 63,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "In assessing the appropriate stance of monetary policy, the Committee will continue to monitor the implications of incoming information for the economic outlook. The Committee would be prepared to adjust the stance of monetary policy as appropriate if risks emerge that could impede the attainment of the Committee's goals. The Committee's assessments will take into account a wide range of information, including readings on labor market conditions, inflation pressures and inflation expectations, and financial and international developments.\""
     },
     {
@@ -882,13 +978,13 @@
     {
       "doc_id": "fed_minutes_20230614",
       "paragraph": 52,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "Engage in dollar roll and coupon swap transactions as necessary to facilitate settlement of the Federal Reserve's agency MBS transactions.\""
     },
     {
       "doc_id": "fed_minutes_20230614",
       "paragraph": 56,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "In assessing the appropriate stance of monetary policy, the Committee will continue to monitor the implications of incoming information for the economic outlook. The Committee would be prepared to adjust the stance of monetary policy as appropriate if risks emerge that could impede the attainment of the Committee's goals. The Committee's assessments will take into account a wide range of information, including readings on labor market conditions, inflation pressures and inflation expectations, and financial and international developments.\""
     },
     {
@@ -906,13 +1002,13 @@
     {
       "doc_id": "fed_minutes_20230726",
       "paragraph": 53,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "Engage in dollar roll and coupon swap transactions as necessary to facilitate settlement of the Federal Reserve's agency MBS transactions.\""
     },
     {
       "doc_id": "fed_minutes_20230726",
       "paragraph": 57,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "In assessing the appropriate stance of monetary policy, the Committee will continue to monitor the implications of incoming information for the economic outlook. The Committee would be prepared to adjust the stance of monetary policy as appropriate if risks emerge that could impede the attainment of the Committee's goals. The Committee's assessments will take into account a wide range of information, including readings on labor market conditions, inflation pressures and inflation expectations, and financial and international developments.\""
     },
     {
@@ -930,13 +1026,13 @@
     {
       "doc_id": "fed_minutes_20230920",
       "paragraph": 49,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "Engage in dollar roll and coupon swap transactions as necessary to facilitate settlement of the Federal Reserve's agency MBS transactions.\""
     },
     {
       "doc_id": "fed_minutes_20230920",
       "paragraph": 53,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "In assessing the appropriate stance of monetary policy, the Committee will continue to monitor the implications of incoming information for the economic outlook. The Committee would be prepared to adjust the stance of monetary policy as appropriate if risks emerge that could impede the attainment of the Committee's goals. The Committee's assessments will take into account a wide range of information, including readings on labor market conditions, inflation pressures and inflation expectations, and financial and international developments.\""
     },
     {
@@ -954,13 +1050,13 @@
     {
       "doc_id": "fed_minutes_20231101",
       "paragraph": 52,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "Engage in dollar roll and coupon swap transactions as necessary to facilitate settlement of the Federal Reserve's agency MBS transactions.\""
     },
     {
       "doc_id": "fed_minutes_20231101",
       "paragraph": 56,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "In assessing the appropriate stance of monetary policy, the Committee will continue to monitor the implications of incoming information for the economic outlook. The Committee would be prepared to adjust the stance of monetary policy as appropriate if risks emerge that could impede the attainment of the Committee's goals. The Committee's assessments will take into account a wide range of information, including readings on labor market conditions, inflation pressures and inflation expectations, and financial and international developments.\""
     },
     {
@@ -978,13 +1074,13 @@
     {
       "doc_id": "fed_minutes_20231213",
       "paragraph": 53,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "Engage in dollar roll and coupon swap transactions as necessary to facilitate settlement of the Federal Reserve's agency MBS transactions.\""
     },
     {
       "doc_id": "fed_minutes_20231213",
       "paragraph": 57,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "In assessing the appropriate stance of monetary policy, the Committee will continue to monitor the implications of incoming information for the economic outlook. The Committee would be prepared to adjust the stance of monetary policy as appropriate if risks emerge that could impede the attainment of the Committee's goals. The Committee's assessments will take into account a wide range of information, including readings on labor market conditions, inflation pressures and inflation expectations, and financial and international developments.\""
     },
     {
@@ -1002,13 +1098,13 @@
     {
       "doc_id": "fed_minutes_20240131",
       "paragraph": 61,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "Engage in dollar roll and coupon swap transactions as necessary to facilitate settlement of the Federal Reserve's agency MBS transactions.\""
     },
     {
       "doc_id": "fed_minutes_20240131",
       "paragraph": 65,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "In assessing the appropriate stance of monetary policy, the Committee will continue to monitor the implications of incoming information for the economic outlook. The Committee would be prepared to adjust the stance of monetary policy as appropriate if risks emerge that could impede the attainment of the Committee's goals. The Committee's assessments will take into account a wide range of information, including readings on labor market conditions, inflation pressures and inflation expectations, and financial and international developments.\""
     },
     {
@@ -1026,13 +1122,13 @@
     {
       "doc_id": "fed_minutes_20240320",
       "paragraph": 53,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "Engage in dollar roll and coupon swap transactions as necessary to facilitate settlement of the Federal Reserve's agency MBS transactions.\""
     },
     {
       "doc_id": "fed_minutes_20240320",
       "paragraph": 57,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "In assessing the appropriate stance of monetary policy, the Committee will continue to monitor the implications of incoming information for the economic outlook. The Committee would be prepared to adjust the stance of monetary policy as appropriate if risks emerge that could impede the attainment of the Committee's goals. The Committee's assessments will take into account a wide range of information, including readings on labor market conditions, inflation pressures and inflation expectations, and financial and international developments.\""
     },
     {
@@ -1050,13 +1146,13 @@
     {
       "doc_id": "fed_minutes_20240501",
       "paragraph": 53,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "Engage in dollar roll and coupon swap transactions as necessary to facilitate settlement of the Federal Reserve's agency MBS transactions.\""
     },
     {
       "doc_id": "fed_minutes_20240501",
       "paragraph": 57,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "In assessing the appropriate stance of monetary policy, the Committee will continue to monitor the implications of incoming information for the economic outlook. The Committee would be prepared to adjust the stance of monetary policy as appropriate if risks emerge that could impede the attainment of the Committee's goals. The Committee's assessments will take into account a wide range of information, including readings on labor market conditions, inflation pressures and inflation expectations, and financial and international developments.\""
     },
     {
@@ -1074,13 +1170,13 @@
     {
       "doc_id": "fed_minutes_20240612",
       "paragraph": 45,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "Engage in dollar roll and coupon swap transactions as necessary to facilitate settlement of the Federal Reserve's agency MBS transactions.\""
     },
     {
       "doc_id": "fed_minutes_20240612",
       "paragraph": 49,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "In assessing the appropriate stance of monetary policy, the Committee will continue to monitor the implications of incoming information for the economic outlook. The Committee would be prepared to adjust the stance of monetary policy as appropriate if risks emerge that could impede the attainment of the Committee's goals. The Committee's assessments will take into account a wide range of information, including readings on labor market conditions, inflation pressures and inflation expectations, and financial and international developments.\""
     },
     {
@@ -1098,13 +1194,13 @@
     {
       "doc_id": "fed_minutes_20240731",
       "paragraph": 51,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "Engage in dollar roll and coupon swap transactions as necessary to facilitate settlement of the Federal Reserve's agency MBS transactions.\""
     },
     {
       "doc_id": "fed_minutes_20240731",
       "paragraph": 55,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "In assessing the appropriate stance of monetary policy, the Committee will continue to monitor the implications of incoming information for the economic outlook. The Committee would be prepared to adjust the stance of monetary policy as appropriate if risks emerge that could impede the attainment of the Committee's goals. The Committee's assessments will take into account a wide range of information, including readings on labor market conditions, inflation pressures and inflation expectations, and financial and international developments.\""
     },
     {
@@ -1128,13 +1224,13 @@
     {
       "doc_id": "fed_minutes_20240918",
       "paragraph": 45,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "Engage in dollar roll and coupon swap transactions as necessary to facilitate settlement of the Federal Reserve's agency MBS transactions.\""
     },
     {
       "doc_id": "fed_minutes_20240918",
       "paragraph": 49,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "In assessing the appropriate stance of monetary policy, the Committee will continue to monitor the implications of incoming information for the economic outlook. The Committee would be prepared to adjust the stance of monetary policy as appropriate if risks emerge that could impede the attainment of the Committee's goals. The Committee's assessments will take into account a wide range of information, including readings on labor market conditions, inflation pressures and inflation expectations, and financial and international developments.\""
     },
     {
@@ -1152,13 +1248,13 @@
     {
       "doc_id": "fed_minutes_20241107",
       "paragraph": 53,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "Engage in dollar roll and coupon swap transactions as necessary to facilitate settlement of the Federal Reserve's agency MBS transactions.\""
     },
     {
       "doc_id": "fed_minutes_20241107",
       "paragraph": 57,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "In assessing the appropriate stance of monetary policy, the Committee will continue to monitor the implications of incoming information for the economic outlook. The Committee would be prepared to adjust the stance of monetary policy as appropriate if risks emerge that could impede the attainment of the Committee's goals. The Committee's assessments will take into account a wide range of information, including readings on labor market conditions, inflation pressures and inflation expectations, and financial and international developments.\""
     },
     {
@@ -1176,13 +1272,13 @@
     {
       "doc_id": "fed_minutes_20241218",
       "paragraph": 50,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "Engage in dollar roll and coupon swap transactions as necessary to facilitate settlement of the Federal Reserve's agency MBS transactions.\""
     },
     {
       "doc_id": "fed_minutes_20241218",
       "paragraph": 54,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "In assessing the appropriate stance of monetary policy, the Committee will continue to monitor the implications of incoming information for the economic outlook. The Committee would be prepared to adjust the stance of monetary policy as appropriate if risks emerge that could impede the attainment of the Committee's goals. The Committee's assessments will take into account a wide range of information, including readings on labor market conditions, inflation pressures and inflation expectations, and financial and international developments.\""
     },
     {
@@ -1199,14 +1295,8 @@
     },
     {
       "doc_id": "fed_minutes_20250129",
-      "paragraph": 61,
-      "rule": "boilerplate",
-      "text": "Engage in dollar roll and coupon swap transactions as necessary to facilitate settlement of the Federal Reserve's agency MBS transactions.\""
-    },
-    {
-      "doc_id": "fed_minutes_20250129",
       "paragraph": 65,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "In assessing the appropriate stance of monetary policy, the Committee will continue to monitor the implications of incoming information for the economic outlook. The Committee would be prepared to adjust the stance of monetary policy as appropriate if risks emerge that could impede the attainment of the Committee's goals. The Committee's assessments will take into account a wide range of information, including readings on labor market conditions, inflation pressures and inflation expectations, and financial and international developments.\""
     },
     {
@@ -1224,7 +1314,7 @@
     {
       "doc_id": "fed_minutes_20250319",
       "paragraph": 56,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "In assessing the appropriate stance of monetary policy, the Committee will continue to monitor the implications of incoming information for the economic outlook. The Committee would be prepared to adjust the stance of monetary policy as appropriate if risks emerge that could impede the attainment of the Committee's goals. The Committee's assessments will take into account a wide range of information, including readings on labor market conditions, inflation pressures and inflation expectations, and financial and international developments.\""
     },
     {
@@ -1242,7 +1332,7 @@
     {
       "doc_id": "fed_minutes_20250507",
       "paragraph": 58,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "In assessing the appropriate stance of monetary policy, the Committee will continue to monitor the implications of incoming information for the economic outlook. The Committee would be prepared to adjust the stance of monetary policy as appropriate if risks emerge that could impede the attainment of the Committee's goals. The Committee's assessments will take into account a wide range of information, including readings on labor market conditions, inflation pressures and inflation expectations, and financial and international developments.\""
     },
     {
@@ -1266,7 +1356,7 @@
     {
       "doc_id": "fed_minutes_20250618",
       "paragraph": 56,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "In assessing the appropriate stance of monetary policy, the Committee will continue to monitor the implications of incoming information for the economic outlook. The Committee would be prepared to adjust the stance of monetary policy as appropriate if risks emerge that could impede the attainment of the Committee's goals. The Committee's assessments will take into account a wide range of information, including readings on labor market conditions, inflation pressures and inflation expectations, and financial and international developments.\""
     },
     {
@@ -1284,7 +1374,7 @@
     {
       "doc_id": "fed_minutes_20250730",
       "paragraph": 56,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "In assessing the appropriate stance of monetary policy, the Committee will continue to monitor the implications of incoming information for the economic outlook. The Committee would be prepared to adjust the stance of monetary policy as appropriate if risks emerge that could impede the attainment of the Committee's goals. The Committee's assessments will take into account a wide range of information, including readings on labor market conditions, inflation pressures and inflation expectations, and financial and international developments.\""
     },
     {
@@ -1296,7 +1386,7 @@
     {
       "doc_id": "fed_minutes_20250917",
       "paragraph": 48,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "In assessing the appropriate stance of monetary policy, the Committee will continue to monitor the implications of incoming information for the economic outlook. The Committee would be prepared to adjust the stance of monetary policy as appropriate if risks emerge that could impede the attainment of the Committee's goals. The Committee's assessments will take into account a wide range of information, including readings on labor market conditions, inflation pressures and inflation expectations, and financial and international developments.\""
     },
     {
@@ -1314,7 +1404,7 @@
     {
       "doc_id": "fed_minutes_20251029",
       "paragraph": 62,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "In assessing the appropriate stance of monetary policy, the Committee will continue to monitor the implications of incoming information for the economic outlook. The Committee would be prepared to adjust the stance of monetary policy as appropriate if risks emerge that could impede the attainment of the Committee's goals. The Committee's assessments will take into account a wide range of information, including readings on labor market conditions, inflation pressures and inflation expectations, and financial and international developments.\""
     },
     {
@@ -1344,7 +1434,7 @@
     {
       "doc_id": "fed_minutes_20260128",
       "paragraph": 60,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "In assessing the appropriate stance of monetary policy, the Committee will continue to monitor the implications of incoming information for the economic outlook. The Committee would be prepared to adjust the stance of monetary policy as appropriate if risks emerge that could impede the attainment of the Committee's goals. The Committee's assessments will take into account a wide range of information, including readings on labor market conditions, inflation pressures and inflation expectations, and financial and international developments.\""
     },
     {
@@ -1362,7 +1452,7 @@
     {
       "doc_id": "fed_minutes_20260318",
       "paragraph": 50,
-      "rule": "boilerplate",
+      "rule": "boilerplate_older_copy",
       "text": "In assessing the appropriate stance of monetary policy, the Committee will continue to monitor the implications of incoming information for the economic outlook. The Committee would be prepared to adjust the stance of monetary policy as appropriate if risks emerge that could impede the attainment of the Committee's goals. The Committee's assessments will take into account a wide range of information, including readings on labor market conditions, inflation pressures and inflation expectations, and financial and international developments.\""
     },
     {
@@ -1376,12 +1466,6 @@
       "paragraph": 52,
       "rule": "short",
       "text": "Conduct standing overnight repurchase agreement operations at a rate of 3.75 percent."
-    },
-    {
-      "doc_id": "fed_minutes_20260429",
-      "paragraph": 59,
-      "rule": "boilerplate",
-      "text": "In assessing the appropriate stance of monetary policy, the Committee will continue to monitor the implications of incoming information for the economic outlook. The Committee would be prepared to adjust the stance of monetary policy as appropriate if risks emerge that could impede the attainment of the Committee's goals. The Committee's assessments will take into account a wide range of information, including readings on labor market conditions, inflation pressures and inflation expectations, and financial and international developments.\""
     },
     {
       "doc_id": "fed_minutes_20260617",
@@ -1435,9 +1519,9 @@
   "threads": 2,
   "timings_s": {
     "clean_s": 0.07,
-    "embed_s": 95.64,
-    "write_s": 0.15,
-    "total_s": 95.86
+    "embed_s": 95.43,
+    "write_s": 0.16,
+    "total_s": 95.66
   },
   "file_sizes_mb": {
     "index.faiss": 9.82,

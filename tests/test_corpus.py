@@ -14,7 +14,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from rag import config, corpus, lookup
+from rag import config, corpus, lookup, vector_index
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -159,6 +159,66 @@ def test_cleaning_rules():
     assert len(kept) == 4 + 8
 
 
+DOLLAR_ROLL = ("Engage in dollar roll and coupon swap transactions as necessary to facilitate settlement of the "
+               "Federal Reserve's agency MBS transactions.")
+RATIFIED = ("By unanimous vote, the Committee ratified the Desk's domestic transactions over the intermeeting period. "
+            "There were no intervention operations in foreign currencies for the System's account.")
+
+
+def test_policy_boilerplate_keeps_only_its_newest_copy():
+    rare_policy = ("In assessing the appropriate stance of monetary policy, the Committee will monitor "
+                   "incoming data closely.")
+    minutes = [doc(f"fed_minutes_2026010{i}", "fed", "minutes", f"2026-01-0{i}",
+                   paragraphs=[DOLLAR_ROLL, RATIFIED, sentence(i)] + ([rare_policy] if i == 2 else []))
+               for i in range(1, 5)]
+    kept, dropped = corpus.clean_paragraphs(minutes)
+    rules = {(d.doc_id, d.paragraph): d.rule for d in dropped}
+    assert [d.doc_id for d, _, text in kept if text == DOLLAR_ROLL] == ["fed_minutes_20260104"]  # newest meeting
+    assert [rules[(f"fed_minutes_2026010{i}", 1)] for i in range(1, 4)] == ["boilerplate_older_copy"] * 3
+    assert [rules[(f"fed_minutes_2026010{i}", 2)] for i in range(1, 5)] == ["boilerplate"] * 4  # procedural
+    assert [d.doc_id for d, _, text in kept if text == rare_policy] == ["fed_minutes_20260102"]  # under threshold
+
+
+def test_real_corpus_policy_boilerplate_has_exactly_one_copy_at_its_latest_meeting(real_docs):
+    passages, dropped = corpus.build_passages(real_docs)
+    newest = corpus.newest_copies(real_docs, corpus.boilerplate_texts(real_docs))
+    assert len(newest) == len(config.BOILERPLATE_KEEP_NEWEST)  # each listed text is boilerplate today
+    for (bank, doc_type, text), doc_id in newest.items():
+        copies = [p for p in passages if (p.bank, p.doc_type, p.text) == (bank, doc_type, text)]
+        assert [p.doc_id for p in copies] == [doc_id]
+        with_text = [d for d in real_docs
+                     if (d.bank, d.doc_type) == (bank, doc_type) and text in dict(d.paragraphs).values()]
+        assert copies[0].meeting_date == max(d.meeting_date for d in with_text)
+    procedural = {d.text for d in dropped if d.rule == "boilerplate"}
+    assert not any(p.text in procedural for p in passages)
+
+
+def test_dollar_roll_query_finds_the_kept_passage(real_docs):
+    passages, _ = corpus.build_passages(real_docs)
+    table = pd.DataFrame([asdict(p) for p in passages])
+    hits = lookup.search(table, ["dollar roll and coupon swap transactions"])
+    assert len(hits) == 1
+    assert hits.iloc[0]["doc_type"] == "minutes"
+    assert hits.iloc[0]["meeting_date"] == max(d.meeting_date for d in real_docs
+                                                if any("dollar roll" in text for _, text in d.paragraphs))
+
+
+@pytest.mark.integration
+def test_dollar_roll_query_finds_the_kept_passage_in_the_built_index():
+    from sentence_transformers import SentenceTransformer
+
+    index_path = config.INDEX_DIR / config.INDEX_FILE
+    if not index_path.exists():
+        pytest.skip("run `python -m rag.build_index` first")
+    table = pd.read_parquet(config.INDEX_DIR / config.PASSAGES_FILE)
+    kept = table.index[table["text"].str.contains("dollar roll", case=False)].tolist()
+    assert len(kept) == 1
+    model = SentenceTransformer(config.EMBED_MODEL, device="cpu")
+    query = model.encode(["dollar roll and coupon swap transactions"], normalize_embeddings=True)
+    _, ids = vector_index.read_index(index_path).search(query, 5)
+    assert kept[0] in ids[0]
+
+
 @pytest.mark.parametrize("n_words, n_chunks", [(250, 1), (251, 2), (361, 2), (655, 4)])
 def test_long_paragraphs_are_cut_into_overlapping_chunks(n_words, n_chunks):
     words = [f"w{i}" for i in range(n_words)]
@@ -175,7 +235,7 @@ def test_real_corpus_passages(real_docs):
     assert len({p.passage_id for p in passages}) == len(passages)
     assert all(len(p.text.split()) >= config.MIN_PARAGRAPH_WORDS for p in passages)
     assert all(len(p.text.split()) <= config.MAX_PARAGRAPH_WORDS for p in passages)
-    assert {d.rule for d in dropped} <= {"short", "duplicate_in_doc", "boilerplate"}
+    assert {d.rule for d in dropped} <= {"short", "duplicate_in_doc", "boilerplate", "boilerplate_older_copy"}
     for doc_ in real_docs:  # no repeated paragraph left inside a document
         texts = [p.text for p in passages if p.doc_id == doc_.doc_id and p.n_chunks == 1]
         assert len(texts) == len(set(texts))
@@ -201,8 +261,6 @@ def test_lookup_finds_passages_containing_every_term(real_docs):
 
 @pytest.mark.integration
 def test_index_rebuilds_with_one_command(tmp_path):
-    import faiss
-
     keep = {"ecb_statement_20261029", "ecb_account_20261126", "fed_statement_20250822"}
     lines = [line for line in config.DOCUMENTS_PATH.read_text(encoding="utf-8").splitlines()
              if json.loads(line)["doc_id"] in keep]
@@ -215,7 +273,7 @@ def test_index_rebuilds_with_one_command(tmp_path):
     assert result.returncode == 0, result.stderr[-2000:]
 
     passages = pd.read_parquet(out / config.PASSAGES_FILE)
-    index = faiss.read_index(str(out / config.INDEX_FILE))
+    index = vector_index.read_index(out / config.INDEX_FILE)
     report = json.loads((out / config.BUILD_REPORT_FILE).read_text(encoding="utf-8"))
     assert index.ntotal == len(passages) == report["n_passages"] > 0
     assert report["n_documents"] == 3

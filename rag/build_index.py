@@ -23,6 +23,7 @@ import numpy as np
 import pandas as pd
 
 from rag import config, corpus
+from rag.vector_index import write_index
 
 
 def embed(texts: list[str], model_name: str = config.EMBED_MODEL, batch_size: int = 64) -> np.ndarray:
@@ -34,19 +35,23 @@ def embed(texts: list[str], model_name: str = config.EMBED_MODEL, batch_size: in
     return np.ascontiguousarray(vectors, dtype=np.float32)
 
 
-def write_index(vectors: np.ndarray, path: Path) -> None:
-    import faiss
-
-    index = faiss.IndexFlatIP(vectors.shape[1])
-    index.add(vectors)
-    faiss.write_index(index, str(path))
-
-
 def build_report(docs: list[corpus.Document], passages: list[corpus.Passage], dropped: list[corpus.Dropped],
                  data_path: Path) -> dict:
     """Counts and coverage of a build (pure; timings and file sizes are added by main)."""
     metas = [doc.meta for doc in docs]
     by_type = sorted({(doc.bank, doc.doc_type) for doc in docs})
+    doc_by_id = {doc.doc_id: doc for doc in docs}
+    procedural = Counter((doc_by_id[d.doc_id].bank, doc_by_id[d.doc_id].doc_type, d.text)
+                         for d in dropped if d.rule == "boilerplate")
+    single_copies = []
+    for (bank, doc_type, text), doc_id in sorted(corpus.newest_copies(docs, corpus.boilerplate_texts(docs)).items()):
+        single_copies.append({
+            "bank": bank, "doc_type": doc_type, "text": text,
+            "kept_passage": next((p.passage_id for p in passages if p.doc_id == doc_id and p.text == text), doc_id),
+            "kept_meeting_date": doc_by_id[doc_id].meeting_date,
+            "dropped_copies": sorted(d.doc_id for d in dropped
+                                     if d.rule == "boilerplate_older_copy" and d.text == text),
+        })
     return {
         "built_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "documents_path": str(data_path.resolve().relative_to(config.ROOT)) if data_path.resolve().is_relative_to(
@@ -59,6 +64,9 @@ def build_report(docs: list[corpus.Document], passages: list[corpus.Passage], dr
         "n_paragraphs_chunked": len({(p.doc_id, p.paragraph) for p in passages if p.n_chunks > 1}),
         "n_passages": len(passages),
         "dropped_per_rule": dict(Counter(d.rule for d in dropped)),
+        "boilerplate_procedural": [{"bank": bank, "doc_type": doc_type, "text": text, "copies_dropped": n}
+                                   for (bank, doc_type, text), n in procedural.most_common()],
+        "boilerplate_single_copies": single_copies,
         "non_meeting_documents": sorted(doc.doc_id for doc in docs if not doc.is_meeting),
         "corpus_coverage": corpus.corpus_coverage(metas),
         "latest_meeting_per_type": {f"{bank}/{doc_type}": corpus.latest_meeting(metas, bank, doc_type)
@@ -106,6 +114,7 @@ def main() -> None:
           f"{report['n_paragraphs_kept']} kept ({report['n_paragraphs_chunked']} chunked) -> "
           f"{report['n_passages']} passages")
     print(f"dropped per rule: {report['dropped_per_rule']}")
+    print(f"policy boilerplate kept once: {[c['kept_passage'] for c in report['boilerplate_single_copies']]}")
     print(f"corpus coverage: {report['corpus_coverage']}  per type: {report['latest_meeting_per_type']}")
     print(f"timings (s): {report['timings_s']}  files (MB): {report['file_sizes_mb']}")
 
