@@ -1,10 +1,14 @@
-"""Tests for common/llm.py. No network: provider clients are replaced by fakes that record requests."""
+"""Tests for common/llm.py. No network: provider clients are replaced by fakes that record requests, and
+one test runs the real SDK against a local server that never answers."""
 from __future__ import annotations
 
 import json
 import os
 import subprocess
 import sys
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -20,7 +24,7 @@ LLM_VARS = [f"LLM_{role.upper()}_{kind}" for role in llm.ROLES for kind in ("PRO
 @pytest.fixture
 def log_path(monkeypatch, tmp_path) -> Path:
     """Clean LLM environment (the developer's .env must not leak into tests) and a temporary call log."""
-    for var in LLM_VARS:
+    for var in LLM_VARS + ["LLM_LOG_DISABLED"]:
         monkeypatch.delenv(var, raising=False)
     path = tmp_path / "llm_calls.jsonl"
     monkeypatch.setenv("LLM_LOG_PATH", str(path))
@@ -32,14 +36,18 @@ def records(path: Path) -> list[dict]:
 
 
 class Recorder:
-    """Stands in for an SDK method: records keyword arguments, returns a response or raises."""
+    """Stands in for an SDK method: records keyword arguments, returns a response or raises.
+    `errors` are raised by the next calls, one each, before `error` / the response."""
 
     def __init__(self, response=None, error: Exception | None = None):
         self.calls: list[dict] = []
-        self.response, self.error = response, error
+        self.clients: list[int] = []        # max_retries of the client behind each call
+        self.response, self.error, self.errors = response, error, []
 
     def __call__(self, **kwargs):
         self.calls.append(kwargs)
+        if self.errors:
+            raise self.errors.pop(0)
         if self.error is not None:
             raise self.error
         return self.response
@@ -56,7 +64,12 @@ def fake_anthropic(monkeypatch, log_path):
     monkeypatch.setenv("LLM_ANSWER_PROVIDER", "anthropic")
     monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test-secret")
     create = Recorder(anthropic_response())
-    monkeypatch.setattr(llm, "_anthropic_client", lambda key: SimpleNamespace(messages=SimpleNamespace(create=create)))
+
+    def client(key, max_retries=llm.MAX_RETRIES):
+        create.clients.append(max_retries)
+        return SimpleNamespace(messages=SimpleNamespace(create=create))
+
+    monkeypatch.setattr(llm, "_anthropic_client", client)
     return create
 
 
@@ -92,7 +105,7 @@ from types import SimpleNamespace
 from common import llm
 response = SimpleNamespace(content=[SimpleNamespace(type="text", text="ok")], stop_reason="end_turn",
                            stop_details=None, usage=SimpleNamespace(input_tokens=5, output_tokens=1))
-llm._anthropic_client = lambda key: SimpleNamespace(messages=SimpleNamespace(create=lambda **kwargs: response))
+llm._anthropic_client = lambda key, max_retries=1: SimpleNamespace(messages=SimpleNamespace(create=lambda **kwargs: response))
 print(llm.complete("ping", "answer"))
 for role in ("label", "baseline"):
     try:
@@ -200,7 +213,7 @@ def test_groq_request_uses_temperature_zero(monkeypatch, log_path):
         usage=SimpleNamespace(prompt_tokens=50, completion_tokens=2))
     create = Recorder(response)
     client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
-    monkeypatch.setattr(llm, "_groq_client", lambda key: client)
+    monkeypatch.setattr(llm, "_groq_client", lambda key, max_retries=llm.MAX_RETRIES: client)
     assert llm.complete("Sentence", "baseline", system="Classify.", max_tokens=10) == "hawkish"
     kwargs = create.calls[0]
     assert kwargs["temperature"] == 0.0 and kwargs["max_completion_tokens"] == 10
@@ -222,3 +235,120 @@ def test_gemini_request_and_thinking_tokens_billed_as_output(monkeypatch, log_pa
     assert config.system_instruction == "Classify." and config.http_options.timeout == 2000
     (record,) = records(log_path)
     assert record["output_tokens"] == 7
+
+
+# --------------------------------------------------------------------------- time limits
+
+class StatusError(Exception):
+    """Like the SDKs' APIStatusError: carries status_code."""
+
+    def __init__(self, status_code: int):
+        super().__init__(f"status {status_code}")
+        self.status_code = status_code
+
+
+class APITimeoutError(Exception):
+    pass
+
+
+class APIConnectionError(Exception):
+    pass
+
+
+def test_without_budget_the_timeout_is_per_attempt_and_the_sdk_retries(fake_anthropic):
+    llm.complete("Question?", "answer")
+    assert fake_anthropic.calls[0]["timeout"] == llm.DEFAULT_TIMEOUT_S <= 15
+    assert fake_anthropic.clients == [llm.MAX_RETRIES]
+
+
+def test_budget_turns_sdk_retries_off_and_retries_once_within_it(fake_anthropic, log_path):
+    fake_anthropic.errors = [StatusError(529)]                   # overloaded, then answered
+    assert llm.complete("Question?", "answer", budget_s=5.0) == "Rates were unchanged [1]."
+    first, second = (call["timeout"] for call in fake_anthropic.calls)
+    assert fake_anthropic.clients == [0, 0]
+    assert 4.5 < first <= 5.0 and second <= first - llm.RETRY_BACKOFF_S  # each attempt: the time left
+    (record,) = records(log_path)
+    assert record["attempts"] == 2 and record["budget_s"] == 5.0
+
+
+@pytest.mark.parametrize("error", [APITimeoutError("timed out"), StatusError(400), StatusError(401),
+                                   ValueError("bad output")])
+def test_budget_does_not_retry_timeouts_or_client_errors(fake_anthropic, error):
+    fake_anthropic.errors = [error]
+    with pytest.raises(llm.LLMError):
+        llm.complete("Question?", "answer", budget_s=5.0)
+    assert len(fake_anthropic.calls) == 1
+
+
+def test_budget_retries_at_most_once_and_only_with_time_left(fake_anthropic, monkeypatch):
+    fake_anthropic.errors = [APIConnectionError("reset"), StatusError(503), StatusError(503)]
+    with pytest.raises(llm.LLMError, match="503"):
+        llm.complete("Question?", "answer", budget_s=5.0)
+    assert len(fake_anthropic.calls) == 2
+    fake_anthropic.calls.clear()
+    fake_anthropic.errors = [StatusError(503)]
+    monkeypatch.setattr(llm, "RETRY_MIN_LEFT_S", 10.0)
+    with pytest.raises(llm.LLMError):
+        llm.complete("Question?", "answer", budget_s=5.0)
+    assert len(fake_anthropic.calls) == 1
+
+
+def test_timeout_and_budget_are_exclusive_and_the_budget_positive(fake_anthropic):
+    with pytest.raises(ValueError, match="not both"):
+        llm.complete("Question?", "answer", timeout=3.0, budget_s=3.0)
+    with pytest.raises(ValueError, match="positive"):
+        llm.complete("Question?", "answer", budget_s=0)
+    assert fake_anthropic.calls == []
+
+
+def test_prepare_builds_the_budgeted_client_without_calling(fake_anthropic):
+    llm.prepare("answer")
+    assert fake_anthropic.clients == [0] and fake_anthropic.calls == []
+    with pytest.raises(llm.LLMConfigError, match="LLM_LABEL_PROVIDER"):
+        llm.prepare("label")
+
+
+def test_a_hanging_call_ends_with_its_budget(monkeypatch, log_path):
+    """Real anthropic SDK against a local server that never answers: one HTTP attempt, and the call
+    returns when its budget is spent instead of retrying past it."""
+    pytest.importorskip("anthropic")
+    release, hits = threading.Event(), []
+
+    class Hang(BaseHTTPRequestHandler):
+        def do_POST(self):
+            hits.append(time.perf_counter())
+            release.wait(10)
+
+        def log_message(self, *args):
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Hang)
+    server.daemon_threads = True
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    monkeypatch.setenv("ANTHROPIC_BASE_URL", f"http://127.0.0.1:{server.server_port}")
+    monkeypatch.setenv("LLM_ANSWER_PROVIDER", "anthropic")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-hang-test")
+    llm._anthropic_client.cache_clear()
+    try:
+        llm.prepare("answer")                                    # as rag.warm_up() does
+        start = time.perf_counter()
+        with pytest.raises(llm.LLMError, match="Timeout"):
+            llm.complete("ping", "answer", budget_s=1.5)
+        elapsed = time.perf_counter() - start
+    finally:
+        release.set()
+        server.shutdown()
+        llm._anthropic_client.cache_clear()
+    assert 1.4 < elapsed < 2.0
+    assert len(hits) == 1
+    (record,) = records(log_path)
+    assert record["attempts"] == 1
+
+
+# --------------------------------------------------------------------------- call log
+
+@pytest.mark.parametrize("value, written", [("1", False), ("true", False), ("0", True), ("", True)])
+def test_llm_log_disabled(fake_anthropic, log_path, monkeypatch, value, written):
+    monkeypatch.setenv("LLM_LOG_DISABLED", value)
+    assert llm.complete("Question?", "answer") == "Rates were unchanged [1]."
+    assert log_path.exists() is written

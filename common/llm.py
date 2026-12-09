@@ -13,11 +13,13 @@ scored by the model that produced the training labels. A role whose provider is 
 when it is called, so the Space can run with the answer role alone.
 
 Every call is appended to logs/llm_calls.jsonl (LLM_LOG_PATH overrides): prompt, output, model,
-tokens, latency and cost. API keys are never logged.
+tokens, latency and cost. API keys are never logged. LLM_LOG_DISABLED=1 turns the log off (the Space:
+the file would grow with every question).
 
 Usage:
     from common.llm import complete, LLMError
     text = complete("...", role="answer", system="You answer ...")
+    text = complete("...", role="answer", budget_s=6.5)   # a caller with a deadline: retries included
     python -m common.llm --check       # one tiny call per configured role
 """
 from __future__ import annotations
@@ -57,8 +59,13 @@ ANTHROPIC_OPTIONS = {"claude-haiku-5-5": {"output_config": {"effort": "low"}, "t
 # on 2026-12-09. Haiku 5.5 costs more above 100k prompt tokens; our prompts stay far below.
 PRICES = {"claude-haiku-5-5": (0.10, 0.50), "claude-haiku-4-5": (1.00, 5.00)}
 
-DEFAULT_TIMEOUT_S = 30.0
+# Without a budget, the timeout applies to each HTTP attempt and the Anthropic and Groq SDKs retry
+# MAX_RETRIES times on network errors, 408/409/429 and 5xx (google-genai does not retry unless asked):
+# a hanging call can take 2 x 15 s. Callers with a deadline pass budget_s instead (see complete()).
+DEFAULT_TIMEOUT_S = 15.0
 MAX_RETRIES = 1
+RETRY_BACKOFF_S = 0.5       # with a budget: pause before the one retry (the SDKs' first backoff)...
+RETRY_MIN_LEFT_S = 1.0      # ...which is only made if this much time is left after the pause
 DEFAULT_LOG_PATH = Path(__file__).resolve().parents[1] / "logs" / "llm_calls.jsonl"
 
 logger = logging.getLogger(__name__)
@@ -132,17 +139,17 @@ def cost_usd(model: str, input_tokens: int | None, output_tokens: int | None) ->
 # --------------------------------------------------------------------------- providers
 
 @functools.lru_cache(maxsize=None)
-def _anthropic_client(api_key: str):
+def _anthropic_client(api_key: str, max_retries: int = MAX_RETRIES):
     import anthropic
 
-    return anthropic.Anthropic(api_key=api_key, max_retries=MAX_RETRIES)
+    return anthropic.Anthropic(api_key=api_key, max_retries=max_retries)
 
 
 @functools.lru_cache(maxsize=None)
-def _groq_client(api_key: str):
+def _groq_client(api_key: str, max_retries: int = MAX_RETRIES):
     import groq
 
-    return groq.Groq(api_key=api_key, max_retries=MAX_RETRIES)
+    return groq.Groq(api_key=api_key, max_retries=max_retries)
 
 
 @functools.lru_cache(maxsize=None)
@@ -152,12 +159,13 @@ def _gemini_client(api_key: str):
     return genai.Client(api_key=api_key)
 
 
-def _call_anthropic(s: RoleSettings, prompt: str, system: str, max_tokens: int, timeout: float) -> Completion:
+def _call_anthropic(s: RoleSettings, prompt: str, system: str, max_tokens: int, timeout: float,
+                    retries: int) -> Completion:
     kwargs = {"model": s.model, "max_tokens": max_tokens, "messages": [{"role": "user", "content": prompt}],
               **ANTHROPIC_OPTIONS.get(s.model, {})}
     if system:
         kwargs["system"] = system
-    response = _anthropic_client(s.api_key).messages.create(**kwargs, timeout=timeout)
+    response = _anthropic_client(s.api_key, retries).messages.create(**kwargs, timeout=timeout)
     if response.stop_reason == "refusal":
         category = getattr(response.stop_details, "category", None)
         raise LLMError(f"the model declined the request (refusal, category={category})")
@@ -165,9 +173,10 @@ def _call_anthropic(s: RoleSettings, prompt: str, system: str, max_tokens: int, 
     return Completion(text, response.usage.input_tokens, response.usage.output_tokens, response.stop_reason)
 
 
-def _call_groq(s: RoleSettings, prompt: str, system: str, max_tokens: int, timeout: float) -> Completion:
+def _call_groq(s: RoleSettings, prompt: str, system: str, max_tokens: int, timeout: float,
+               retries: int) -> Completion:
     messages = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]
-    response = _groq_client(s.api_key).chat.completions.create(
+    response = _groq_client(s.api_key, retries).chat.completions.create(
         model=s.model, messages=messages, max_completion_tokens=max_tokens, temperature=TEMPERATURE, timeout=timeout)
     choice = response.choices[0]
     usage = response.usage
@@ -175,7 +184,9 @@ def _call_groq(s: RoleSettings, prompt: str, system: str, max_tokens: int, timeo
                       usage.completion_tokens if usage else None, choice.finish_reason)
 
 
-def _call_gemini(s: RoleSettings, prompt: str, system: str, max_tokens: int, timeout: float) -> Completion:
+def _call_gemini(s: RoleSettings, prompt: str, system: str, max_tokens: int, timeout: float,
+                 retries: int) -> Completion:
+    del retries  # google-genai makes a single attempt unless retry_options are set
     from google.genai import types
 
     config = types.GenerateContentConfig(
@@ -194,9 +205,26 @@ def _call_gemini(s: RoleSettings, prompt: str, system: str, max_tokens: int, tim
 _CALLERS = {"anthropic": _call_anthropic, "groq": _call_groq, "gemini": _call_gemini}
 
 
+def prepare(role: str) -> None:
+    """Import the role's SDK and build the client of budgeted calls now (the import takes about 0.5 s on a
+    laptop), so the first call with a deadline does not spend it there. Raises LLMConfigError if the role
+    is not configured."""
+    s = role_settings(role, os.environ)
+    if s.provider == "gemini":
+        _gemini_client(s.api_key)
+    else:
+        {"anthropic": _anthropic_client, "groq": _groq_client}[s.provider](s.api_key, 0)
+
+
 # --------------------------------------------------------------------------- public API
 
+def log_disabled() -> bool:
+    return os.environ.get("LLM_LOG_DISABLED", "").strip().lower() in ("1", "true", "yes")
+
+
 def _log(record: dict) -> None:
+    if log_disabled():
+        return
     path = Path(os.environ.get("LLM_LOG_PATH") or DEFAULT_LOG_PATH)
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -206,21 +234,63 @@ def _log(record: dict) -> None:
         logger.warning("could not write the LLM call log %s: %s", path, error)
 
 
+def _retryable(error: Exception) -> bool:
+    """The SDKs' own rule: dropped connections, 408/409/429 and 5xx. Not a timeout: it used the time."""
+    name = type(error).__name__
+    if "Timeout" in name:
+        return False
+    status = getattr(error, "status_code", None) or getattr(error, "code", None)   # anthropic/groq, genai
+    if isinstance(status, int):
+        return status in (408, 409, 429) or status >= 500
+    return "Connect" in name
+
+
+def _within_budget(call, budget_s: float, record: dict) -> Completion:
+    """Attempts that share budget_s: no SDK retry, each attempt gets the time left, at most MAX_RETRIES
+    retries, each after RETRY_BACKOFF_S and only if RETRY_MIN_LEFT_S is still left then."""
+    end = time.perf_counter() + budget_s
+    record["attempts"] = 1
+    while True:
+        try:
+            return call(end - time.perf_counter(), 0)
+        except Exception as error:
+            if record["attempts"] > MAX_RETRIES or not _retryable(error) \
+                    or end - time.perf_counter() - RETRY_BACKOFF_S < RETRY_MIN_LEFT_S:
+                raise
+            logger.info("retrying within the budget after %s", type(error).__name__)
+        time.sleep(RETRY_BACKOFF_S)
+        record["attempts"] += 1
+
+
 def complete(prompt: str, role: str, system: str = "", max_tokens: int = 800, *,
-             timeout: float | None = None) -> str:
+             timeout: float | None = None, budget_s: float | None = None) -> str:
     """Return the model's text answer. role in {"answer", "label", "baseline"}.
 
-    `timeout` (seconds) applies to each HTTP attempt (the SDKs retry MAX_RETRIES times on network
-    errors, 429 and 5xx); callers with a latency budget pass what is left of it.
+    Time limits, one or the other:
+    - `timeout` (default DEFAULT_TIMEOUT_S): per HTTP attempt, plus the SDK's MAX_RETRIES retries. For
+      batch work without a deadline.
+    - `budget_s`: the whole call, retries included, for callers with a deadline such as answer(). The SDK
+      does not retry; one retry on a connection error, 408/409/429 or 5xx is made here, after a
+      RETRY_BACKOFF_S pause, if RETRY_MIN_LEFT_S is still left; each attempt's timeout is the time left.
+      A hanging call ends when the budget does. Call prepare(role) at start-up so the SDK import does not
+      count against the first budget.
     Raises LLMError on any failure; never returns an empty string.
     """
+    if timeout is not None and budget_s is not None:
+        raise ValueError("pass timeout (per attempt) or budget_s (whole call), not both")
+    if budget_s is not None and budget_s <= 0:
+        raise ValueError(f"budget_s must be positive, got {budget_s}")
     settings = role_settings(role, os.environ)
     record = {"ts": datetime.now(timezone.utc).isoformat(timespec="seconds"), "role": role,
               "provider": settings.provider, "model": settings.model, "system": system, "prompt": prompt,
-              "max_tokens": max_tokens}
+              "max_tokens": max_tokens, "budget_s": budget_s}
     start = time.perf_counter()
+    call = functools.partial(_CALLERS[settings.provider], settings, prompt, system, max_tokens)
     try:
-        result = _CALLERS[settings.provider](settings, prompt, system, max_tokens, timeout or DEFAULT_TIMEOUT_S)
+        if budget_s is None:
+            result = call(timeout or DEFAULT_TIMEOUT_S, MAX_RETRIES)
+        else:
+            result = _within_budget(call, budget_s, record)
         if not result.text.strip():
             raise LLMError(f"empty response (stop_reason={result.stop_reason})")
     except Exception as error:
