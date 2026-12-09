@@ -105,7 +105,8 @@ def blind_pairs(item: dict, n: int, sources: set[str]) -> list[str]:
     if not pool:
         return []
     first = min(pool, key=lambda p: (-p["grade"], p["rank"]))
-    rest = sorted((p for p in pool if p is not first), key=lambda p: (p["grade"] != 0 or first["grade"] == 0, p["rank"]))
+    rest = sorted((p for p in pool if p is not first),
+                  key=lambda p: (p["grade"] != 0 or first["grade"] == 0, p["rank"]))
     return [p["passage_id"] for p in [first, *rest][:n]]
 
 
@@ -135,7 +136,8 @@ def write_hand_check(items: list[dict], sample: set[str], passages: pd.DataFrame
     pd.DataFrame(pair_rows).to_csv(config.DEV_DIR / "hand_check_relevance.csv", index=False, encoding="utf-8-sig")
     words = sum(len(f"{r['question']} {r['source_passages']}".split()) for r in question_rows)
     words += sum(len(f"{r['question']} {r['passage']}".split()) for r in pair_rows)
-    return {"questions": len(question_rows), "flagged_outside_sample": sum(r["why"] == "flagged" for r in question_rows),
+    return {"questions": len(question_rows),
+            "flagged_outside_sample": sum(r["why"] == "flagged" for r in question_rows),
             "relevance_pairs": len(pair_rows), "words_to_read": words,
             "minutes_estimate": round(words / WORDS_PER_MINUTE + 0.25 * (len(question_rows) + len(pair_rows)))}
 
@@ -193,7 +195,7 @@ def main() -> None:
         "prompt_versions": {"dev": prompts.DEV_PROMPT_VERSION, "judge": prompts.JUDGE_PROMPT_VERSION},
         "specs": len(specs), "items": len(items), "generation_failed": failed,
         "items_per_type": dict(Counter(f"{i['kind']}/{i['qtype']}" for i in items)),
-        "judged_pairs": len(pairs), "grades": dict(Counter(str(g) for i in items for g in (p["grade"] for p in i["pool"]))),
+        "judged_pairs": len(pairs), "grades": dict(Counter(str(p["grade"]) for i in items for p in i["pool"])),
         "mean_pool_size": round(len(pairs) / max(1, len(items)), 1),
         "mean_gold_paragraphs_answerable": round(sum(len(i["gold"]) for i in items if i["gold"])
                                                  / max(1, sum(bool(i["gold"]) for i in items)), 2),
@@ -206,8 +208,9 @@ def main() -> None:
                                                    "DEV_PAIR_SIMILARITY", "EMBED_MODEL", "EMBED_QUERY_PREFIX")},
     }
     report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(json.dumps({k: report[k] for k in ("items", "generation_failed", "items_per_type", "judged_pairs", "grades",
-                                             "flagged_items", "hand_check", "llm_cost_this_run", "timings_s")}, indent=1))
+    shown = ("items", "generation_failed", "items_per_type", "judged_pairs", "grades", "flagged_items", "hand_check",
+             "llm_cost_this_run", "timings_s")
+    print(json.dumps({k: report[k] for k in shown}, indent=1))
 
 
 if __name__ == "__main__":

@@ -144,7 +144,8 @@ def fake_llm(monkeypatch, tmp_path):
 def test_cache_pays_each_prompt_once_across_runs(fake_llm, tmp_path):
     path = tmp_path / "cache.jsonl"
     first = LLMCache(path, "label", attempts=1)
-    assert first.complete_many([Request("q1"), Request("q2"), Request("q1")], workers=1) == ["out:q1", "out:q2", "out:q1"]
+    outputs = first.complete_many([Request("q1"), Request("q2"), Request("q1")], workers=1)
+    assert outputs == ["out:q1", "out:q2", "out:q1"]
     assert fake_llm == ["q1", "q2"]
     second = LLMCache(path, "label", attempts=1)                       # a new run reads the file
     assert second.complete(Request("q1")) == "out:q1" and fake_llm == ["q1", "q2"]

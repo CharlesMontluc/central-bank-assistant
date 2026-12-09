@@ -1,0 +1,128 @@
+"""Apply the hand check to the generated dev items, and measure the LLM judge against the human.
+
+    python -m rag.dev_merge          # after rag/dev/hand_check_*.csv are filled (rag/dev/HAND_CHECK.md)
+
+- Questions: drop -> removed; edit -> question replaced, gold kept (the edit keeps the same source);
+  keep or edit -> origin "hand_verified"; items not reviewed stay "generated". Every reviewed row needs a
+  decision.
+- Relevance: the human grade vs the judge's grade on the same pair -> rag/dev/judge_agreement.json.
+- Test set: if rag/questions.json exists, dev items sharing a gold paragraph with it or nearly repeating
+  one of its questions are removed; only their number is printed (the test set stays unread).
+Writes rag/dev_questions.jsonl, the dev set every evaluation runs on.
+"""
+from __future__ import annotations
+
+import json
+import re
+from collections import Counter
+from pathlib import Path
+
+import pandas as pd
+
+from rag import config, metrics
+from rag.retrieve import tokenize
+
+DECISIONS = ("keep", "edit", "drop")
+NEAR_DUPLICATE_JACCARD = 0.6
+PASSAGE_ID_RE = re.compile(r"^(?P<doc_id>.+)_p(?P<paragraph>\d+)(?:_c\d+)?$")
+
+
+def read_decisions(path: Path) -> dict[str, tuple[str, str]]:
+    rows = pd.read_csv(path, encoding="utf-8-sig", dtype=str).fillna("")
+    out, errors = {}, []
+    for row in rows.itertuples():
+        decision = row.decision.strip().lower()
+        if decision not in DECISIONS:
+            errors.append(f"{row.item_id}: decision {row.decision!r} is not keep / edit / drop")
+        elif decision == "edit" and not row.edited_question.strip():
+            errors.append(f"{row.item_id}: edit without an edited_question")
+        out[row.item_id] = (decision, row.edited_question.strip())
+    if errors:
+        raise ValueError("hand_check_questions.csv:\n" + "\n".join(errors))
+    return out
+
+
+def dev_record(item: dict, decision: tuple[str, str] | None) -> dict:
+    """The fields evaluations need. grades: every judged paragraph (best grade over its chunks, 0 included,
+    so an evaluation can tell "judged not relevant" from "never judged")."""
+    grades: dict[tuple[str, int], int] = {}
+    for p in item["pool"]:
+        if p["grade"] is not None:
+            match = PASSAGE_ID_RE.match(p["passage_id"])
+            key = (match["doc_id"], int(match["paragraph"]))
+            grades[key] = max(grades.get(key, 0), p["grade"])
+    return {
+        "item_id": item["item_id"], "kind": item["kind"], "qtype": item["qtype"], "bank": item["bank"],
+        "question": decision[1] if decision and decision[0] == "edit" else item["question"],
+        "answerable": item["kind"] != "unanswerable", "gold": item["gold"], "meetings": item["meetings"],
+        "grades": [{"doc_id": d, "paragraph": n, "grade": g} for (d, n), g in sorted(grades.items())],
+        "origin": "hand_verified" if decision else "generated", "edited": bool(decision and decision[0] == "edit"),
+        "copies_source": item["copies_source"], "trap": item.get("trap_note", ""),
+    }
+
+
+def judge_agreement(items: list[dict], relevance: pd.DataFrame) -> dict:
+    judge = {(i["item_id"], p["passage_id"]): p["grade"] for i in items for p in i["pool"]}
+    pairs = []
+    for row in relevance.itertuples():
+        human = str(row.relevant).strip().split(".")[0]
+        if human not in ("0", "1", "2"):
+            raise ValueError(f"hand_check_relevance.csv {row.pair_id}: relevant must be 0, 1 or 2")
+        pairs.append((int(human), judge[(row.item_id, row.passage_id)]))
+    human, model = [h for h, _ in pairs], [m for _, m in pairs]
+    binary_h, binary_m = [h == 2 for h in human], [m == 2 for m in model]
+    said_two = [h for h, m in pairs if m == 2]
+    return {
+        "pairs": len(pairs),
+        "exact_agreement": round(sum(h == m for h, m in pairs) / len(pairs), 3),
+        "kappa_3_grades": round(metrics.cohen_kappa(human, model), 3),
+        "binary_agreement": round(sum(h == m for h, m in zip(binary_h, binary_m)) / len(pairs), 3),
+        "kappa_binary": round(metrics.cohen_kappa(binary_h, binary_m), 3),
+        "judge_2_confirmed_by_human": f"{sum(h == 2 for h in said_two)}/{len(said_two)}",
+        "human_2_missed_by_judge": f"{sum(m != 2 for h, m in pairs if h == 2)}/{sum(h == 2 for h in human)}",
+        "confusion_human_by_judge": {f"human {h} / judge {m}": n for (h, m), n in sorted(Counter(pairs).items())},
+    }
+
+
+def overlap_with_questions(records: list[dict], questions: list[dict]) -> set[str]:
+    """Dev items sharing a gold paragraph with a test/tuning question, or with word-set Jaccard >= 0.6."""
+    gold = {(g["doc_id"], g["paragraph"]) for q in questions for g in q.get("gold_paragraphs", [])}
+    words = [set(tokenize(q.get("question", ""))) for q in questions]
+    out = set()
+    for r in records:
+        mine = set(tokenize(r["question"]))
+        jaccard = max((len(mine & w) / len(mine | w) for w in words if mine | w), default=0.0)
+        if jaccard >= NEAR_DUPLICATE_JACCARD or any((g["doc_id"], g["paragraph"]) in gold for g in r["gold"]):
+            out.add(r["item_id"])
+    return out
+
+
+def merge(items: list[dict], decisions: dict[str, tuple[str, str]], questions: list[dict] | None = None) -> dict:
+    records = [dev_record(i, decisions.get(i["item_id"])) for i in items
+               if decisions.get(i["item_id"], ("",))[0] != "drop"]
+    overlap = overlap_with_questions(records, questions) if questions else set()
+    records = [r for r in records if r["item_id"] not in overlap]
+    summary = {"generated_items": len(items), "dropped_by_hand": sum(d == "drop" for d, _ in decisions.values()),
+               "edited": sum(d == "edit" for d, _ in decisions.values()), "removed_test_overlap": len(overlap),
+               "dev_items": len(records), "origin": dict(Counter(r["origin"] for r in records)),
+               "kinds": dict(Counter(r["kind"] for r in records))}
+    return {"records": records, "summary": summary}
+
+
+def main() -> None:
+    with (config.DEV_DIR / "items.jsonl").open(encoding="utf-8") as f:
+        items = [json.loads(line) for line in f]
+    decisions = read_decisions(config.DEV_DIR / "hand_check_questions.csv")
+    questions_path = config.INDEX_DIR / "questions.json"
+    questions = json.loads(questions_path.read_text(encoding="utf-8")) if questions_path.exists() else None
+    result = merge(items, decisions, questions)
+    agreement = judge_agreement(items, pd.read_csv(config.DEV_DIR / "hand_check_relevance.csv", encoding="utf-8-sig"))
+    with config.DEV_QUESTIONS_FILE.open("w", encoding="utf-8") as f:
+        for record in result["records"]:
+            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+    (config.DEV_DIR / "judge_agreement.json").write_text(json.dumps(agreement, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({"merge": result["summary"], "judge": agreement}, indent=1))
+
+
+if __name__ == "__main__":
+    main()
