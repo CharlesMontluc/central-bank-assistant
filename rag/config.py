@@ -60,5 +60,5 @@ DEV_MIN_WORDS = 40                # source passages shorter than this make poor 
 DEV_PAIR_SIMILARITY = (0.75, 0.97)  # cosine range for "same topic, different text" comparison pairs
 POOL_K = 10                       # judged pool: dense top-10 + BM25 top-10 over the whole corpus ...
 POOL_MEETING_K = 5                # ... + dense top-5 + BM25 top-5 within the source meeting(s)
-HAND_CHECK_SHARE = 1 / 3          # stratified share of items reviewed by hand
+HAND_CHECK_SHARE = 1 / 4          # stratified share reviewed by hand (+ every flagged item): ~1 hour
 HAND_CHECK_PAIRS_PER_ITEM = 2     # blind (question, passage) pairs per reviewed item, to validate the judge

@@ -1,0 +1,66 @@
+{
+  "generated_at": "2026-12-09T11:48:28+00:00",
+  "seed": 42,
+  "model": "claude-haiku-5-5",
+  "prompt_versions": {
+    "dev": "dev-v1",
+    "judge": "judge-v1"
+  },
+  "specs": 116,
+  "items": 116,
+  "generation_failed": [],
+  "items_per_type": {
+    "single/number": 20,
+    "single/fact": 20,
+    "single/dated": 16,
+    "single/vague": 16,
+    "comparison/comparison": 16,
+    "unanswerable/other_bank": 5,
+    "unanswerable/forecast": 5,
+    "unanswerable/advice": 4,
+    "unanswerable/after_corpus": 5,
+    "unanswerable/no_meeting": 4,
+    "unanswerable/absent_detail": 5
+  },
+  "judged_pairs": 2631,
+  "grades": {
+    "2": 427,
+    "1": 2008,
+    "0": 196
+  },
+  "mean_pool_size": 22.7,
+  "mean_gold_paragraphs_answerable": 4.81,
+  "flagged_items": 13,
+  "hand_check": {
+    "questions": 37,
+    "flagged_outside_sample": 9,
+    "relevance_pairs": 46,
+    "words_to_read": 12750,
+    "minutes_estimate": 84
+  },
+  "questions_copying_5_words": 10,
+  "llm_cost_this_run": {
+    "calls": 0,
+    "failed_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_usd": 0.0
+  },
+  "llm_cost_usd_cumulative": 0.1372,
+  "timings_s": {
+    "generation": 4.2,
+    "total": 8.3
+  },
+  "config": {
+    "POOL_K": 10,
+    "POOL_MEETING_K": 5,
+    "HAND_CHECK_SHARE": 0.25,
+    "DEV_MIN_WORDS": 40,
+    "DEV_PAIR_SIMILARITY": [
+      0.75,
+      0.97
+    ],
+    "EMBED_MODEL": "BAAI/bge-small-en-v1.5",
+    "EMBED_QUERY_PREFIX": "Represent this sentence for searching relevant passages: "
+  }
+}

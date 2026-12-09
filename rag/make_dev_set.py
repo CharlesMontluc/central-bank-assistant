@@ -32,7 +32,7 @@ TRAP_NOTES = {"other_bank": "another central bank ({other_bank})", "forecast": "
               "advice": "asks for investment advice", "after_corpus": "meeting after the corpus ({month})",
               "no_meeting": "no meeting that month ({month})",
               "absent_detail": "asks for a detail absent from the source passage"}
-WORDS_PER_MINUTE = 180
+WORDS_PER_MINUTE = 200       # hand-check time estimate: reading, plus 15 s per decision
 
 
 def generation_request(spec: Spec, passages: pd.DataFrame) -> Request:
@@ -60,8 +60,9 @@ def parse_question(output: str | None) -> dict | None:
     return {"question": data["question"].strip(), "answer": str(data.get("answer") or "").strip()}
 
 
-def copied_words(question: str, text: str, n: int = 4) -> bool:
-    """True if the question repeats n consecutive words of the source (favours BM25)."""
+def copied_words(question: str, text: str, n: int = 5) -> bool:
+    """True if the question repeats n consecutive words of the source (favours BM25; reported, not flagged:
+    shorter repeats are mostly domain phrases such as "the stance of monetary policy")."""
     q, t = question.lower().split(), " ".join(text.lower().split())
     return any(" ".join(q[i:i + n]) in t for i in range(len(q) - n + 1))
 
@@ -90,8 +91,7 @@ def finish_item(item: dict, spec: Spec, pool: list[tuple[int, int]], grades: lis
         item["gold"] = gold_refs([row for row, g in by_row.items() if g == 2] + list(spec.rows), passages, paragraphs)
         flags += [f"judge grades source {passages.at[row, 'passage_id']} {by_row[row]}"
                   for row in spec.rows if by_row.get(row) != 2]
-        if any(copied_words(item["question"], passages.at[row, "text"]) for row in spec.rows):
-            flags.append("copies 4+ consecutive words from the source")
+    item["copies_source"] = any(copied_words(item["question"], passages.at[row, "text"]) for row in spec.rows)
     if re.search(r"\b(passage|the text|this document)\b", item["question"], re.IGNORECASE):
         flags.append("refers to the passage")
     item["flags"] = flags
@@ -122,7 +122,8 @@ def write_hand_check(items: list[dict], sample: set[str], passages: pd.DataFrame
             "expected_answer": item["expected_answer"], "trap": item.get("trap_note", ""),
             "source_passages": "\n\n".join(sources), "flags": "; ".join(item["flags"]),
             "decision": "", "edited_question": "", "comment": ""})
-        if item["item_id"] in sample:
+        judged_by_design = item["kind"] == "unanswerable" and item["qtype"] != "absent_detail"   # gold is empty
+        if item["item_id"] in sample and not judged_by_design:
             for passage_id in blind_pairs(item, config.HAND_CHECK_PAIRS_PER_ITEM, set(item["sources"])):
                 pair_rows.append({"item_id": item["item_id"], "question": item["question"], "passage_id": passage_id,
                                   "document": by_id.at[passage_id, "title"], "passage": by_id.at[passage_id, "text"],
@@ -136,7 +137,7 @@ def write_hand_check(items: list[dict], sample: set[str], passages: pd.DataFrame
     words += sum(len(f"{r['question']} {r['passage']}".split()) for r in pair_rows)
     return {"questions": len(question_rows), "flagged_outside_sample": sum(r["why"] == "flagged" for r in question_rows),
             "relevance_pairs": len(pair_rows), "words_to_read": words,
-            "minutes_estimate": round(words / WORDS_PER_MINUTE + 0.5 * (len(question_rows) + len(pair_rows)))}
+            "minutes_estimate": round(words / WORDS_PER_MINUTE + 0.25 * (len(question_rows) + len(pair_rows)))}
 
 
 def main() -> None:
@@ -197,6 +198,7 @@ def main() -> None:
         "mean_gold_paragraphs_answerable": round(sum(len(i["gold"]) for i in items if i["gold"])
                                                  / max(1, sum(bool(i["gold"]) for i in items)), 2),
         "flagged_items": sum(bool(i["flags"]) for i in items), "hand_check": hand_check,
+        "questions_copying_5_words": sum(i["copies_source"] for i in items),
         "llm_cost_this_run": cost,
         "llm_cost_usd_cumulative": round(previous.get("llm_cost_usd_cumulative", 0) + cost["cost_usd"], 4),
         "timings_s": {"generation": round(generation_s, 1), "total": round(time.perf_counter() - clock, 1)},

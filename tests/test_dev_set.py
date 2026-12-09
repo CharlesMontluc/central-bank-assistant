@@ -73,7 +73,7 @@ def test_parse_question(output, expected):
     assert make_dev_set.parse_question(output) == expected
 
 
-def test_copied_words_detects_four_word_copies():
+def test_copied_words_detects_five_word_copies():
     text = "The Committee decided to maintain the target range for the federal funds rate."
     assert make_dev_set.copied_words("Did the Fed maintain the target range for rates?", text)
     assert not make_dev_set.copied_words("Did the Fed keep its policy rate unchanged?", text)
