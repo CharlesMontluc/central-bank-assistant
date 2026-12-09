@@ -49,6 +49,7 @@ ARMS: dict[str, Callable[[SearchIndex, str], list[Hit]]] = {
 }
 NEEDS_RERANKER = {"rerank", "rerank20"}
 BOOTSTRAP_METRICS = ("hit@5", "recall@10", "ndcg@10")
+PRELIMINARY = " (PRELIMINARY: generated items only, before the hand check is merged)"
 STRATA = ("kind", "qtype", "origin", "bank", "copies_source")
 
 
@@ -238,7 +239,7 @@ def main() -> None:
     summary.to_csv(config.RESULTS_DIR / f"{args.tag}.csv", index=False)
     table.to_csv(config.RESULTS_DIR / f"{args.tag}_items.csv", index=False)
     (config.RESULTS_DIR / f"{args.tag}.md").write_text(
-        f"# Retrieval ablation\n\n```json\n{json.dumps(run_info, indent=1)}\n```\n\n{markdown(summary)}\n\n"
+        f"# Retrieval evaluation: {args.tag}{PRELIMINARY if args.provisional else ''}\n\n```json\n{json.dumps(run_info, indent=1)}\n```\n\n{markdown(summary)}\n\n"
         f"## By stratum\n\n{markdown(strata_table(table))}\n", encoding="utf-8")
     print(json.dumps(run_info | {"summary": summary.to_dict(orient="records")}, indent=1))
 
