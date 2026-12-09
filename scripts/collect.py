@@ -79,6 +79,10 @@ def fetch(url: str, cache: Path | None = None) -> str:
             if attempt == RETRIES:
                 raise
             print(f"  {type(error).__name__} on {url}, retrying ({attempt}/{RETRIES})")
+    # The Fed sends "Content-Type: text/html" without a charset, so requests falls back to Latin-1
+    # while the pages are UTF-8 ("—" came out as "â€”"). Use the detected encoding in that case.
+    if "charset" not in response.headers.get("content-type", "").lower():
+        response.encoding = response.apparent_encoding
     html = response.text
     if cache is not None:
         cache.parent.mkdir(parents=True, exist_ok=True)
@@ -100,11 +104,15 @@ def list_fed(start: int, end: int) -> list[Document]:
         "minutes": r"/monetarypolicy/fomcminutes(\d{8})\.htm",
     }
     for doc_type, pattern in patterns.items():
+        found = 0
         for match in re.finditer(pattern, html):
             date = match.group(1)
             if start <= int(date[:4]) <= end:
                 doc_id = f"fed_{doc_type}_{date}"
                 docs[doc_id] = Document(doc_id, "fed", doc_type, iso(date), FED_BASE + match.group(0))
+                found += 1
+        if not found:  # same rule as the ECB lists: an empty listing stops the script
+            raise SystemExit(f"Fed {doc_type}: no document found for {start}-{end} at {FED_CALENDAR}")
     return sorted(docs.values(), key=lambda d: d.doc_id)
 
 
