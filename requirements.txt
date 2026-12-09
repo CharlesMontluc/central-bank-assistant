@@ -10,6 +10,7 @@ openpyxl
 # RAG
 sentence-transformers
 faiss-cpu
+rank_bm25
 
 # Fine-tuning and evaluation
 transformers

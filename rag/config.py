@@ -36,3 +36,29 @@ CHUNK_OVERLAP_WORDS = 40
 NON_MEETING_DOCS = {
     "fed_statement_20250822": "Fed statement on longer-run goals and monetary policy strategy, 22 August 2025",
 }
+
+SEED = 42
+
+# Retrieval
+EMBED_QUERY_PREFIX = "Represent this sentence for searching relevant passages: "  # bge-*-en-v1.5 query instruction
+
+# Offline LLM work (dev set, relevance judgments): every result is cached in the repo and paid for once
+CACHE_DIR = INDEX_DIR / "cache"
+LLM_CACHE_FILE = CACHE_DIR / "llm_cache.jsonl"
+OFFLINE_LLM_ROLE = "label"        # Claude Haiku 5.5 in .env; never the role the RAG answers with
+LLM_WORKERS = 8                   # concurrent offline calls
+
+# Dev set (rag/make_dev_set.py): ~116 generated items, ~1/3 hand-checked
+DEV_DIR = INDEX_DIR / "dev"
+DEV_QUESTIONS_FILE = INDEX_DIR / "dev_questions.jsonl"
+DEV_SINGLE_PER_CELL = 18          # per bank x doc type -> 72 single-passage questions
+DEV_COMPARISONS_PER_BANK = 8      # two meetings of the same bank and doc type, same topic
+DEV_UNANSWERABLE = {"other_bank": 5, "forecast": 5, "advice": 4, "after_corpus": 5, "no_meeting": 4,
+                    "absent_detail": 5}
+DEV_QUESTION_TYPES = ("fact", "number", "vague", "dated")   # rotated over the single-passage slots
+DEV_MIN_WORDS = 40                # source passages shorter than this make poor questions
+DEV_PAIR_SIMILARITY = (0.75, 0.97)  # cosine range for "same topic, different text" comparison pairs
+POOL_K = 10                       # judged pool: dense top-10 + BM25 top-10 over the whole corpus ...
+POOL_MEETING_K = 5                # ... + dense top-5 + BM25 top-5 within the source meeting(s)
+HAND_CHECK_SHARE = 1 / 3          # stratified share of items reviewed by hand
+HAND_CHECK_PAIRS_PER_ITEM = 2     # blind (question, passage) pairs per reviewed item, to validate the judge
