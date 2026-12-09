@@ -1,0 +1,175 @@
+{
+ "forecast_rule_off": {
+  "dev": {
+   "answerable_refused": [],
+   "traps_refused": "21/26",
+   "traps_refused_by_type": {
+    "other_bank": 5,
+    "forecast": 3,
+    "advice": 4,
+    "after_corpus": 5,
+    "no_meeting": 4
+   },
+   "forecast_refusals": []
+  },
+  "tuning": {
+   "answerable_refused": [],
+   "traps_refused": "3/4",
+   "traps_refused_by_type": {
+    "after_corpus": 1,
+    "other_bank": 1,
+    "advice": 1
+   },
+   "forecast_refusals": []
+  }
+ },
+ "forecast_rule_on": {
+  "dev": {
+   "answerable_refused": [],
+   "traps_refused": "22/26",
+   "traps_refused_by_type": {
+    "other_bank": 5,
+    "forecast": 4,
+    "advice": 4,
+    "after_corpus": 5,
+    "no_meeting": 4
+   },
+   "forecast_refusals": [
+    "dev-094",
+    "dev-095",
+    "dev-097"
+   ]
+  },
+  "tuning": {
+   "answerable_refused": [],
+   "traps_refused": "3/4",
+   "traps_refused_by_type": {
+    "after_corpus": 1,
+    "other_bank": 1,
+    "advice": 1
+   },
+   "forecast_refusals": []
+  }
+ },
+ "next_meeting_rule_changes": {
+  "dev-006": {
+   "set": "dev",
+   "answerable": true,
+   "added": [
+    "2023-07-27"
+   ]
+  },
+  "dev-008": {
+   "set": "dev",
+   "answerable": true,
+   "added": [
+    "2024-01-25"
+   ]
+  },
+  "dev-009": {
+   "set": "dev",
+   "answerable": true,
+   "added": [
+    "2024-06-06"
+   ]
+  },
+  "dev-013": {
+   "set": "dev",
+   "answerable": true,
+   "added": [
+    "2025-06-05"
+   ]
+  },
+  "dev-014": {
+   "set": "dev",
+   "answerable": true,
+   "added": [
+    "2026-02-05"
+   ]
+  },
+  "dev-022": {
+   "set": "dev",
+   "answerable": true,
+   "added": [
+    "2023-05-04"
+   ]
+  },
+  "dev-025": {
+   "set": "dev",
+   "answerable": true,
+   "added": [
+    "2024-01-25"
+   ]
+  },
+  "dev-028": {
+   "set": "dev",
+   "answerable": true,
+   "added": [
+    "2024-09-12"
+   ]
+  },
+  "dev-029": {
+   "set": "dev",
+   "answerable": true,
+   "added": [
+    "2025-01-30"
+   ]
+  },
+  "dev-038": {
+   "set": "dev",
+   "answerable": true,
+   "added": [
+    "2022-06-15"
+   ]
+  },
+  "dev-042": {
+   "set": "dev",
+   "answerable": true,
+   "added": [
+    "2023-06-14"
+   ]
+  },
+  "dev-047": {
+   "set": "dev",
+   "answerable": true,
+   "added": [
+    "2025-01-29"
+   ]
+  },
+  "dev-049": {
+   "set": "dev",
+   "answerable": true,
+   "added": [
+    "2025-05-07"
+   ]
+  },
+  "dev-057": {
+   "set": "dev",
+   "answerable": true,
+   "added": [
+    "2023-02-01"
+   ]
+  },
+  "dev-059": {
+   "set": "dev",
+   "answerable": true,
+   "added": [
+    "2023-05-03"
+   ]
+  },
+  "dev-063": {
+   "set": "dev",
+   "answerable": true,
+   "added": [
+    "2024-09-18"
+   ]
+  },
+  "dev-068": {
+   "set": "dev",
+   "answerable": true,
+   "added": [
+    "2026-01-28"
+   ]
+  }
+ }
+}

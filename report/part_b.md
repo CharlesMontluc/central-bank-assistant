@@ -21,7 +21,11 @@ paragraphs, and refuses when the answer is not there.
   - Date filters: month, period ("late 2024", "spring 2025", "Q3 2024"), year, and "latest meeting". A
     question comparing two dates searches each meeting separately, so both appear among the 5 passages.
   - Refusals before any search: another central bank; a date outside the corpus; a month without a meeting;
-    personal investment advice.
+    personal investment advice; forecast phrasing ("will the ECB cut...", "what will inflation be...").
+  - Retrospective questions ("after the May 2023 meeting", "early 2025") also search the next meeting,
+    whose minutes review that period.
+  - These last two rules came from the dev failure analysis (section 3a). They were kept because they add
+    no false refusal and improve retrieval (Table 1c).
   - An LLM rewrite of the query was built and measured: +0.024 hit@5 [0.000, +0.060] and +0.043 recall@10
     [+0.015, +0.074]. It is switched off, because it costs a second LLM call (0.7-1.5 s) on a budget that the
     2-vCPU machine already makes tight.
@@ -34,10 +38,13 @@ paragraphs, and refuses when the answer is not there.
 - **Gate.**
   - Below a threshold on the best reranker score, the system refuses without calling the LLM.
   - The threshold was chosen on the 10 tuning questions, end to end (rules + gate + LLM). The LLM already
-    refuses most close-but-absent traps, so the gate is a safety floor against off-topic questions: 0.383,
+    refuses most close-but-absent traps, so the gate is a safety floor against off-topic questions: 0.405,
     half the lowest score of an answerable question.
-  - End to end on the dev set: 25 of 28 traps refused, 2 of 84 answerable questions refused (both by the
-    LLM, none by the gate).
+  - End to end on the dev set with the final rules: 26 of 26 traps refused and 0 of 84 answerable questions
+    refused. Including the two items dropped in section 3a: 27 of 28.
+  - On the tuning questions: 4 of 4 traps and 0 of 6 answerable refused.
+  - These dev numbers are optimistic, because the two last rules were designed on dev failures. The test
+    set is the honest check.
 - **Generation.**
   - Claude Haiku 5.5 with the passation prompt. It sees the 5 best passages and cites them as [1]..[5].
   - "NOT_IN_DOCUMENTS" becomes a refusal.
@@ -71,6 +78,19 @@ difference with dense and its 95% paired-bootstrap interval; latency on a laptop
   - Vague questions: 0.94 with the year alone, 0.88 with periods. The lost question is failure 1.
   - With bge-reranker-base, periods had raised vague questions from 0.75 to 0.88. They stay on.
 - **LLM rewrite.** It would add +0.024 hit@5 [0.000, +0.060]; it is off (see section 1).
+
+**Table 1c - the two Step A rules from the failure analysis** (same dev set; Δ vs the filters without them;
+`rag/results/step_a_rules.md` and `step_a_rules.json`):
+
+| Rule | False refusals, answerable (dev 84 + tuning 6) | Traps refused by Step A, dev | hit@5 | recall@10 |
+|---|---|---|---|---|
+| neither (filters as before) | 0 | 21 / 26 | 0.940 | 0.778 |
+| + forecast refusal | 0 | 22 / 26 (forecast traps 4/4) | same: no answerable question is refused | same |
+| + next meeting for retrospective questions | 0 | - | 0.964, +0.024 [-0.024, +0.071] | 0.807, +0.029 [+0.004, +0.061] |
+
+- The next-meeting rule changes 17 dev questions. On them, hit@5 goes 0.824 -> 0.941 and recall@10 +0.141
+  [+0.029, +0.282]: 3 questions gained (including both earlier false refusals), 1 lost.
+- No tuning question is affected by it.
 
 **Table 1b - which reranker inside answer()** (same dev set; Δ vs bge-reranker-base on 30 passages with its
 95% paired-bootstrap interval; rerank p95 on a 2-vCPU Colab CPU, 30 questions, 2 threads):
@@ -132,10 +152,22 @@ With n = 15, an interval spans about ±25 points: the test set shows the system 
 
 ## 3. Failures (report section 5)
 
-### 3a. The end-to-end failures of the final pipeline on the dev set
+### 3a. The end-to-end failures on the dev set, and what we did about them
 
-The 3 traps (out of 28) that nothing refused and the 2 answerable questions (out of 84) that were refused, all
-with the final pipeline (MiniLM reranker, gate 0.383, rewrite off; dev set preliminary).
+The 3 traps (out of 28) that nothing refused and the 2 answerable questions (out of 84) that were refused,
+with the pipeline before the two rules of Table 1c (MiniLM reranker, gate 0.383, rewrite off; dev set
+preliminary).
+
+| Case | Outcome after the fixes |
+|---|---|
+| 1 | Refused by the new forecast rule. |
+| 2, 3 | Dropped from the dev set: gold label wrong, the answer is in the documents. |
+| 4 | Both answered: the new rule adds the next meeting. |
+
+- After the fixes, the end-to-end analysis finds no failure left on the dev set.
+- This was expected, since the rules were written for these cases. The test set measures them honestly.
+- Dev numbers with the two dropped items: 27/28 traps refused (case 3 still gets a partial answer);
+  without them: 26/26. Retrieval metrics are the same either way: both are traps.
 - Each was answered twice: once in the gate analysis and once re-run by `python -m rag.failure_cases`. The
   answers below come from the re-run, in `rag/results/failure_cases.json`.
 - Claude has no temperature setting, so a case whose two runs differ is marked unstable.
@@ -214,9 +246,12 @@ Whether the passages actually contain the answer is decided by the LLM.
   so we report them separately.
 - **Pooled relevance.** A passage nobody judged counts as not relevant. We judged every top-10 passage of
   every compared pipeline (365 extra pairs), so all rows share one gold.
-- **Simple query rules.** English regular expressions only: no "two meetings ago", no "after the X meeting",
-  no forecast detection (the prompt handles forecasts). On the 84 answerable dev questions, the rules refuse
-  none, and the whole pipeline refuses 2 (section 3a, case 4).
+- **Simple query rules.** English regular expressions only, for example no "two meetings ago". The forecast
+  rule needs a future tense ("will the Fed...", "what will..."), so an indirect forecast can still reach the
+  LLM. On the 84 answerable dev questions plus the 6 tuning ones, the rules refuse none.
+- **Rules designed on dev failures.** The two last rules make the dev set look perfect end to end (0/84
+  false refusals, 26/26 traps). That is partly fitting to dev: only the test set can say how they
+  generalise.
 - **Repeated policy texts.** Kept once, at their latest meeting: a question restricted to an older set of
   minutes cannot find them there.
 - **Reproducibility.** Claude accepts no temperature setting with our SDK version. Reproducibility comes

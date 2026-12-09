@@ -97,14 +97,23 @@ ANSWER_MAX_TOKENS = 400
 # questions, end to end (Step A + gate + LLM), every threshold up to the lowest answerable score refuses 4/4
 # traps and 0/6 answerable; the LLM already refuses most close-but-absent traps (their scores, 0.93-0.999,
 # overlap the answerable ones). So the gate is a safety floor for off-topic questions: half the lowest
-# answerable score (0.766 -> 0.383). Dev, end to end: 25/28 traps and 2/84 answerable refused.
+# answerable score. With the two Step A rules on (lowest answerable 0.81 -> 0.405), end to end: dev 26/26 traps
+# and 0/84 answerable refused; tuning 4/4 and 0/6 (optimistic on dev: the rules came from dev failures).
 # (The 0.015 used with bge-reranker-base does not carry over: the two models' scores differ in scale.)
-GATE_THRESHOLD = 0.3831
+GATE_THRESHOLD = 0.4051
 
 # The single test run (rag/eval_rag.py; passation 5.4)
 QUESTIONS_FILE = INDEX_DIR / "questions.json"
 TEST_RESULTS_FILE = INDEX_DIR / "results_test.json"       # the passation's path
 GRADING_SHEET_FILE = INDEX_DIR / "grading" / "grading_sheet.csv"
+
+# Step A rules added after the dev failure analysis (report 3a); each is kept only if, on the dev and tuning
+# questions, it adds no false refusal and the ablation does not get worse (rag/results/step_a_rules.md).
+# Forecast rule: 0 false refusals on 84 + 6 answerable (dev + tuning), dev forecast traps refused by Step A 3/4 -> 4/4.
+# Next-meeting rule (periods, "after/following/since the ... meeting"): changes 17 dev questions; overall hit@5
+# +0.024 [-0.024, +0.071], recall@10 +0.029 [+0.004, +0.061]; on the 17: recall@10 +0.141 [+0.029, +0.282].
+STEP_A_FORECAST = True            # refuse forecast phrasing ("will the ECB cut at its next meeting?")
+STEP_A_NEXT_MEETING = True        # retrospective questions also search the next meeting's documents
 
 # Step B: LLM query rewrite (rag/rewrite.py). Off (team decision): with MiniLM 20/256 and periods, filters_rewrite vs
 # filters on the provisional dev set is hit@5 +0.024 [0.000, +0.060], recall@10 +0.043 [+0.015, +0.074]

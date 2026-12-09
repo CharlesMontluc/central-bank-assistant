@@ -24,6 +24,14 @@ from rag import config, metrics
 from rag.retrieve import tokenize
 
 DECISIONS = ("keep", "edit", "drop")
+# Dev items removed after the end-to-end failure analysis (report section 3a): generated as traps, but the
+# documents answer them, so refusing them would be wrong.
+REVIEW_DROPS = {
+    "dev-098": "gold label wrong, answer is in the documents: generated as a forecast trap, but its second half "
+               "(will inflation reach 2% by 2027?) is answered by the staff projections in the minutes",
+    "dev-115": "gold label wrong, answer is in the documents: generated as an absent-detail trap, but the 2027 "
+               "revision it asks for is in the June 2026 account (ecb_account_20260709, paragraph 20)",
+}
 NEAR_DUPLICATE_JACCARD = 0.6
 PASSAGE_ID_RE = re.compile(r"^(?P<doc_id>.+)_p(?P<paragraph>\d+)(?:_c\d+)?$")
 
@@ -106,13 +114,16 @@ def load_test_questions() -> list[dict] | None:
     return [q for q in json.loads(path.read_text(encoding="utf-8")) if q.get("set") == "test"]
 
 
-def merge(items: list[dict], decisions: dict[str, tuple[str, str]], questions: list[dict] | None = None) -> dict:
+def merge(items: list[dict], decisions: dict[str, tuple[str, str]], questions: list[dict] | None = None,
+          drops: dict[str, str] = REVIEW_DROPS) -> dict:
+    """drops: items removed after review, with the reason (REVIEW_DROPS; pass {} to keep them)."""
     records = [dev_record(i, decisions.get(i["item_id"])) for i in items
-               if decisions.get(i["item_id"], ("",))[0] != "drop"]
+               if decisions.get(i["item_id"], ("",))[0] != "drop" and i["item_id"] not in drops]
     overlap = overlap_with_questions(records, questions) if questions else set()
     records = [r for r in records if r["item_id"] not in overlap]
     summary = {"generated_items": len(items), "dropped_by_hand": sum(d == "drop" for d, _ in decisions.values()),
                "edited": sum(d == "edit" for d, _ in decisions.values()), "removed_test_overlap": len(overlap),
+               "dropped_after_review": {i["item_id"]: drops[i["item_id"]] for i in items if i["item_id"] in drops},
                "dev_items": len(records), "origin": dict(Counter(r["origin"] for r in records)),
                "kinds": dict(Counter(r["kind"] for r in records))}
     return {"records": records, "summary": summary}

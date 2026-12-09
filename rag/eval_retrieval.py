@@ -43,7 +43,8 @@ def variant_reranker(model: str, max_length: int, int8: bool):
 
 
 def with_filters(index: SearchIndex, q: str, use_rewrite: bool = False, periods: bool = True,
-                 reranker=None, n: int | None = None, use_reranker: bool = True) -> list[Hit]:
+                 reranker=None, n: int | None = None, use_reranker: bool = True, forecast: bool | None = None,
+                 next_meeting: bool | None = None) -> list[Hit]:
     """What answer() retrieves: Step A filters (bank "All"), [Step B rewrite], then hybrid search and
     reranking inside the filters. A question Step A refuses gets no passages: a false refusal is a miss."""
     from rag.query import Calendar, understand
@@ -51,7 +52,7 @@ def with_filters(index: SearchIndex, q: str, use_rewrite: bool = False, periods:
     from rag.rewrite import rewrite
 
     calendar = _CALENDARS.setdefault(id(index), Calendar.from_passages(index.passages))
-    plan = understand(q, "All", calendar, periods)
+    plan = understand(q, "All", calendar, periods, forecast, next_meeting)
     if plan.refusal:
         return []
     query = rewrite(q, timeout=30.0)[0] if use_rewrite else None    # no deadline here: quality, not latency
@@ -76,10 +77,16 @@ ARMS: dict[str, Callable[[SearchIndex, str], list[Hit]]] = {
     "filters_rewrite": lambda index, q: with_filters(index, q, use_rewrite=True),
     "filters_noperiods": lambda index, q: with_filters(index, q, periods=False),
     "filters_norerank": lambda index, q: with_filters(index, q, use_reranker=False),
+    # the two Step A rules of report 3a, each on its own and together (rag/results/step_a_rules.md)
+    "filters_v1": lambda index, q: with_filters(index, q, forecast=False, next_meeting=False),
+    "filters_forecast": lambda index, q: with_filters(index, q, forecast=True, next_meeting=False),
+    "filters_next": lambda index, q: with_filters(index, q, forecast=False, next_meeting=True),
+    "filters_both": lambda index, q: with_filters(index, q, forecast=True, next_meeting=True),
     "rerank_minilm": lambda index, q: rerank_variant(index, q, config.RERANK_N, config.RERANK_MAX_LENGTH,
                                                      config.FALLBACK_RERANK_MODEL),
 }
-NEEDS_RERANKER = {"rerank", "rerank20", "filters", "filters_rewrite", "filters_noperiods"}
+NEEDS_RERANKER = {"rerank", "rerank20", "filters", "filters_rewrite", "filters_noperiods", "filters_norerank",
+                  "filters_v1", "filters_forecast", "filters_next", "filters_both"}
 
 
 def arm_function(name: str) -> Callable[[SearchIndex, str], list[Hit]]:

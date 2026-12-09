@@ -92,7 +92,7 @@ From the shell: `python -m rag.rag "What did the ECB decide in October 2026?" --
 | Field | Content |
 |---|---|
 | `answer` | English text; `[k]` refers to `citations[k-1]` |
-| `refused` | `True` when the answer is not in the documents, the bank is not covered, the date is after the corpus, there was no meeting that month, or investment advice is asked; `answer` then says why |
+| `refused` | `True` when the answer is not in the documents, the bank is not covered, the date is after the corpus, there was no meeting that month, or investment advice or a forecast is asked; `answer` then says why |
 | `citations` | 5 passages, best first: `doc_id, bank ("fed"/"ecb"), doc_type, meeting_date ("YYYY-MM-DD", the meeting, also for ECB accounts), paragraph, text, url, score` (reranker score in [0, 1]). Empty when refused |
 | `error` | `None`, or what failed (LLM quota, network, timeout). The 5 passages are still in `citations`: show them |
 

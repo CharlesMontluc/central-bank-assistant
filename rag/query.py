@@ -21,6 +21,7 @@ from dataclasses import dataclass, field
 
 import pandas as pd
 
+from rag import config
 from rag.corpus import MONTH_NAMES, format_date
 
 BANK_PATTERNS = {
@@ -34,6 +35,14 @@ OTHER_BANKS = re.compile(r"\b(bank of england|boe|bank of japan|boj|swiss nation
                          re.IGNORECASE)
 ADVICE = re.compile(r"\b(should (i|we)|is (it|now) a good time to|my (portfolio|savings|investments?|mortgage|money)|"
                     r"investment advice|financial advice)\b", re.IGNORECASE)
+# Future tense about the bank or the economy. "At its next meeting" alone is not enough: "what did the Fed
+# decide at its next meeting after March 2023?" is answerable.
+_BANK_SUBJECT = r"(the )?(ecb|fed|fomc|federal reserve|governing council|central bank|bank|committee)"
+FORECAST = re.compile(rf"\b(what will|will {_BANK_SUBJECT}\b|will (inflation|unemployment|growth|gdp|wages|prices|"
+                      rf"(interest )?rates|the (deposit facility|policy|federal funds|key interest) rates?)\b|"
+                      rf"(is|are) {_BANK_SUBJECT} (going|likely|expected|set) to\b)", re.IGNORECASE)
+RETROSPECTIVE = re.compile(r"\b(after|following|since) (the|its|their) (\S+ ){0,3}(meeting|decision|statement)\b",
+                           re.IGNORECASE)
 LATEST = re.compile(r"\b(latest|most recent|newest|last (policy |monetary policy )?(meeting|statement|decision|"
                     r"minutes|account))\b", re.IGNORECASE)
 MONTH_RE = "|".join(f"{m[:3]}(?:{m[3:]})?" if len(m) > 3 else m for m in MONTH_NAMES) + "|sept"
@@ -57,6 +66,9 @@ class Calendar:
     def from_passages(cls, passages: pd.DataFrame) -> Calendar:
         rows = passages[passages["is_meeting"]]
         return cls({bank: sorted(group["meeting_date"].unique()) for bank, group in rows.groupby("bank")})
+
+    def next_meeting(self, bank: str, after: str) -> str | None:
+        return next((d for d in self.meetings[bank] if d > after), None)
 
     def in_month(self, bank: str, year: int, month: int) -> list[str]:
         """Meetings held that month, including one that ended on the 1st or 2nd of the next month."""
@@ -90,7 +102,26 @@ def month_spans(question: str, periods: bool = True) -> tuple[list[list[tuple[in
     return spans, "periods" if spans else ""
 
 
-def understand(question: str, bank: str, calendar: Calendar, periods: bool = True) -> QueryPlan:
+def with_next_meetings(groups: list[tuple[str, ...]], banks: tuple[str, ...], calendar: Calendar) -> list[tuple]:
+    """Each group plus, for each bank, the meeting after its last meeting in the group: a period or a meeting
+    is reviewed in the documents of the following meeting (the Fed's June minutes review markets since May)."""
+    out = []
+    for group in groups:
+        extra = set()
+        for b in banks:
+            held = [d for d in group if d in set(calendar.meetings[b])]
+            nxt = calendar.next_meeting(b, max(held)) if held else None
+            if nxt:
+                extra.add(nxt)
+        out.append(tuple(sorted(set(group) | extra)))
+    return out
+
+
+def understand(question: str, bank: str, calendar: Calendar, periods: bool = True, forecast: bool | None = None,
+               next_meeting: bool | None = None) -> QueryPlan:
+    """forecast / next_meeting default to config.STEP_A_FORECAST / config.STEP_A_NEXT_MEETING."""
+    forecast = config.STEP_A_FORECAST if forecast is None else forecast
+    next_meeting = config.STEP_A_NEXT_MEETING if next_meeting is None else next_meeting
     named = tuple(b for b, pattern in BANK_PATTERNS.items() if pattern.search(question))
     banks = (bank.lower(),) if bank.lower() in ("fed", "ecb") else (named or ("ecb", "fed"))
     notes = [f"banks {', '.join(banks)}" + (" (from the question)" if bank.lower() == "all" and named else "")]
@@ -102,6 +133,10 @@ def understand(question: str, bank: str, calendar: Calendar, periods: bool = Tru
     if ADVICE.search(question):
         return QueryPlan(banks, refusal="I cannot give investment or financial advice. I can tell you what the Fed "
                                         "and the ECB said in their documents.", notes=(*notes, "advice"))
+    if forecast and FORECAST.search(question):
+        return QueryPlan(banks, refusal="I do not make forecasts. I can tell you what the Fed and the ECB said in "
+                                        "their documents, including their own projections.",
+                         notes=(*notes, "forecast"))
 
     first = min(calendar.meetings[b][0] for b in banks)
     last = max(calendar.meetings[b][-1] for b in banks)
@@ -123,6 +158,8 @@ def understand(question: str, bank: str, calendar: Calendar, periods: bool = Tru
                 return QueryPlan(banks, refusal=f"There was no monetary policy meeting of {who} in "
                                                 f"{MONTH_NAMES[m - 1]} {y}.", notes=(*notes, "month without meeting"))
         spans_note = [(s[0], s[-1]) if len(s) > 1 else s[0] for s in inside]
+        if next_meeting and groups and (kind == "periods" or RETROSPECTIVE.search(question)):
+            groups, notes = with_next_meetings(groups, banks, calendar), [*notes, "next meeting added"]
         return QueryPlan(banks, tuple(groups), notes=(*notes, f"{kind} {spans_note}"))
 
     years = sorted({int(y) for y in YEAR.findall(question)})
