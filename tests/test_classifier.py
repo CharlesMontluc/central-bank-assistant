@@ -81,3 +81,29 @@ def test_cpu_baselines_and_evaluation_end_to_end(tmp_path, monkeypatch):
     assert tfidf_all.macro_f1 > 0.4                       # far above chance on 3 classes
     assert tfidf_all.vs_ref_diff > 0 and tfidf_all.vs_ref_p_value < 0.05
     assert any(line.startswith("| tfidf |") for line in md)
+
+
+def test_llm_labeller_parses_caches_and_does_not_cache_errors(tmp_path, monkeypatch):
+    import common.llm
+    from classifier.llm_tone import ToneLLM
+
+    monkeypatch.setenv("LLM_LABEL_PROVIDER", "anthropic")
+    monkeypatch.setenv("LLM_BASELINE_PROVIDER", "groq")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
+    calls = []
+
+    def fake_complete(prompt, role, system="", max_tokens=800, **kwargs):
+        calls.append(prompt)
+        if "flaky" in prompt:
+            raise common.llm.LLMError("timeout")
+        return "Hawkish." if "tightening" in prompt else "I am not sure"
+
+    monkeypatch.setattr(common.llm, "complete", fake_complete)
+    llm = ToneLLM("label", workers=2, cache=tmp_path / "cache.jsonl")
+    labels, raw = llm.label(["further tightening is needed", "rates unchanged", "flaky sentence"])
+    assert labels == ["hawkish", None, None]
+    assert raw[2].startswith("ERROR")
+    n = len(calls)
+    again = ToneLLM("label", workers=2, cache=tmp_path / "cache.jsonl")   # reloads the cache from disk
+    again.label(["further tightening is needed", "rates unchanged", "flaky sentence"])
+    assert len(calls) == n + 1                                            # only the error is retried
