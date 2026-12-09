@@ -1415,3 +1415,4 @@
 {"item_id": "dev-087", "question": "How did the FOMC's description of economic activity change between its May 2025 and July 2025 meetings?", "doc_id": "fed_minutes_20250730", "paragraph": 10, "grade": 1}
 {"item_id": "dev-087", "question": "How did the FOMC's description of economic activity change between its May 2025 and July 2025 meetings?", "doc_id": "fed_minutes_20250730", "paragraph": 41, "grade": 1}
 {"item_id": "dev-087", "question": "How did the FOMC's description of economic activity change between its May 2025 and July 2025 meetings?", "doc_id": "fed_minutes_20250730", "paragraph": 44, "grade": 2}
+{"item_id": "dev-078", "question": "How did the ECB's description of borrowing conditions for households and firms change between its January 2024 and March 2024 monetary policy statements?", "doc_id": "ecb_account_20240222", "paragraph": 1, "grade": 1}
