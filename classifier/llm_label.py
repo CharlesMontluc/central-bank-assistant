@@ -23,6 +23,7 @@ import argparse
 import csv
 import json
 import re
+import time
 from pathlib import Path
 
 import pandas as pd
@@ -38,6 +39,8 @@ MIN_WORDS = 8
 BATCH_SIZE = 20
 MAX_TOKENS_PER_SENTENCE = 40
 MAX_TOKENS_EXTRA = 2000   # room for reasoning models (e.g. gpt-oss), which think before the JSON
+RATE_LIMIT_WAIT_S = 30
+MAX_RATE_LIMIT_WAITS = 6
 MAX_FAILED_BATCHES = 3   # stop early on a wrong key or provider instead of looping on errors
 
 SYSTEM = ("You are an expert annotator of central bank communication. You label the monetary policy "
@@ -94,15 +97,30 @@ def parse_answer(raw: str, ids: list[str]) -> dict[str, str]:
 
 
 def label_batch(batch: list[tuple[str, str]], role: str) -> dict[str, str]:
-    """Labels for one batch, retried once on an API or format error; {} if it still fails."""
+    """Labels for one batch, retried once on an API or format error; {} if it still fails.
+
+    The model sees short ids (1..20), mapped back to the real keys afterwards: long ids are easy
+    for a model to copy wrongly. A rate-limit error (429) waits RATE_LIMIT_WAIT_S seconds and does
+    not use up an attempt (at most MAX_RATE_LIMIT_WAITS times per batch).
+    """
     from common.llm import LLMError, complete
-    ids = [i for i, _ in batch]
-    for attempt in (1, 2):
+    local = [(str(n), text) for n, (_, text) in enumerate(batch, 1)]
+    to_key = {str(n): key for n, (key, _) in enumerate(batch, 1)}
+    attempt, waits = 1, 0
+    while attempt <= 2:
         try:
-            return parse_answer(complete(build_prompt(batch), role=role, system=SYSTEM,
-                                         max_tokens=MAX_TOKENS_PER_SENTENCE * len(batch) + MAX_TOKENS_EXTRA), ids)
+            labels = parse_answer(complete(build_prompt(local), role=role, system=SYSTEM,
+                                           max_tokens=MAX_TOKENS_PER_SENTENCE * len(batch) + MAX_TOKENS_EXTRA),
+                                  list(to_key))
+            return {to_key[n]: label for n, label in labels.items()}
         except (LLMError, ValueError, json.JSONDecodeError) as error:
-            print(f"  batch {ids[0]}..: attempt {attempt} failed ({str(error)[:120]})")
+            if "429" in str(error) and waits < MAX_RATE_LIMIT_WAITS:
+                waits += 1
+                print(f"  batch {batch[0][0][:40]}..: rate limit, waiting {RATE_LIMIT_WAIT_S} s")
+                time.sleep(RATE_LIMIT_WAIT_S)
+                continue
+            print(f"  batch {batch[0][0][:40]}..: attempt {attempt} failed ({str(error)[:120]})")
+            attempt += 1
     return {}
 
 
