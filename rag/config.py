@@ -82,6 +82,10 @@ FALLBACK_RERANK_MODEL = RERANKERS["minilm"]
 RERANK_INT8 = False               # dynamic int8 quantisation of the reranker's linear layers (CPU)
 RERANK_N = 20                     # fused passages rescored per question (per compared meeting: RERANK_N // 2)
 RERANK_MAX_LENGTH = 256           # tokens per (question, passage) pair; pairs: median 199, p95 339, max 392
+# Start-up guard against slow hardware: warm_up() times one rerank of RERANK_N passages; above RERANK_SLOW_S the
+# process uses RERANK_N_SLOW passages (Colab 2 vCPU: 20 passages 2.41 s p95, 10 passages 1.15 s).
+RERANK_SLOW_S = 2.0
+RERANK_N_SLOW = 10
 
 # answer() (rag/rag.py)
 ANSWER_TOP_K = 5                  # passages given to the LLM and returned as citations

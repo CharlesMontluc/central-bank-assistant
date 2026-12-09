@@ -113,6 +113,10 @@ slower than a laptop for the reranker.
 Whatever the machine, the app must:
 1. **Call `warm_up()` once at start-up**, before the interface accepts questions. The first user must never
    hit a cold model: the earlier setup took 46 s cold on Colab.
+   - `warm_up()` also times one rerank. If it takes more than 2 s, the process reranks 10 passages instead
+     of 20.
+   - It prints the mode to the log (`[rag] warm_up: rerank 20 passages per question; ...`) and returns it.
+   - `answer_debug()` shows it too, under `rerank_mode`.
 2. **Answer one question at a time.** Two concurrent questions roughly doubled the latency of each, so
    queue requests instead of running them in parallel. In Gradio, use the queue with a concurrency limit of 1
    (`Blocks.queue`; check the argument name for the installed version).

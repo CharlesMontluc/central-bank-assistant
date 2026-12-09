@@ -27,10 +27,12 @@ def fake(monkeypatch):
     calls = {"llm": [], "retrieve": 0}
     monkeypatch.setattr(rag, "_pipeline", lambda: (INDEX, CALENDAR))
 
-    def retrieve(index, question, plan, extra_queries=()):
+    def retrieve(index, question, plan, extra_queries=(), reranker=None, n=None, use_reranker=True):
         calls["retrieve"] += 1
-        calls["extra_queries"] = extra_queries
+        calls["extra_queries"], calls["n"] = extra_queries, n
         return calls.get("hits", HITS)
+
+    monkeypatch.setattr(rag, "_state", {})
 
     monkeypatch.setattr(rag, "retrieve", retrieve)
     calls["reply"] = "Rates were kept unchanged [1, 2] and growth slowed [3][9]."
@@ -58,7 +60,8 @@ def test_answered_returns_five_citations_in_order_and_clean_references(fake):
     assert set(first) == {"doc_id", "bank", "doc_type", "meeting_date", "paragraph", "text", "url", "score"}
     assert first["score"] == pytest.approx(0.9) and isinstance(first["paragraph"], int)
     assert fake["llm"][0]["role"] == "answer"
-    assert "[1] (ECB, monetary policy statement, meeting 2026-10-29, para 1) Passage text 1." in fake["llm"][0]["prompt"]
+    first_passage = "[1] (ECB, monetary policy statement, meeting 2026-10-29, para 1) Passage text 1."
+    assert first_passage in fake["llm"][0]["prompt"]
 
 
 def test_not_in_documents_is_a_refusal_without_citations(fake):
@@ -105,7 +108,8 @@ def test_bad_input(fake, question, bank, refused, error):
 def test_answer_never_raises(monkeypatch):
     monkeypatch.setattr(rag, "_pipeline", lambda: (_ for _ in ()).throw(RuntimeError("index missing")))
     out = rag.answer("What did the ECB decide?")
-    assert out == {"answer": "", "refused": False, "citations": [], "error": "internal error: RuntimeError: index missing"}
+    assert out == {"answer": "", "refused": False, "citations": [],
+                   "error": "internal error: RuntimeError: index missing"}
 
 
 def test_rewrite_adds_a_query_only_when_enabled(fake, monkeypatch):
@@ -146,3 +150,31 @@ def test_cold_model_loading_does_not_eat_the_llm_deadline(fake, monkeypatch):
     monkeypatch.setattr(config, "ANSWER_MIN_LLM_S", 0.1)
     trace = rag.answer_debug("What did the ECB decide?")
     assert trace["result"]["error"] is None and trace["load_s"] >= 1.0
+
+
+@pytest.mark.parametrize("rerank_seconds, slow_s, passages", [(0.0, 2.0, config.RERANK_N),
+                                                              (0.06, 0.03, config.RERANK_N_SLOW)])
+def test_warm_up_picks_the_rerank_mode_from_the_timed_rerank(fake, monkeypatch, capsys, rerank_seconds, slow_s,
+                                                              passages):
+    reranks = []
+
+    def timed_rerank(index, question, hits, top_n, reranker=None):
+        reranks.append(top_n)
+        time.sleep(rerank_seconds)
+        return hits
+
+    monkeypatch.setattr(rag, "hybrid_search", lambda index, q, k, *a, **kw: HITS[:k])
+    monkeypatch.setattr(rag, "rerank", timed_rerank)
+    monkeypatch.setattr(config, "RERANK_SLOW_S", slow_s)
+    out = rag.warm_up()
+    assert reranks == [config.RERANK_N, config.RERANK_N]          # one untimed, one timed
+    assert out["rerank_mode"]["passages"] == passages
+    assert f"rerank {passages} passages per question" in capsys.readouterr().err
+    trace = rag.answer_debug("What did the ECB decide?")
+    assert fake["n"] == passages and trace["rerank_mode"]["passages"] == passages
+    assert set(rag.answer("What did the ECB decide?")) == {"answer", "refused", "citations", "error"}
+
+
+def test_without_warm_up_the_configured_passages_are_used(fake):
+    trace = rag.answer_debug("What did the ECB decide?")
+    assert fake["n"] == config.RERANK_N and "not called" in trace["rerank_mode"]["reason"]

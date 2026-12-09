@@ -43,3 +43,15 @@ def test_end_to_end_choice_keeps_the_floor_when_the_llm_already_refuses_the_trap
     assert out["threshold"] == 0.045 and "safety floor" in out["rule"]
     rows[1]["llm_refused"] = False                     # now only the gate can refuse the trap
     assert tune_gate.choose_end_to_end(rows)["threshold"] == 0.87
+
+
+def test_failure_cases_are_selected_end_to_end():
+    from rag.failure_cases import select_cases
+
+    rows = [{"id": "a", "set": "dev", "answerable": False, "step_a_refusal": False, "best": 0.9, "llm_refused": False},
+            {"id": "b", "set": "dev", "answerable": False, "step_a_refusal": True, "best": None, "llm_refused": None},
+            {"id": "c", "set": "dev", "answerable": True, "step_a_refusal": False, "best": 0.9, "llm_refused": True},
+            {"id": "d", "set": "dev", "answerable": True, "step_a_refusal": False, "best": 0.1, "llm_refused": False},
+            {"id": "e", "set": "tuning", "answerable": False, "step_a_refusal": False, "best": 0.9,
+             "llm_refused": False}]
+    assert select_cases(rows, 0.383) == {"traps_not_refused": ["a"], "false_refusals": ["c", "d"]}

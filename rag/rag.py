@@ -19,6 +19,7 @@ import argparse
 import json
 import logging
 import re
+import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -53,13 +54,38 @@ def _pipeline() -> tuple[SearchIndex, Calendar]:
     return _state["index"], _state["calendar"]
 
 
+WARM_UP_QUESTION = "What did the ECB decide at its latest meeting?"
+
+
 def warm_up() -> dict:
-    """Load everything and run one search, so the first user does not pay for it. Returns timings."""
+    """Load everything and run the first searches, so no user pays for them, then choose the rerank mode.
+
+    The second rerank of RERANK_N passages is timed (the first one includes one-off initialisation): above
+    RERANK_SLOW_S the machine is too slow for the 9 s budget and the whole process reranks RERANK_N_SLOW
+    passages instead. The choice is printed to stderr (the Space log), returned, and shown in answer_debug().
+    """
     start = time.perf_counter()
-    index, calendar = _pipeline()
+    index, _ = _pipeline()
     loaded = time.perf_counter()
-    retrieve(index, "What did the ECB decide at its latest meeting?", understand("latest ECB", "ECB", calendar))
-    return {"load_s": round(loaded - start, 2), "first_search_s": round(time.perf_counter() - loaded, 2)}
+    hits = hybrid_search(index, WARM_UP_QUESTION, config.RERANK_N)
+    rerank(index, WARM_UP_QUESTION, hits, config.RERANK_N)
+    timed = time.perf_counter()
+    rerank(index, WARM_UP_QUESTION, hits, config.RERANK_N)
+    seconds = time.perf_counter() - timed
+    slow = seconds > config.RERANK_SLOW_S
+    mode = {"passages": config.RERANK_N_SLOW if slow else config.RERANK_N, "warm_up_rerank_s": round(seconds, 3),
+            "reason": f"rerank of {config.RERANK_N} took {seconds:.2f} s "
+                      f"({'>' if slow else '<='} {config.RERANK_SLOW_S} s)"}
+    _state["rerank_mode"] = mode
+    print(f"[rag] warm_up: rerank {mode['passages']} passages per question; {mode['reason']}", file=sys.stderr,
+          flush=True)
+    return {"load_s": round(loaded - start, 2), "first_search_s": round(timed - loaded, 2), "rerank_mode": mode}
+
+
+def rerank_mode() -> dict:
+    """The mode chosen by warm_up(), or the configured default when warm_up() was not called."""
+    return _state.get("rerank_mode", {"passages": config.RERANK_N, "warm_up_rerank_s": None,
+                                      "reason": "warm_up() not called: configured default"})
 
 
 def retrieve(index: SearchIndex, question: str, plan: QueryPlan, extra_queries: tuple[str, ...] = (),
@@ -150,7 +176,9 @@ def answer_debug(question: str, bank: str = "All", use_llm: bool = True) -> dict
         query, note = rewrite(question, min(config.REWRITE_TIMEOUT_S, config.ANSWER_DEADLINE_S / 4))
         trace["rewrite"] = {"query": query, "note": note}
         extra = (query,) if query else ()
-    hits = retrieve(index, question, plan, extra)
+    mode = rerank_mode()
+    trace["rerank_mode"] = mode
+    hits = retrieve(index, question, plan, extra, n=mode["passages"])
     trace["retrieved"] = [(index.passages.at[h.row, "passage_id"], round(h.score, 4)) for h in hits[:10]]
     best = hits[0].score if hits else 0.0
     trace["gate"] = {"best_score": round(best, 4), "threshold": config.GATE_THRESHOLD}

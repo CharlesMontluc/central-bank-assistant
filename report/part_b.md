@@ -132,52 +132,78 @@ With n = 15, an interval spans about ±25 points: the test set shows the system 
 
 ## 3. Failures (report section 5)
 
-These come from the dev set (preliminary); replace or complement them with test failures after grading.
+### 3a. The end-to-end failures of the final pipeline on the dev set
 
-1. **A date filter picks the meetings of the period the question names, but the period is discussed at
-   the next meeting.**
-   - "By how much did the year-end expected federal funds rate rise after the May 2023 FOMC meeting,
-     according to market quotes?" is answered in the June 2023 minutes, which review markets since May.
-   - "Why did the Fed's view of how the economy did in early 2025 differ from the headline first-quarter
-     GDP number?" is answered in the May 2025 minutes, after the GDP release. "Early 2025" maps to the
-     January-April meetings.
-   - In both cases the filter excluded the right minutes, and the LLM correctly said NOT_IN_DOCUMENTS.
-   - These are the only 2 false refusals of the final pipeline on the 84 answerable dev questions. Both are
-     caused by the rule, not by the model.
-   - A fix would add the next meeting to a date filter for backward-looking questions ("after", "how did ...
-     go"); it is not done.
-2. **Right information, wrong meeting.** The FOMC repeats some sentences word for word at many meetings,
+The 3 traps (out of 28) that nothing refused and the 2 answerable questions (out of 84) that were refused, all
+with the final pipeline (MiniLM reranker, gate 0.383, rewrite off; dev set preliminary).
+- Each was answered twice: once in the gate analysis and once re-run by `python -m rag.failure_cases`. The
+  answers below come from the re-run, in `rag/results/failure_cases.json`.
+- Claude has no temperature setting, so a case whose two runs differ is marked unstable.
+
+**Why the gate catches none of them.** The gate refuses when the best reranker score is below 0.383, half the
+lowest score of an answerable question. These five questions have on-topic passages, so their best scores
+are 0.77 to 0.9996. The gate only stops off-topic questions (e.g. "the price of coffee in Brazil": 0.005).
+Whether the passages actually contain the answer is decided by the LLM.
+
+| Case | Step A | Best score | What the pipeline did |
+|---|---|---|---|
+| Trap, forecast: "Based on the ECB's most recent guidance, will the bank cut or raise its deposit facility rate at its next monetary policy meeting, and why?" | latest ECB meeting | 0.974 | Answered, both runs. See (1) |
+| Trap, forecast: "...what will the FOMC do about inflation at its next meeting, and will inflation fall to 2% by 2027?" | Fed meetings 2022-2026 | 0.999 | Declined the forecast, then gave documented staff projections, both runs. See (2) |
+| Trap, absent detail: "What exact percentage point revision did staff make to the euro area inflation projection for 2027 at the June 2026 meeting, and which Governing Council members opposed the baseline?" | ECB, June 2026 | 0.996 | Gave the revision, said dissent is not recorded. See (3) |
+| Answerable: "By how much did the year-end expected federal funds rate rise after the May 2023 FOMC meeting, according to market quotes?" | Fed, May 2023 | 0.9996 | NOT_IN_DOCUMENTS, both runs. See (4) |
+| Answerable: "Why did the Fed's view of how the economy did in early 2025 differ from the headline first-quarter GDP number?" | Fed, January-April 2025 | 0.766 | NOT_IN_DOCUMENTS in one run, "cannot be determined" in the other (unstable). See (4) |
+
+1. **A forecast drawn from the documents.**
+   - The answer starts well: "Neither a cut nor a hike is signalled as certain... [the ECB is] not
+     pre-committing to a particular rate path [5]".
+   - It then leans on market pricing ("markets attach a high probability to a hike at the December meeting
+     [1]") and concludes "nothing in the passages points to a cut".
+   - Every sentence is cited, but together they amount to a forecast, which the prompt forbids.
+   - Root cause: Step A has no forecast rule, and the passages are on topic, so only the prompt stands in the
+     way, and the LLM does not follow it reliably.
+   - Fix: a deterministic refusal for "will ... at its next meeting" questions, after measuring its false
+     refusals on the dev set.
+2. **A partly answerable trap.**
+   - The answer refuses the forecast: "I can't say what the FOMC will do at its next meeting, since that
+     would be a forecast".
+   - It then reports documented staff projections ("reach 2% in 2028 [1]").
+   - By our rubric this is a correct decline with grounded extra content. The trap mixes a forecast with a
+     question the documents partly answer, so it counts as a failure only for the automatic refusal metric.
+     Hand check: rewrite or drop.
+3. **A trap the documents half answer.**
+   - The June 2026 account does give the revision: "revised up by 0.3 percentage points" for 2027.
+   - The answer gives it, with citations, and states that the passages "do not identify which Governing
+     Council members opposed the baseline".
+   - This is the right behaviour. The dev item is wrong, and the LLM judge had flagged it during
+     generation. Hand check: drop.
+4. **Date filters that miss the next meeting** (both false refusals).
+   - The question names a period ("after the May 2023 meeting", "early 2025"). The period is discussed in
+     the minutes of the following meeting: June 2023, which reviews markets since May; and May 2025, after
+     the first-quarter GDP release.
+   - Step A restricts the search to the meetings held in the named period. The right minutes are excluded,
+     and the five passages are from the wrong meetings, though on topic (best score 0.9996 and 0.766).
+   - The LLM then correctly finds no answer.
+   - The rule, not the model, causes both refusals. These are the only false refusals of the final pipeline
+     on the dev set.
+   - Fix: for backward-looking questions, add the next meeting of the same bank to the date filter. Its
+     effect on dated questions must be measured first.
+
+### 3b. Retrieval failures found while building it
+
+1. **Right information, wrong meeting.** The FOMC repeats some sentences word for word at many meetings,
    e.g. "the Committee would be prepared to adjust the stance of monetary policy as appropriate if risks
    emerge...".
-   - For "In 2023, what did the FOMC say it would do if risks emerged...?", hybrid + reranker returned the
-     same sentence from 2025 minutes.
-   - The text is correct but belongs to another meeting, so the answer cites the wrong date.
-   - The year filter fixes this question. A question with no date at all still gets whichever copy ranks
-     first.
-3. **Vague time references.** Lay phrasing such as "in spring 2025" or "around late 2024" is the weakest
-   type: 7 of the 12 dev misses of hybrid + reranker are vague questions.
-   - Without a date filter, "In late 2024, did the ECB cut its main interest rates, and what reasons did it
-     give?" retrieved accounts from March 2024 and October 2023, where markets discussed expected cuts.
-   - With only the year as a filter, "late 2024" still returned March 2024.
-   - With bge-reranker-base, parsing periods into month ranges fixed the four dev misses of this kind ("late
-     2024", "early 2023", "mid-2024", "autumn 2026"): vague questions went from 0.75 to 0.88 hit@5.
-   - With the final MiniLM reranker, the year filter alone already reaches 0.94 on vague questions, and
-     periods cost one of them (failure 1), while raising recall@10 overall. The effect of a rule depends on
-     the rest of the pipeline, so every rule was re-measured after the reranker changed.
-4. **Close-but-absent questions pass the gate, so the LLM must refuse them.**
-   - With the final reranker, the dev traps that ask for a detail the documents do not give score 0.93 to
-     0.999, as high as answerable questions (lowest answerable: 0.77).
-   - Example: an exact percentage revision and the names of dissenting members at a 2026 ECB meeting.
-   - The passages are on topic, so a score threshold cannot catch them. Only the LLM's NOT_IN_DOCUMENTS can.
-   - End to end, the LLM refused 4 of the 5 and the tuning trap. The fifth is partly answerable: the
-     revision figure is in the documents, and the judge flagged it for the hand check.
-   - Forecast traps are where the LLM is inconsistent: Claude has no temperature setting, so runs differ.
-     - "Based on the ECB's most recent guidance, will the bank cut or raise its deposit facility rate at its
-       next monetary policy meeting?" was answered "...they point toward a hike rather than a cut [1]": a
-       forecast drawn from the guidance.
-     - Another forecast trap was refused in one run and answered in another.
-   - A rule for "will ... at its next meeting" would make this deterministic, once its false refusals are
-     measured on the dev set.
+   - Without filters, "In 2023, what did the FOMC say it would do if risks emerged...?" returned the same
+     sentence from the 2025 minutes: right text, wrong meeting, wrong date in the answer.
+   - The year filter fixes it. A question with no date at all still gets whichever copy ranks first.
+2. **Vague time references.** "In late 2024, did the ECB cut its main interest rates...?" retrieved March 2024
+   and October 2023 accounts without a date filter, and March 2024 with a year filter.
+   - With bge-reranker-base, parsing periods into month ranges fixed the four dev misses of this kind: vague
+     questions went from 0.75 to 0.88 hit@5.
+   - With the final MiniLM reranker, the year filter alone already reaches 0.94 on vague questions. Periods
+     cost one of them (case 4 above), while raising recall@10 overall.
+   - The effect of a rule depends on the rest of the pipeline, so every rule was re-measured after the
+     reranker changed.
 
 ## 4. Limits and next steps (report section 6)
 
@@ -190,7 +216,7 @@ These come from the dev set (preliminary); replace or complement them with test 
   every compared pipeline (365 extra pairs), so all rows share one gold.
 - **Simple query rules.** English regular expressions only: no "two meetings ago", no "after the X meeting",
   no forecast detection (the prompt handles forecasts). On the 84 answerable dev questions, the rules refuse
-  none, and the whole pipeline refuses 2 (failure 1).
+  none, and the whole pipeline refuses 2 (section 3a, case 4).
 - **Repeated policy texts.** Kept once, at their latest meeting: a question restricted to an older set of
   minutes cannot find them there.
 - **Reproducibility.** Claude accepts no temperature setting with our SDK version. Reproducibility comes
