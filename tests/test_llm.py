@@ -146,7 +146,7 @@ def test_anthropic_request_never_sends_sampling_parameters(fake_anthropic):
     assert kwargs["model"] == "claude-haiku-5-5"
     assert kwargs["system"] == "Use only the passages."
     assert kwargs["messages"] == [{"role": "user", "content": "Question?"}]
-    assert kwargs["output_config"] == {"effort": "low"}
+    assert kwargs["output_config"] == {"effort": "low"} and kwargs["thinking"] == {"type": "disabled"}
     assert kwargs["timeout"] == llm.DEFAULT_TIMEOUT_S
 
 

@@ -44,12 +44,15 @@ DEFAULT_MODELS = {
 }
 KEY_VARS = {"anthropic": "ANTHROPIC_API_KEY", "groq": "GROQ_API_KEY", "gemini": "GEMINI_API_KEY"}
 
-# Claude Haiku 5.5 rejects temperature / top_p / top_k, so Anthropic calls never send them;
-# reproducibility comes from caching results on disk. Groq and Gemini use temperature 0.
+# Anthropic calls never send temperature / top_p / top_k: Claude Haiku 5.5 rejects temperature 0, and
+# the API version of anthropic 2.x (2026-10-21) rejects the field for every model, Haiku 4.5 included
+# (live check, 9 Dec 2026). Reproducibility comes from caching results on disk. Groq and Gemini use 0.
 TEMPERATURE = 0.0
-# Extra request fields per Claude model. Low effort keeps thinking short: thinking tokens count
-# toward max_tokens. (Claude Haiku 4.5 rejects `effort`, hence per model.)
-ANTHROPIC_OPTIONS = {"claude-haiku-5-5": {"output_config": {"effort": "low"}}}
+# Extra request fields per Claude model. Haiku 5.5 thinks by default, even at effort low; turning
+# thinking off halved the output tokens and cut latency by about a third on a reasoning prompt
+# (live check, 9 Dec 2026). Disabled thinking is accepted up to effort high. Claude Haiku 4.5
+# rejects `effort` with a 400, hence per model.
+ANTHROPIC_OPTIONS = {"claude-haiku-5-5": {"output_config": {"effort": "low"}, "thinking": {"type": "disabled"}}}
 # USD per million tokens (input, output), from platform.claude.com/docs/en/about-claude/pricing
 # on 2026-12-09. Haiku 5.5 costs more above 100k prompt tokens; our prompts stay far below.
 PRICES = {"claude-haiku-5-5": (0.10, 0.50), "claude-haiku-4-5": (1.00, 5.00)}
