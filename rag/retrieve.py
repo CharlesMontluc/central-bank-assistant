@@ -1,8 +1,9 @@
-"""Retrieval over the built index: dense (bge-small) and BM25, each with an optional row mask (filters).
+"""Retrieval over the built index: dense (bge-small), BM25, their fusion, and a cross-encoder reranker.
 
-    index = load_index()
+    index = load_index(with_reranker=True)
     hits = dense_search(index, "wage growth in the euro area", k=10)            # [Hit(row, score), ...]
     hits = bm25_search(index, "wage growth", k=10, mask=meeting_mask(index, "ecb", ["2024-06-06"]))
+    hits = rerank(index, query, hybrid_search(index, query, k=config.RERANK_N))   # score in [0, 1]
 
 Row i of index.passages is row i of rag/index.faiss. Dense search is exact: the stored vectors are read
 from the FAISS file once and scored with one matrix product (same results as IndexFlatIP; faiss never
@@ -40,13 +41,15 @@ class SearchIndex:
     vectors: np.ndarray          # (n_passages, dim), normalised float32
     bm25: BM25Okapi
     embedder: object             # SentenceTransformer, loaded once
+    texts: list[str] | None = None   # "[context] text" of each row: what is embedded, searched and reranked
+    reranker: object = None      # CrossEncoder, when loaded
 
 
 def tokenize(text: str) -> list[str]:
     return [t for t in TOKEN_RE.findall(text.lower()) if t not in STOPWORDS]
 
 
-def load_index(index_dir: Path = config.INDEX_DIR) -> SearchIndex:
+def load_index(index_dir: Path = config.INDEX_DIR, with_reranker: bool = False) -> SearchIndex:
     from sentence_transformers import SentenceTransformer
 
     passages = pd.read_parquet(index_dir / config.PASSAGES_FILE)
@@ -56,7 +59,16 @@ def load_index(index_dir: Path = config.INDEX_DIR) -> SearchIndex:
                          "rebuild with `python -m rag.build_index`")
     texts = [corpus.indexed_text(title, text) for title, text in zip(passages["title"], passages["text"])]
     return SearchIndex(passages, vectors, BM25Okapi([tokenize(t) for t in texts]),
-                       SentenceTransformer(config.EMBED_MODEL, device="cpu"))
+                       SentenceTransformer(config.EMBED_MODEL, device="cpu"), texts,
+                       load_reranker() if with_reranker else None)
+
+
+def load_reranker(max_length: int = config.RERANK_MAX_LENGTH):
+    import torch
+    from sentence_transformers import CrossEncoder
+
+    # Sigmoid made explicit (it is the library default for one-label models): scores land in [0, 1].
+    return CrossEncoder(config.RERANK_MODEL, device="cpu", max_length=max_length, activation_fn=torch.nn.Sigmoid())
 
 
 def embed_query(index: SearchIndex, query: str) -> np.ndarray:
@@ -84,6 +96,32 @@ def bm25_search(index: SearchIndex, query: str, k: int, mask: np.ndarray | None 
     scores = np.asarray(index.bm25.get_scores(tokens), dtype=np.float64)
     matching = scores > 0     # rows sharing no term with the query are not hits
     return top_k(scores, k, matching if mask is None else mask & matching)
+
+
+def rrf_fuse(rankings: list[list[Hit]], k: int = config.RRF_K) -> list[Hit]:
+    """Reciprocal rank fusion: score(row) = sum over rankings of 1 / (k + rank). Best first, ties by row."""
+    scores: dict[int, float] = {}
+    for hits in rankings:
+        for rank, hit in enumerate(hits, 1):
+            scores[hit.row] = scores.get(hit.row, 0.0) + 1.0 / (k + rank)
+    return [Hit(row, score) for row, score in sorted(scores.items(), key=lambda item: (-item[1], item[0]))]
+
+
+def hybrid_search(index: SearchIndex, query: str, k: int, mask: np.ndarray | None = None) -> list[Hit]:
+    n = config.HYBRID_CANDIDATES
+    return rrf_fuse([dense_search(index, query, n, mask), bm25_search(index, query, n, mask)])[:k]
+
+
+def rerank(index: SearchIndex, query: str, hits: list[Hit], top_n: int = config.RERANK_N,
+           reranker=None) -> list[Hit]:
+    """The first top_n hits re-ordered by the cross-encoder (index.reranker unless another is given);
+    score = sigmoid(logit) in [0, 1]."""
+    candidates = hits[:top_n]
+    if not candidates:
+        return []
+    scores = (reranker or index.reranker).predict([(query, index.texts[h.row]) for h in candidates], batch_size=32,
+                                    show_progress_bar=False)
+    return sorted((Hit(h.row, float(s)) for h, s in zip(candidates, scores)), key=lambda h: (-h.score, h.row))
 
 
 def meeting_mask(index: SearchIndex, bank: str, meeting_dates: list[str]) -> np.ndarray:

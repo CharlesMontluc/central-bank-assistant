@@ -1,6 +1,8 @@
 """Tests for rag/eval_retrieval.py on a tiny fake index (no model, no network)."""
 from __future__ import annotations
 
+import json
+
 import pandas as pd
 import pytest
 
@@ -53,10 +55,33 @@ def test_summary_compares_each_arm_with_the_first():
             for arm, hits in (("dense", [0, 1, 0, 1]), ("bm25", [1, 1, 1, 1])) for i, h in enumerate(hits)]
     summary = eval_retrieval.summarize(pd.DataFrame(rows), ["dense", "bm25"], {"dense": [0.1, 0.2], "bm25": [0.3, 0.5]})
     assert summary.loc[0, "hit@5"] == 0.5 and summary.loc[1, "hit@5"] == 1.0
-    assert summary.loc[1, "hit@5 vs dense"].startswith("+0.500 [")
+    assert summary.loc[1, "compared_with"] == "dense" and summary.loc[1, "Δhit@5"].startswith("+0.500 [")
     assert summary.loc[1, "p95_s"] == pytest.approx(0.49)
 
 
 def test_markdown_table():
     text = eval_retrieval.markdown(pd.DataFrame({"arm": ["dense"], "x": [float("nan")]}))
     assert text.splitlines() == ["| arm | x |", "|---|---|", "| dense |  |"]
+
+
+def test_summary_can_compare_variants_with_one_arm():
+    rows = [{"arm": arm, "item_id": f"d{i}", "hit@5": h, "recall@10": h, "ndcg@10": h}
+            for arm, hits in (("rerank", [1, 1]), ("short", [1, 0]), ("small", [0, 0])) for i, h in enumerate(hits)]
+    lat = {"rerank": [1.0], "short": [0.5], "small": [0.3]}
+    summary = eval_retrieval.summarize(pd.DataFrame(rows), ["rerank", "short", "small"], lat, compare_to="rerank")
+    assert pd.isna(summary.loc[0, "compared_with"])
+    assert list(summary.loc[1:, "compared_with"]) == ["rerank", "rerank"]
+    assert summary.loc[2, "Δhit@5"].startswith("-1.000")
+
+
+def test_extra_judgments_join_only_the_question_they_were_made_for(tmp_path):
+    path = tmp_path / "extra.jsonl"
+    rows = [{"item_id": "dev-001", "question": "Q?", "doc_id": "c", "paragraph": 4, "grade": 2},
+            {"item_id": "dev-001", "question": "Old wording?", "doc_id": "b", "paragraph": 1, "grade": 2},
+            {"item_id": "dev-999", "question": "Q?", "doc_id": "c", "paragraph": 4, "grade": 1}]
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    items = [item(question="Q?")]
+    assert eval_retrieval.add_extra_judgments(items, path) == 1
+    assert items[0]["grades"][-1] == {"doc_id": "c", "paragraph": 4, "grade": 2}
+    assert eval_retrieval.item_metrics(INDEX, items[0], [4])["hit@1"] == 1.0     # c/4 is now gold
+    assert eval_retrieval.add_extra_judgments(items, tmp_path / "missing.jsonl") == 0

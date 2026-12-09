@@ -51,6 +51,7 @@ LLM_WORKERS = 8                   # concurrent offline calls
 # Dev set (rag/make_dev_set.py): ~116 generated items, ~1/3 hand-checked
 DEV_DIR = INDEX_DIR / "dev"
 DEV_QUESTIONS_FILE = INDEX_DIR / "dev_questions.jsonl"
+EXTRA_JUDGMENTS_FILE = DEV_DIR / "extra_judgments.jsonl"   # graded during evaluations, outside the pool
 DEV_SINGLE_PER_CELL = 18          # per bank x doc type -> 72 single-passage questions
 DEV_COMPARISONS_PER_BANK = 8      # two meetings of the same bank and doc type, same topic
 DEV_UNANSWERABLE = {"other_bank": 5, "forecast": 5, "advice": 4, "after_corpus": 5, "no_meeting": 4,
@@ -67,3 +68,12 @@ HAND_CHECK_PAIRS_PER_ITEM = 2     # blind (question, passage) pairs per reviewed
 RESULTS_DIR = INDEX_DIR / "results"
 EVAL_THREADS = 2                  # torch threads while timing, like the 2-vCPU Space
 EVAL_CANDIDATES = 20              # passages each arm returns; metrics look at the top 10
+
+# Hybrid retrieval and reranking (P5)
+RRF_K = 60                        # reciprocal rank fusion constant (Cormack et al. 2009)
+HYBRID_CANDIDATES = 50            # per retriever, before fusion
+RERANK_MODEL = "BAAI/bge-reranker-base"
+RERANK_N = 30                     # fused passages rescored; rule: p95 <= 3 s on 2 threads, else 20, else no reranker
+# Tokens per (question, passage) pair (pairs: median 199, p95 339, max 392). 256 vs 512 on the provisional
+# dev set (84 answerable): hit@5 +0.000, recall@10 -0.005 [-0.014, 0.000], rerank p95 1.68 s vs 2.87 s.
+RERANK_MAX_LENGTH = 256

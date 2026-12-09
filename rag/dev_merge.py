@@ -6,8 +6,9 @@
   keep or edit -> origin "hand_verified"; items not reviewed stay "generated". Every reviewed row needs a
   decision.
 - Relevance: the human grade vs the judge's grade on the same pair -> rag/dev/judge_agreement.json.
-- Test set: if rag/questions.json exists, dev items sharing a gold paragraph with it or nearly repeating
-  one of its questions are removed; only their number is printed (the test set stays unread).
+- Test set: if rag/questions.json exists, dev items sharing a gold paragraph with a test question or nearly
+  repeating one are removed; only their number is printed (the test set stays unread). Tuning questions
+  are not used: overlap with them does not leak the test set.
 Writes rag/dev_questions.jsonl, the dev set every evaluation runs on.
 """
 from __future__ import annotations
@@ -97,6 +98,14 @@ def overlap_with_questions(records: list[dict], questions: list[dict]) -> set[st
     return out
 
 
+def load_test_questions() -> list[dict] | None:
+    """The set == "test" entries of rag/questions.json, for the blind overlap check only; None if absent."""
+    path = config.INDEX_DIR / "questions.json"
+    if not path.exists():
+        return None
+    return [q for q in json.loads(path.read_text(encoding="utf-8")) if q.get("set") == "test"]
+
+
 def merge(items: list[dict], decisions: dict[str, tuple[str, str]], questions: list[dict] | None = None) -> dict:
     records = [dev_record(i, decisions.get(i["item_id"])) for i in items
                if decisions.get(i["item_id"], ("",))[0] != "drop"]
@@ -113,9 +122,7 @@ def main() -> None:
     with (config.DEV_DIR / "items.jsonl").open(encoding="utf-8") as f:
         items = [json.loads(line) for line in f]
     decisions = read_decisions(config.DEV_DIR / "hand_check_questions.csv")
-    questions_path = config.INDEX_DIR / "questions.json"
-    questions = json.loads(questions_path.read_text(encoding="utf-8")) if questions_path.exists() else None
-    result = merge(items, decisions, questions)
+    result = merge(items, decisions, load_test_questions())
     agreement = judge_agreement(items, pd.read_csv(config.DEV_DIR / "hand_check_relevance.csv", encoding="utf-8-sig"))
     with config.DEV_QUESTIONS_FILE.open("w", encoding="utf-8") as f:
         for record in result["records"]:
