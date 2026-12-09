@@ -17,17 +17,29 @@ Demo: Gradio app on a Hugging Face Space (link to come).
 
 - **Core:** Fed FOMC statements and minutes; ECB monetary policy statements and accounts, 2022-2026.
 - **If time allows:** BoE Monetary Policy Summaries and minutes; BoJ statements and Summaries of Opinions (English).
-- **Training labels:** sentences labelled by an LLM with the annotation guide of Shah et al. (ACL 2023).
-- **Gold test set:** ~120 sentences from held-out documents, labelled independently by two team members.
-  All classifier results are reported on this set.
+- **Training labels:** sentences of our corpus labelled by an LLM with the annotation guide of Shah et al. (ACL 2023);
+  for comparison, the human training sentences of WCB and TDW (3,237 sentences).
+- **Human test set (1,050 sentences):** all classifier results are reported on it.
+  - ECB: WCB validation + test splits, 300 sentences (125 from 2022 onwards).
+  - Fed: WCB validation + test splits and the TDW test split, 750 sentences (42 from 2022 onwards).
+  - Test sentences that appear in TDW train are removed, since FOMC-RoBERTa was trained on it.
+  - Every test sentence is removed from the sentences the LLM labels, so nothing is trained on its own test data.
+    Near-duplicates count too: WCB splits sentences on "i.e.", so a sentence of our corpus that contains a test
+    sentence (or is contained in one) is also removed (189 sentences removed in total, 27,482 left).
+- **Sources and licences:**
+  - WCB: Shah et al. (2025), *Words That Unite The World: A Unified Framework for Deciphering Central Bank
+    Communications Globally*, CC BY-NC-SA 4.0.
+  - TDW: Shah, Paturi and Chava (ACL 2023), *Trillion Dollar Words: A New Financial Dataset, Task & Market
+    Analysis*, CC BY-NC 4.0.
+  - Fed and ECB documents: public publications of the Federal Reserve and the European Central Bank.
 
 ## Repository layout
 
 ```
-data/          documents.jsonl, sentences.csv, test_docs.txt (raw downloads in data/raw/)
+data/          documents.jsonl, sentences.csv, human_test.csv, human_train.csv, sentences_train.csv
 scripts/       download and cleaning scripts
 rag/           chunking, embeddings, retrieval, cited answers, RAG evaluation
-classifier/    LLM labelling, gold set, fine-tuning, classifier evaluation
+classifier/    LLM labelling, fine-tuning, classifier evaluation
 notebooks/     Colab experiments
 report/        final report (PDF)
 app.py         Gradio app for the Hugging Face Space
@@ -37,6 +49,20 @@ app.py         Gradio app for the Hugging Face Space
 
 ```bash
 pip install -r requirements.txt
+
+# 1. Download and clean the Fed and ECB documents (about 15 minutes, one request per second)
+python scripts/collect.py
+#    -> data/documents.jsonl, data/sentences.csv
+
+# 2. Check the corpus: documents per year, empty pages, repeated boilerplate, sample paragraphs
+python scripts/check_corpus.py
+
+# 3. Human-labelled data (WCB + TDW) and leakage protection
+python scripts/load_human_labels.py
+#    -> data/human_test.csv, data/human_train.csv,
+#       data/sentences_train.csv (our sentences minus every human test sentence)
+
+# 4. Run the demo
 python app.py
 ```
 
