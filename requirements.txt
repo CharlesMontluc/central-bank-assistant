@@ -17,8 +17,14 @@ datasets
 torch
 scikit-learn
 
+# LLM providers (common/llm.py)
+anthropic
+groq
+google-genai
+
 # Demo
 gradio
 
 # Utilities
 python-dotenv
+pytest
