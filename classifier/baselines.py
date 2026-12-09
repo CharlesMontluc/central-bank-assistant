@@ -26,7 +26,7 @@ import pandas as pd
 from sklearn.linear_model import LogisticRegression
 
 from classifier.data import load_llm_split, load_test
-from classifier.labels import ID2LABEL, normalise
+from classifier.labels import ID2LABEL, match_key, normalise
 
 HERE = Path(__file__).resolve().parent
 PREDICTIONS = HERE / "predictions_test.csv"
@@ -120,12 +120,15 @@ def run(system: str, test: pd.DataFrame) -> list[str]:
         from classifier.llm_label import label_rows
         role = "baseline" if system == "zero_shot" else "label"
         cache = HERE / f"llm_test_cache_{role}.csv"
-        labelled = label_rows(test.assign(id=test["id"].astype(str)), role, cache, key="id", extra=[])
-        by_id = dict(zip(labelled["id"].astype(int), labelled["label"]))
-        missing = [i for i in test["id"] if i not in by_id]
+        # Cached by normalised sentence, not by row number: still valid if human_test.csv changes.
+        rows = test.assign(key=test["text"].map(match_key)).drop_duplicates("key")
+        labelled = label_rows(rows, role, cache, key="key", extra=[])
+        by_key = dict(zip(labelled["key"], labelled["label"]))
+        keys = test["text"].map(match_key)
+        missing = int((~keys.isin(by_key)).sum())
         if missing:
-            raise SystemExit(f"{system}: {len(missing)} test sentences still unlabelled, rerun to finish")
-        return [by_id[i] for i in test["id"]]
+            raise SystemExit(f"{system}: {missing} test sentences still unlabelled, rerun to finish")
+        return [by_key[k] for k in keys]
     raise ValueError(system)
 
 
