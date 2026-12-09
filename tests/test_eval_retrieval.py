@@ -85,3 +85,13 @@ def test_extra_judgments_join_only_the_question_they_were_made_for(tmp_path):
     assert items[0]["grades"][-1] == {"doc_id": "c", "paragraph": 4, "grade": 2}
     assert eval_retrieval.item_metrics(INDEX, items[0], [4])["hit@1"] == 1.0     # c/4 is now gold
     assert eval_retrieval.add_extra_judgments(items, tmp_path / "missing.jsonl") == 0
+
+
+def test_comparison_table_per_group():
+    rows = [{"arm": arm, "item_id": f"d{i}", "qtype": q, "hit@5": h, "recall@10": h, "ndcg@10": h}
+            for arm, hits in (("rrf", [0, 0, 1]), ("rerank", [1, 1, 1]))
+            for i, (q, h) in enumerate(zip(["fact", "fact", "vague"], hits))]
+    out = eval_retrieval.comparison_table(pd.DataFrame(rows), [("rerank", "rrf")], "qtype")
+    assert list(out["qtype"]) == ["fact", "vague"] and list(out["n"]) == [2, 1]
+    assert out.loc[0, "Δhit@5"].startswith("+1.000") and out.loc[1, "Δhit@5"].startswith("+0.000")
+    assert "## rerank vs rrf per question type" in eval_retrieval.extra_tables(pd.DataFrame(rows), ["rrf", "rerank"])

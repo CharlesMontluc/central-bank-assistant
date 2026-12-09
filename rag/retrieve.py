@@ -63,12 +63,12 @@ def load_index(index_dir: Path = config.INDEX_DIR, with_reranker: bool = False) 
                        load_reranker() if with_reranker else None)
 
 
-def load_reranker(max_length: int = config.RERANK_MAX_LENGTH):
+def load_reranker(max_length: int = config.RERANK_MAX_LENGTH, model: str = config.RERANK_MODEL):
     import torch
     from sentence_transformers import CrossEncoder
 
     # Sigmoid made explicit (it is the library default for one-label models): scores land in [0, 1].
-    return CrossEncoder(config.RERANK_MODEL, device="cpu", max_length=max_length, activation_fn=torch.nn.Sigmoid())
+    return CrossEncoder(model, device="cpu", max_length=max_length, activation_fn=torch.nn.Sigmoid())
 
 
 def embed_query(index: SearchIndex, query: str) -> np.ndarray:
@@ -107,9 +107,14 @@ def rrf_fuse(rankings: list[list[Hit]], k: int = config.RRF_K) -> list[Hit]:
     return [Hit(row, score) for row, score in sorted(scores.items(), key=lambda item: (-item[1], item[0]))]
 
 
-def hybrid_search(index: SearchIndex, query: str, k: int, mask: np.ndarray | None = None) -> list[Hit]:
+def hybrid_search(index: SearchIndex, query: str, k: int, mask: np.ndarray | None = None,
+                  extra_queries: tuple[str, ...] = ()) -> list[Hit]:
+    """Dense and BM25 rankings of the query (and of any rewrite of it) fused by RRF."""
     n = config.HYBRID_CANDIDATES
-    return rrf_fuse([dense_search(index, query, n, mask), bm25_search(index, query, n, mask)])[:k]
+    rankings = []
+    for q in (query, *extra_queries):
+        rankings += [dense_search(index, q, n, mask), bm25_search(index, q, n, mask)]
+    return rrf_fuse(rankings)[:k]
 
 
 def rerank(index: SearchIndex, query: str, hits: list[Hit], top_n: int = config.RERANK_N,

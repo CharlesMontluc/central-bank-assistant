@@ -73,6 +73,7 @@ EVAL_CANDIDATES = 20              # passages each arm returns; metrics look at t
 RRF_K = 60                        # reciprocal rank fusion constant (Cormack et al. 2009)
 HYBRID_CANDIDATES = 50            # per retriever, before fusion
 RERANK_MODEL = "BAAI/bge-reranker-base"
+FALLBACK_RERANK_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"   # 91 MB; if bge-reranker-base is too slow
 RERANK_N = 30                     # fused passages rescored; rule: p95 <= 3 s on 2 threads, else 20, else no reranker
 # Tokens per (question, passage) pair (pairs: median 199, p95 339, max 392). 256 vs 512 on the provisional
 # dev set (84 answerable): hit@5 +0.000, recall@10 -0.005 [-0.014, 0.000], rerank p95 1.68 s vs 2.87 s.
@@ -86,3 +87,13 @@ ANSWER_MAX_TOKENS = 400
 # Confidence gate on the best reranker score (sigmoid, 0-1): below it, refuse without calling the LLM.
 # Provisional value from the dev set; tuned in P7 on the 10 tuning questions.
 GATE_THRESHOLD = 0.05
+
+# The single test run (rag/eval_rag.py; passation 5.4)
+QUESTIONS_FILE = INDEX_DIR / "questions.json"
+TEST_RESULTS_FILE = INDEX_DIR / "results_test.json"       # the passation's path
+GRADING_SHEET_FILE = INDEX_DIR / "grading" / "grading_sheet.csv"
+
+# Step B: LLM query rewrite (rag/rewrite.py). Off until the dev ablation shows it helps (arm filters_rewrite).
+USE_REWRITE = False
+REWRITE_TIMEOUT_S = 1.5           # not back in time -> search with the question alone
+REWRITE_MAX_TOKENS = 100

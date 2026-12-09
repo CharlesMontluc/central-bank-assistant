@@ -6,7 +6,8 @@
   first (warm-up) query. A new Space also downloads the models once (bge-small 135 MB, bge-reranker-base
   1,134 MB).
 - Per stage, over every dev question: query embedding, dense scoring, BM25, fusion, reranking of 30 and
-  of 20 passages at the configured max_length, and of 30 passages at the other length (256 or 512).
+  of 20 passages at the configured max_length, of 30 passages at the other length (256 or 512), and of 30
+  passages with the fallback reranker (FALLBACK_RERANK_MODEL).
 - Two concurrent questions: two threads each running hybrid search + reranking; the latency each question
   sees, against one question at a time.
 Rule (plan, correction 7b.5): keep RERANK_N = 30 if its p95 is at most 3 s, else 20, else no reranker; the
@@ -43,10 +44,10 @@ def reranker_rule(p95_30: float, p95_20: float) -> dict:
             "rule": f"30 if p95 <= {RERANK_BUDGET_S} s, else 20, else no reranker"}
 
 
-def stage_times(index, questions: list[str], other_reranker) -> dict[str, list[float]]:
+def stage_times(index, questions: list[str], other_reranker, fallback_reranker) -> dict[str, list[float]]:
     other = f"rerank30_len{other_reranker.max_length}"
     out: dict[str, list[float]] = {s: [] for s in ("embed", "dense", "bm25", "fusion", "rerank30", "rerank20",
-                                                    other, "total_with_rerank30")}
+                                                    other, "rerank30_fallback", "total_with_rerank30")}
 
     def clock(stage: str, fn, *args):
         start = time.perf_counter()
@@ -62,6 +63,7 @@ def stage_times(index, questions: list[str], other_reranker) -> dict[str, list[f
         clock("rerank30", rerank, index, q, fused, 30)
         clock("rerank20", rerank, index, q, fused, 20)
         clock(other, rerank, index, q, fused, 30, other_reranker)
+        clock("rerank30_fallback", rerank, index, q, fused, 30, fallback_reranker)
         out["total_with_rerank30"].append(sum(out[s][-1] for s in ("embed", "dense", "bm25", "fusion", "rerank30")))
     return out
 
@@ -100,8 +102,10 @@ def main() -> None:
     if args.limit:
         questions = questions[::max(1, len(questions) // args.limit)][:args.limit]
     other = load_reranker(512 if config.RERANK_MAX_LENGTH != 512 else 256)
-    other.predict([("warm-up", "warm-up")], show_progress_bar=False)
-    stages = {stage: stats(values) for stage, values in stage_times(index, questions, other).items()}
+    fallback = load_reranker(model=config.FALLBACK_RERANK_MODEL)
+    for model in (other, fallback):
+        model.predict([("warm-up", "warm-up")], show_progress_bar=False)
+    stages = {stage: stats(values) for stage, values in stage_times(index, questions, other, fallback).items()}
     result = {
         "machine": f"{platform.machine()} {platform.platform()}", "torch_threads": torch.get_num_threads(),
         "rerank_max_length": config.RERANK_MAX_LENGTH, "questions": len(questions),

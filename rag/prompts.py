@@ -134,3 +134,36 @@ def answer_prompt(question: str, passages: list[dict]) -> str:
     lines = [f"[{k}] ({p['bank'].upper() if p['bank'] == 'ecb' else 'Fed'}, {p['doc_label']}, meeting "
              f"{p['meeting_date']}, para {p['paragraph']}) {p['text']}" for k, p in enumerate(passages, 1)]
     return "Passages:\n" + "\n".join(lines) + f"\n\nQuestion: {question}"
+
+
+# --------------------------------------------------------------------------- no-RAG baseline (rag/eval_rag.py)
+
+BASELINE_PROMPT_VERSION = "baseline-v1"
+# Same model, same length rule, no passages: shows what retrieval adds and what the LLM invents without it.
+BASELINE_SYSTEM = """You answer questions about Federal Reserve and ECB monetary policy communications.
+Answer in English, in at most 120 words."""
+
+
+def baseline_prompt(question: str, bank: str) -> str:
+    return question if bank == "All" else f"(About the {bank}.) {question}"
+
+
+# --------------------------------------------------------------------------- query rewrite (rag/rewrite.py, Step B)
+
+REWRITE_PROMPT_VERSION = "rewrite-v1"
+REWRITE_SYSTEM = ("You turn user questions into search queries for a search engine over Federal Reserve documents "
+                  "(FOMC statements and minutes) and ECB documents (monetary policy statements and accounts). "
+                  "Reply with one JSON object and nothing else.")
+
+# The examples are generic on purpose: none comes from the dev or test questions.
+REWRITE = """Question: {question}
+
+Write a search query of 5 to 15 words in the vocabulary of these documents. Replace everyday words with the
+terms central banks use (for example "jobs" -> "labour market employment", "prices going up" -> "inflation",
+"printing money" -> "asset purchases"), keep the bank, the dates and the figures, and drop filler words.
+
+Reply with JSON: {{"query": "..."}}"""
+
+
+def rewrite_prompt(question: str) -> str:
+    return REWRITE.format(question=question)

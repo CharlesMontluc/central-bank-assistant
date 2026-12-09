@@ -27,8 +27,9 @@ def fake(monkeypatch):
     calls = {"llm": [], "retrieve": 0}
     monkeypatch.setattr(rag, "_pipeline", lambda: (INDEX, CALENDAR))
 
-    def retrieve(index, question, plan):
+    def retrieve(index, question, plan, extra_queries=()):
         calls["retrieve"] += 1
+        calls["extra_queries"] = extra_queries
         return calls.get("hits", HITS)
 
     monkeypatch.setattr(rag, "retrieve", retrieve)
@@ -105,6 +106,17 @@ def test_answer_never_raises(monkeypatch):
     monkeypatch.setattr(rag, "_pipeline", lambda: (_ for _ in ()).throw(RuntimeError("index missing")))
     out = rag.answer("What did the ECB decide?")
     assert out == {"answer": "", "refused": False, "citations": [], "error": "internal error: RuntimeError: index missing"}
+
+
+def test_rewrite_adds_a_query_only_when_enabled(fake, monkeypatch):
+    from rag import rewrite
+
+    monkeypatch.setattr(rewrite, "rewrite", lambda question, timeout: ("ECB policy rate decision", "rewritten"))
+    rag.answer("What did the ECB decide?")
+    assert fake["extra_queries"] == ()
+    monkeypatch.setattr(config, "USE_REWRITE", True)
+    trace = rag.answer_debug("What did the ECB decide?")
+    assert fake["extra_queries"] == ("ECB policy rate decision",) and trace["rewrite"]["note"] == "rewritten"
 
 
 def test_merge_groups_puts_both_meetings_in_the_top_5():

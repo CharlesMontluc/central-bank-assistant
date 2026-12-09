@@ -5,7 +5,8 @@
     result = answer("What did the ECB decide in October 2026?", bank="ECB")
     python -m rag.rag "What did the ECB decide in October 2026?" --bank ECB      # same, from the shell
 
-Pipeline: Step A filters and refusals (query.py) -> hybrid search inside the filters (dense + BM25, RRF)
+Pipeline: Step A filters and refusals (query.py) -> [Step B LLM rewrite if USE_REWRITE (rewrite.py), skipped
+past REWRITE_TIMEOUT_S] -> hybrid search inside the filters (dense + BM25, RRF)
 -> cross-encoder reranking of 30 passages (for a comparison, of each compared meeting separately, so both
 reach the top 5) -> confidence gate on the best reranker score (refuse without calling the LLM) -> LLM
 answer from the 5 best passages, citing [1]..[5] -> citation clean-up. One deadline of ANSWER_DEADLINE_S
@@ -60,16 +61,17 @@ def warm_up() -> dict:
     return {"load_s": round(loaded - start, 2), "first_search_s": round(time.perf_counter() - loaded, 2)}
 
 
-def retrieve(index: SearchIndex, question: str, plan: QueryPlan) -> list[Hit]:
+def retrieve(index: SearchIndex, question: str, plan: QueryPlan, extra_queries: tuple[str, ...] = ()) -> list[Hit]:
+    """Candidates from the question and its rewrite (if any); the reranker always scores the question."""
     p = index.passages
     in_banks = p["bank"].isin(plan.banks).to_numpy()
     if not plan.groups:
-        return rerank(index, question, hybrid_search(index, question, config.RERANK_N, in_banks))
+        return rerank(index, question, hybrid_search(index, question, config.RERANK_N, in_banks, extra_queries))
     n = max(config.ANSWER_TOP_K, config.RERANK_N // len(plan.groups))
     ranked = []
     for dates in plan.groups:
         mask = in_banks & p["meeting_date"].isin(dates).to_numpy() & p["is_meeting"].to_numpy()
-        ranked.append(rerank(index, question, hybrid_search(index, question, n, mask), n))
+        ranked.append(rerank(index, question, hybrid_search(index, question, n, mask, extra_queries), n))
     return ranked[0] if len(ranked) == 1 else merge_groups(ranked, config.ANSWER_TOP_K)
 
 
@@ -129,7 +131,14 @@ def answer_debug(question: str, bank: str = "All", use_llm: bool = True) -> dict
     trace["plan"] = asdict(plan)
     if plan.refusal:
         return done(result(plan.refusal, refused=True))
-    hits = retrieve(index, question, plan)
+    extra: tuple[str, ...] = ()
+    if config.USE_REWRITE:
+        from rag.rewrite import rewrite
+
+        query, note = rewrite(question, min(config.REWRITE_TIMEOUT_S, config.ANSWER_DEADLINE_S / 4))
+        trace["rewrite"] = {"query": query, "note": note}
+        extra = (query,) if query else ()
+    hits = retrieve(index, question, plan, extra)
     trace["retrieved"] = [(index.passages.at[h.row, "passage_id"], round(h.score, 4)) for h in hits[:10]]
     best = hits[0].score if hits else 0.0
     trace["gate"] = {"best_score": round(best, 4), "threshold": config.GATE_THRESHOLD}

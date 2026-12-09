@@ -28,14 +28,31 @@ from rag import config, metrics
 from rag.retrieve import (Hit, SearchIndex, bm25_search, dense_search, hybrid_search, load_index, load_reranker,
                           rerank)
 
-_SHORT_RERANKERS: dict[int, object] = {}
+_VARIANT_RERANKERS: dict[tuple[str, int], object] = {}
+_CALENDARS: dict[int, object] = {}
 
 
-def rerank_variant(index: SearchIndex, q: str, top_n: int, max_length: int) -> list[Hit]:
-    """Reranking with another max_length than the configured one (a second model instance, loaded once)."""
-    if max_length not in _SHORT_RERANKERS:
-        _SHORT_RERANKERS[max_length] = load_reranker(max_length)
-    return rerank(index, q, hybrid_search(index, q, top_n), top_n, _SHORT_RERANKERS[max_length])
+def with_filters(index: SearchIndex, q: str, use_rewrite: bool = False) -> list[Hit]:
+    """What answer() retrieves: Step A filters (bank "All"), [Step B rewrite], then hybrid search and
+    reranking inside the filters. A question Step A refuses gets no passages: a false refusal is a miss."""
+    from rag.query import Calendar, understand
+    from rag.rag import retrieve
+    from rag.rewrite import rewrite
+
+    calendar = _CALENDARS.setdefault(id(index), Calendar.from_passages(index.passages))
+    plan = understand(q, "All", calendar)
+    if plan.refusal:
+        return []
+    query = rewrite(q, timeout=30.0)[0] if use_rewrite else None    # no deadline here: quality, not latency
+    return retrieve(index, q, plan, (query,) if query else ())
+
+
+def rerank_variant(index: SearchIndex, q: str, top_n: int, max_length: int,
+                   model: str = config.RERANK_MODEL) -> list[Hit]:
+    """Reranking with another model or max_length than the configured one (loaded once per variant)."""
+    if (model, max_length) not in _VARIANT_RERANKERS:
+        _VARIANT_RERANKERS[model, max_length] = load_reranker(max_length, model)
+    return rerank(index, q, hybrid_search(index, q, top_n), top_n, _VARIANT_RERANKERS[model, max_length])
 
 
 ARMS: dict[str, Callable[[SearchIndex, str], list[Hit]]] = {
@@ -46,8 +63,12 @@ ARMS: dict[str, Callable[[SearchIndex, str], list[Hit]]] = {
     "rerank20": lambda index, q: rerank(index, q, hybrid_search(index, q, 20), 20),
     "rerank_len512": lambda index, q: rerank_variant(index, q, config.RERANK_N, 512),
     "rerank20_len512": lambda index, q: rerank_variant(index, q, 20, 512),
+    "filters": with_filters,
+    "filters_rewrite": lambda index, q: with_filters(index, q, use_rewrite=True),
+    "rerank_minilm": lambda index, q: rerank_variant(index, q, config.RERANK_N, config.RERANK_MAX_LENGTH,
+                                                     config.FALLBACK_RERANK_MODEL),
 }
-NEEDS_RERANKER = {"rerank", "rerank20"}
+NEEDS_RERANKER = {"rerank", "rerank20", "filters", "filters_rewrite"}
 BOOTSTRAP_METRICS = ("hit@5", "recall@10", "ndcg@10")
 PRELIMINARY = " (PRELIMINARY: generated items only, before the hand check is merged)"
 STRATA = ("kind", "qtype", "origin", "bank", "copies_source")
@@ -176,6 +197,22 @@ def summarize(table: pd.DataFrame, arms: list[str], latency: dict[str, list[floa
     return pd.DataFrame(rows)
 
 
+def comparison_table(table: pd.DataFrame, pairs: list[tuple[str, str]], by: str | None = None) -> pd.DataFrame:
+    """Paired-bootstrap differences (arm - compared_with) on BOOTSTRAP_METRICS, overall or per value of `by`."""
+    rows = []
+    for arm, other in pairs:
+        both = table[table["arm"].isin([arm, other])]
+        for value, part in (both.groupby(by) if by else [(None, both)]):
+            base = part[part["arm"] == other].set_index("item_id")
+            mine = part[part["arm"] == arm].set_index("item_id").loc[base.index]
+            row = {"arm": arm, "compared_with": other} | ({by: value} if by else {}) | {"n": len(base)}
+            for m in BOOTSTRAP_METRICS:
+                diff, low, high = metrics.paired_bootstrap(base[m].tolist(), mine[m].tolist())
+                row[f"Δ{m}"] = f"{diff:+.3f} [{low:+.3f}, {high:+.3f}]"
+            rows.append(row)
+    return pd.DataFrame(rows)
+
+
 def strata_table(table: pd.DataFrame) -> pd.DataFrame:
     parts = []
     for stratum in STRATA:
@@ -192,6 +229,18 @@ def markdown(df: pd.DataFrame) -> str:
 
     lines = ["| " + " | ".join(map(str, df.columns)) + " |", "|" + "---|" * len(df.columns)]
     return "\n".join(lines + ["| " + " | ".join(map(cell, row)) + " |" for row in df.itertuples(index=False)])
+
+
+def extra_tables(table: pd.DataFrame, arms: list[str]) -> str:
+    """Every arm against the first one, and rerank vs rrf per question type when both ran."""
+    out = ""
+    if len(arms) > 2:
+        against_first = comparison_table(table, [(arm, arms[0]) for arm in arms[1:]])
+        out += f"## Every arm against {arms[0]}\n\n{markdown(against_first)}\n\n"
+    if {"rerank", "rrf"} <= set(arms):
+        per_type = comparison_table(table, [("rerank", "rrf")], "qtype")
+        out += f"## rerank vs rrf per question type\n\n{markdown(per_type)}\n\n"
+    return out
 
 
 def main() -> None:
@@ -238,9 +287,10 @@ def main() -> None:
     config.RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     summary.to_csv(config.RESULTS_DIR / f"{args.tag}.csv", index=False)
     table.to_csv(config.RESULTS_DIR / f"{args.tag}_items.csv", index=False)
+    title = f"Retrieval evaluation: {args.tag}{PRELIMINARY if args.provisional else ''}"
     (config.RESULTS_DIR / f"{args.tag}.md").write_text(
-        f"# Retrieval evaluation: {args.tag}{PRELIMINARY if args.provisional else ''}\n\n```json\n{json.dumps(run_info, indent=1)}\n```\n\n{markdown(summary)}\n\n"
-        f"## By stratum\n\n{markdown(strata_table(table))}\n", encoding="utf-8")
+        f"# {title}\n\n```json\n{json.dumps(run_info, indent=1)}\n```\n\n{markdown(summary)}\n\n"
+        f"{extra_tables(table, arms)}## By stratum\n\n{markdown(strata_table(table))}\n", encoding="utf-8")
     print(json.dumps(run_info | {"summary": summary.to_dict(orient="records")}, indent=1))
 
 

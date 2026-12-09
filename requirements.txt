@@ -27,5 +27,6 @@ google-genai
 gradio
 
 # Utilities
+matplotlib
 python-dotenv
 pytest
