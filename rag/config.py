@@ -77,3 +77,12 @@ RERANK_N = 30                     # fused passages rescored; rule: p95 <= 3 s on
 # Tokens per (question, passage) pair (pairs: median 199, p95 339, max 392). 256 vs 512 on the provisional
 # dev set (84 answerable): hit@5 +0.000, recall@10 -0.005 [-0.014, 0.000], rerank p95 1.68 s vs 2.87 s.
 RERANK_MAX_LENGTH = 256
+
+# answer() (rag/rag.py)
+ANSWER_TOP_K = 5                  # passages given to the LLM and returned as citations
+ANSWER_DEADLINE_S = 9.0           # one deadline per answer() call (Space rule: under 10 s)
+ANSWER_MIN_LLM_S = 1.0            # below this much time left, the LLM is not called
+ANSWER_MAX_TOKENS = 400
+# Confidence gate on the best reranker score (sigmoid, 0-1): below it, refuse without calling the LLM.
+# Provisional value from the dev set; tuned in P7 on the 10 tuning questions.
+GATE_THRESHOLD = 0.05

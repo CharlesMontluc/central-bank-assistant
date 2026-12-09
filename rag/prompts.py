@@ -113,3 +113,24 @@ def unanswerable_prompt(trap: str, **params: str) -> str:
 
 def judge_prompt(question: str, title: str, text: str) -> str:
     return JUDGE.format(question=question, title=title, text=text)
+
+
+# --------------------------------------------------------------------------- answer (rag/rag.py)
+
+ANSWER_PROMPT_VERSION = "answer-v1"
+NOT_IN_DOCUMENTS = "NOT_IN_DOCUMENTS"
+
+# The passation's starting prompt (5.2), plus the length limit and how to answer a comparison.
+ANSWER_SYSTEM = f"""You answer questions about Federal Reserve and ECB monetary policy communications.
+Use ONLY the numbered passages below. Cite every claim with its passage number, e.g. [2].
+If the passages do not contain the answer, reply exactly: {NOT_IN_DOCUMENTS}
+Do not forecast, give investment advice, or use outside knowledge.
+When the question compares meetings, say what each meeting said, then what changed.
+Answer in English, in at most 120 words."""
+
+
+def answer_prompt(question: str, passages: list[dict]) -> str:
+    """passages: citation dicts in order; [k] is passages[k-1]."""
+    lines = [f"[{k}] ({p['bank'].upper() if p['bank'] == 'ecb' else 'Fed'}, {p['doc_label']}, meeting "
+             f"{p['meeting_date']}, para {p['paragraph']}) {p['text']}" for k, p in enumerate(passages, 1)]
+    return "Passages:\n" + "\n".join(lines) + f"\n\nQuestion: {question}"

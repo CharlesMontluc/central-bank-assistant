@@ -1,0 +1,65 @@
+"""Tests for rag/query.py (Step A) on a small synthetic meeting calendar."""
+from __future__ import annotations
+
+import pytest
+
+from rag.query import Calendar, understand
+
+CAL = Calendar({"fed": ["2022-01-26", "2023-02-01", "2023-06-14", "2023-09-20", "2024-01-31", "2026-10-28"],
+                "ecb": ["2021-12-16", "2023-06-15", "2024-06-06", "2026-10-29"]})
+
+
+def plan(question: str, bank: str = "All"):
+    return understand(question, bank, CAL)
+
+
+def test_bank_filter_wins_over_the_question():
+    assert plan("What did the ECB say about wages?", "Fed").banks == ("fed",)
+    assert plan("What did the ECB say about wages?").banks == ("ecb",)
+    assert plan("What did they say about wages?").banks == ("ecb", "fed")
+
+
+def test_month_filter_includes_a_meeting_that_ended_on_the_1st_of_the_next_month():
+    assert plan("What did the Fed decide in January 2023?").groups == (("2023-02-01",),)
+    assert plan("What did the ECB decide on 29 October 2026?").groups == (("2026-10-29",),)
+    assert plan("What did the Fed say in Sept. 2023?").groups == (("2023-09-20",),)
+
+
+def test_comparison_gives_one_group_per_month():
+    assert plan("How did the Fed's view change between June 2023 and September 2023?").groups == \
+        (("2023-06-14",), ("2023-09-20",))
+
+
+def test_year_and_latest_filters():
+    assert plan("What did the FOMC say about inflation in 2023?").groups == (("2023-02-01", "2023-06-14", "2023-09-20"),)
+    assert plan("What did the ECB decide at its latest meeting?").groups == (("2026-10-29",),)
+    assert plan("What did the ECB say about wages?").groups == ()
+
+
+def test_a_projection_year_does_not_override_the_meeting_month():
+    p = plan("What growth did ECB staff project for 2027 at the June 2024 meeting?")
+    assert p.refusal is None and p.groups == (("2024-06-06",),)
+
+
+@pytest.mark.parametrize("question, bank, fragment", [
+    ("What did the Bank of England decide in 2024?", "All", "not covered"),
+    ("What did the BoJ say about yield curve control?", "All", "not covered"),
+    ("Should I buy bonds after the Fed's decision?", "All", "advice"),
+    ("Is it a good time to refinance my mortgage given the ECB?", "All", "advice"),
+    ("What will the Fed decide in March 2027?", "All", "after the documents"),
+    ("What will the ECB do in 2027?", "All", "after the documents"),
+    ("What did the Fed say in 2019?", "All", "earlier"),
+    ("What did the ECB decide at its August 2024 meeting?", "ECB", "no monetary policy meeting"),
+])
+def test_refusals(question, bank, fragment):
+    refusal = plan(question, bank).refusal
+    assert refusal is not None and fragment in refusal
+
+
+def test_not_refused_when_the_fed_or_ecb_is_also_named():
+    assert plan("Did the ECB move before the Bank of England in June 2024?").refusal is None
+
+
+def test_a_month_without_meeting_inside_a_comparison_is_skipped():
+    p = plan("Compare the Fed in August 2023 and September 2023.")
+    assert p.refusal is None and p.groups == (("2023-09-20",),)

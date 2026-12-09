@@ -1,0 +1,127 @@
+"""Step A of query understanding: deterministic filters and refusals read from the question (no LLM).
+
+    calendar = Calendar.from_passages(passages)
+    plan = understand("What did the ECB decide in October 2026?", "All", calendar)
+
+- Banks: the bank filter of answer() ("Fed" / "ECB"); with "All", the banks the question names (Fed, FOMC,
+  Federal Reserve; ECB, European Central Bank, Governing Council), or both.
+- Dates: "October 2026" -> the meetings held that month (a meeting ending on the 1st or 2nd also counts for
+  the month before: the Fed met on 31 January - 1 February 2023); several months -> a comparison, one
+  group per month; a bare year ("in 2023") -> that year's meetings; "latest / most recent" -> the latest
+  meeting of each bank.
+- Refusals, kept few and simple (their false refusals are measured on the dev set): another central bank
+  and neither the Fed nor the ECB; every date after (or before) the corpus; a month without a meeting;
+  personal investment advice. Forecasts are left to the answer prompt.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+
+import pandas as pd
+
+from rag.corpus import MONTH_NAMES, format_date
+
+BANK_PATTERNS = {
+    "fed": re.compile(r"\b(fed|federal reserve|fomc|federal open market committee|powell)\b", re.IGNORECASE),
+    "ecb": re.compile(r"\b(ecb|european central bank|governing council|lagarde|euro area|eurosystem)\b",
+                      re.IGNORECASE),
+}
+OTHER_BANKS = re.compile(r"\b(bank of england|boe|bank of japan|boj|swiss national bank|snb|bank of canada|"
+                         r"reserve bank of australia|rba|reserve bank of new zealand|rbnz|people's bank of china|"
+                         r"pboc|riksbank|norges bank|reserve bank of india|rbi|bank of korea|banco de m[eé]xico)\b",
+                         re.IGNORECASE)
+ADVICE = re.compile(r"\b(should (i|we)|is (it|now) a good time to|my (portfolio|savings|investments?|mortgage|money)|"
+                    r"investment advice|financial advice)\b", re.IGNORECASE)
+LATEST = re.compile(r"\b(latest|most recent|newest|last (policy |monetary policy )?(meeting|statement|decision|"
+                    r"minutes|account))\b", re.IGNORECASE)
+MONTH_RE = "|".join(f"{m[:3]}(?:{m[3:]})?" if len(m) > 3 else m for m in MONTH_NAMES) + "|sept"
+MONTH_YEAR = re.compile(rf"\b({MONTH_RE})\.?\s+(?:\d{{1,2}}(?:st|nd|rd|th)?,?\s+)?(20\d\d)\b", re.IGNORECASE)
+YEAR = re.compile(r"\b(20\d\d)\b")
+BANK_LABELS = {"fed": "the Fed", "ecb": "the ECB"}
+
+
+@dataclass(frozen=True)
+class Calendar:
+    meetings: dict[str, list[str]]      # bank -> sorted meeting dates (non-meeting documents excluded)
+
+    @classmethod
+    def from_passages(cls, passages: pd.DataFrame) -> Calendar:
+        rows = passages[passages["is_meeting"]]
+        return cls({bank: sorted(group["meeting_date"].unique()) for bank, group in rows.groupby("bank")})
+
+    def in_month(self, bank: str, year: int, month: int) -> list[str]:
+        """Meetings held that month, including one that ended on the 1st or 2nd of the next month."""
+        nxt = (year + month // 12, month % 12 + 1)
+        return [d for d in self.meetings[bank] if (int(d[:4]), int(d[5:7])) == (year, month)
+                or ((int(d[:4]), int(d[5:7])) == nxt and int(d[8:]) <= 2)]
+
+
+@dataclass(frozen=True)
+class QueryPlan:
+    banks: tuple[str, ...]
+    groups: tuple[tuple[str, ...], ...] = ()   # () = no date filter; one group of meeting dates per compared date
+    refusal: str | None = None                  # shown to the user; None = search
+    notes: tuple[str, ...] = field(default=())  # what was detected, for the debug trace
+
+
+def month_number(token: str) -> int:
+    token = token.lower().rstrip(".")
+    return 9 if token == "sept" else next(i for i, m in enumerate(MONTH_NAMES, 1) if m.lower().startswith(token[:3]))
+
+
+def understand(question: str, bank: str, calendar: Calendar) -> QueryPlan:
+    named = tuple(b for b, pattern in BANK_PATTERNS.items() if pattern.search(question))
+    banks = (bank.lower(),) if bank.lower() in ("fed", "ecb") else (named or ("ecb", "fed"))
+    notes = [f"banks {', '.join(banks)}" + (" (from the question)" if bank.lower() == "all" and named else "")]
+
+    other = OTHER_BANKS.search(question)
+    if other and not named:
+        return QueryPlan(banks, refusal=f"I can only answer from Federal Reserve and ECB documents; "
+                                        f"{other.group(0)} is not covered.", notes=(*notes, "other bank"))
+    if ADVICE.search(question):
+        return QueryPlan(banks, refusal="I cannot give investment or financial advice. I can tell you what the Fed "
+                                        "and the ECB said in their documents.", notes=(*notes, "advice"))
+
+    first = min(calendar.meetings[b][0] for b in banks)
+    last = max(calendar.meetings[b][-1] for b in banks)
+    months = sorted({(int(y), month_number(m)) for m, y in MONTH_YEAR.findall(question)})
+    if months:
+        inside = [(y, m) for y, m in months if (y, m) <= (int(last[:4]), int(last[5:7]))]
+        if not inside:
+            return QueryPlan(banks, refusal=after_corpus(banks, calendar), notes=(*notes, "date after the corpus"))
+        if all((y, m) < (int(first[:4]), int(first[5:7])) for y, m in inside):
+            return QueryPlan(banks, refusal=before_corpus(first), notes=(*notes, "date before the corpus"))
+        groups = []
+        for y, m in inside:
+            dates = tuple(d for b in banks for d in calendar.in_month(b, y, m))
+            if dates:
+                groups.append(tuple(sorted(set(dates))))
+            elif len(inside) == 1:
+                who = " or ".join(BANK_LABELS[b] for b in banks)
+                return QueryPlan(banks, refusal=f"There was no monetary policy meeting of {who} in "
+                                                f"{MONTH_NAMES[m - 1]} {y}.", notes=(*notes, "month without meeting"))
+        return QueryPlan(banks, tuple(groups), notes=(*notes, f"months {inside}"))
+
+    years = sorted({int(y) for y in YEAR.findall(question)})
+    if years:
+        inside = [y for y in years if int(first[:4]) <= y <= int(last[:4])]
+        if not inside:
+            refusal = after_corpus(banks, calendar) if years[0] > int(last[:4]) else before_corpus(first)
+            return QueryPlan(banks, refusal=refusal, notes=(*notes, "year outside the corpus"))
+        dates = tuple(d for b in banks for d in calendar.meetings[b] if inside[0] <= int(d[:4]) <= inside[-1])
+        return QueryPlan(banks, (tuple(sorted(set(dates))),), notes=(*notes, f"years {inside[0]}-{inside[-1]}"))
+
+    if LATEST.search(question):
+        dates = tuple(sorted(calendar.meetings[b][-1] for b in banks))
+        return QueryPlan(banks, (dates,), notes=(*notes, "latest meeting"))
+    return QueryPlan(banks, notes=tuple(notes))
+
+
+def after_corpus(banks: tuple[str, ...], calendar: Calendar) -> str:
+    covered = "; ".join(f"{BANK_LABELS[b]} up to {format_date(calendar.meetings[b][-1])}" for b in banks)
+    return f"That date is after the documents I have ({covered}), and I do not make forecasts."
+
+
+def before_corpus(first: str) -> str:
+    return f"My documents start with the meeting of {format_date(first)}; that date is earlier."

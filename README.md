@@ -68,6 +68,46 @@ python app.py
 
 Full step-by-step instructions will be added as each part is built.
 
+## Part B: calling the RAG (`answer()`), for Parts C and D
+
+**Setup.**
+- `pip install -r requirements.txt`.
+- `.env` (or the Space's *Settings → Secrets*) needs only `LLM_ANSWER_PROVIDER=anthropic` and
+  `ANTHROPIC_API_KEY=...`. Part C's own roles (label, baseline) are not needed for `answer()`.
+- Build the index once, and again after each corpus refresh: `python -m rag.build_index`. It takes about
+  1.5 min on a laptop and writes `rag/index.faiss` and `rag/passages.parquet`. The two files go into git
+  after the 10 Dec refresh, so the Space will not have to build them.
+
+**Call.**
+```python
+from rag.rag import answer, warm_up
+
+warm_up()        # once at app start: loads the index and the two models (~6 s), runs one search
+result = answer("What did the ECB decide at its October 2026 meeting?", bank="ECB")   # bank: All | Fed | ECB
+```
+From the shell: `python -m rag.rag "What did the ECB decide in October 2026?" --bank ECB --debug`.
+
+**Return value** (never raises):
+
+| Field | Content |
+|---|---|
+| `answer` | English text; `[k]` refers to `citations[k-1]` |
+| `refused` | `True` when the answer is not in the documents, the bank is not covered, the date is after the corpus, there was no meeting that month, or investment advice is asked; `answer` then says why |
+| `citations` | 5 passages, best first: `doc_id, bank ("fed"/"ecb"), doc_type, meeting_date ("YYYY-MM-DD", the meeting, also for ECB accounts), paragraph, text, url, score` (reranker score in [0, 1]). Empty when refused |
+| `error` | `None`, or what failed (LLM quota, network, timeout). The 5 passages are still in `citations`: show them |
+
+**Coverage line.** "Corpus: meetings up to ..." comes from the data, never hard-coded:
+`from rag import corpus; corpus.corpus_coverage(d.meta for d in corpus.load_documents())`
+returns `{"ecb": "2026-10-29", "fed": "2026-10-28"}` before the 10 Dec refresh.
+
+**Latency.** Measured on an Apple M4 laptop with torch on 2 threads:
+- Search (hybrid + reranking): p95 1.9 s.
+- A full answer, LLM included: about 3-4 s.
+- Each call has a 9 s deadline. Past it, `error` is set and the passages are returned.
+- A Space vCPU is slower than these cores, so please time a few questions on the Space.
+
+The pipeline and its evaluation are described in `rag/rag.py` and `rag/results/` (numbers preliminary).
+
 ## Working rules
 
 - Do not push directly to `main`: work on a branch and open a pull request.
