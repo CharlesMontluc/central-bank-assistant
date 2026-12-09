@@ -7,8 +7,8 @@
 
 Pipeline: Step A filters and refusals (query.py) -> [Step B LLM rewrite if USE_REWRITE (rewrite.py), skipped
 past REWRITE_TIMEOUT_S] -> hybrid search inside the filters (dense + BM25, RRF)
--> cross-encoder reranking of 30 passages (for a comparison, of each compared meeting separately, so both
-reach the top 5) -> confidence gate on the best reranker score (refuse without calling the LLM) -> LLM
+-> cross-encoder reranking of RERANK_N passages, RERANK_N_SLOW on a slow machine (for a comparison, of each
+compared meeting separately, so both reach the top 5) -> confidence gate on the best reranker score (refuse without calling the LLM) -> LLM
 answer from the 5 best passages, citing [1]..[5] -> citation clean-up. One deadline of ANSWER_DEADLINE_S
 per call, counted once the models are loaded (call warm_up() at start-up so no user waits for them): if the
 LLM fails or is too slow, `error` is set and the 5 passages are still returned.
@@ -79,7 +79,15 @@ def warm_up() -> dict:
     _state["rerank_mode"] = mode
     print(f"[rag] warm_up: rerank {mode['passages']} passages per question; {mode['reason']}", file=sys.stderr,
           flush=True)
-    return {"load_s": round(loaded - start, 2), "first_search_s": round(timed - loaded, 2), "rerank_mode": mode}
+    try:
+        llm.prepare("answer")            # the SDK import (~0.5 s) is not spent from the first question's deadline
+        llm_status = "ready"
+    except llm.LLMError as error:
+        llm_status = f"not configured: {error}"
+        print(f"[rag] warm_up: answer LLM {llm_status}; answers will show the passages only", file=sys.stderr,
+              flush=True)
+    return {"load_s": round(loaded - start, 2), "first_search_s": round(timed - loaded, 2), "rerank_mode": mode,
+            "llm": llm_status}
 
 
 def rerank_mode() -> dict:
@@ -135,10 +143,11 @@ def result(answer: str = "", refused: bool = False, citations: list[dict] | None
 
 
 def ask_llm(question: str, citations: list[dict], seconds: float) -> tuple[str | None, str | None]:
-    """(text, error): the LLM call runs in a worker so the deadline holds even if the SDK retries."""
+    """(text, error): the time left is the call's whole budget, retries included (llm.complete), so a hanging
+    API stops with the deadline; the call runs in a worker so the wait is capped at `seconds` regardless."""
     passages = [c | {"doc_label": DOC_TYPE_NAMES[(c["bank"], c["doc_type"])]} for c in citations]
     future = _llm_pool.submit(llm.complete, prompts.answer_prompt(question, passages), "answer",
-                              prompts.ANSWER_SYSTEM, config.ANSWER_MAX_TOKENS, timeout=seconds)
+                              prompts.ANSWER_SYSTEM, config.ANSWER_MAX_TOKENS, budget_s=seconds)
     try:
         return future.result(timeout=seconds), None
     except FutureTimeout:

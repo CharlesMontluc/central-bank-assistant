@@ -74,6 +74,8 @@ Full step-by-step instructions will be added as each part is built.
 - `pip install -r requirements.txt`.
 - `.env` (or the Space's *Settings → Secrets*) needs only `LLM_ANSWER_PROVIDER=anthropic` and
   `ANTHROPIC_API_KEY=...`. Part C's own roles (label, baseline) are not needed for `answer()`.
+- **On the Space, also set `LLM_LOG_DISABLED=1`.** Otherwise every prompt and answer is appended to
+  `logs/llm_calls.jsonl`, and the file grows with every question asked in the demo.
 - Build the index once, and again after each corpus refresh: `python -m rag.build_index`. It takes about
   1.5 min on a laptop and writes `rag/index.faiss` and `rag/passages.parquet`. The two files go into git
   after the 10 Dec refresh, so the Space will not have to build them.
@@ -82,7 +84,7 @@ Full step-by-step instructions will be added as each part is built.
 ```python
 from rag.rag import answer, warm_up
 
-warm_up()        # once at app start: loads the index and the two models (~6 s), runs one search
+warm_up()        # once at app start: loads the index, the two models and the LLM SDK (~6 s), runs one search
 result = answer("What did the ECB decide at its October 2026 meeting?", bank="ECB")   # bank: All | Fed | ECB
 ```
 From the shell: `python -m rag.rag "What did the ECB decide in October 2026?" --bank ECB --debug`.
@@ -117,11 +119,16 @@ Whatever the machine, the app must:
      of 20.
    - It prints the mode to the log (`[rag] warm_up: rerank 20 passages per question; ...`) and returns it.
    - `answer_debug()` shows it too, under `rerank_mode`.
+   - If the answer LLM is not configured, it logs `[rag] warm_up: answer LLM not configured: ...` and the
+     app still runs: answers then show the passages only.
 2. **Answer one question at a time.** Two concurrent questions roughly doubled the latency of each, so
    queue requests instead of running them in parallel. In Gradio, use the queue with a concurrency limit of 1
    (`Blocks.queue`; check the argument name for the installed version).
 
 Each call has a 9 s deadline. Past it, `error` is set and the passages are returned.
+- The LLM call gets what is left of the 9 s as its whole budget, retries included. There is at most one
+  retry, and only if time is left.
+- So a hanging or overloaded API never holds the app past the deadline: the user sees the passages instead.
 
 The pipeline and its evaluation are described in `rag/rag.py` and `rag/results/` (numbers preliminary).
 

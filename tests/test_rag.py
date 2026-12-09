@@ -37,8 +37,11 @@ def fake(monkeypatch):
     monkeypatch.setattr(rag, "retrieve", retrieve)
     calls["reply"] = "Rates were kept unchanged [1, 2] and growth slowed [3][9]."
 
-    def complete(prompt, role, system="", max_tokens=800, *, timeout=None):
-        calls["llm"].append({"prompt": prompt, "role": role, "timeout": timeout})
+    calls["prepared"] = []
+    monkeypatch.setattr(llm, "prepare", lambda role: calls["prepared"].append(role))
+
+    def complete(prompt, role, system="", max_tokens=800, *, timeout=None, budget_s=None):
+        calls["llm"].append({"prompt": prompt, "role": role, "timeout": timeout, "budget_s": budget_s})
         reply = calls["reply"]
         if isinstance(reply, Exception):
             raise reply
@@ -84,6 +87,13 @@ def test_slow_llm_is_cut_at_the_deadline(fake, monkeypatch):
     out = rag.answer("What did the ECB decide?")
     assert time.perf_counter() - start < 2.0
     assert "did not answer within" in out["error"] and len(out["citations"]) == 5
+
+
+def test_the_llm_gets_the_time_left_as_its_whole_budget(fake):
+    rag.answer("What did the ECB decide?")
+    (call,) = fake["llm"]
+    assert call["timeout"] is None                                  # no per-attempt timeout with SDK retries
+    assert config.ANSWER_MIN_LLM_S <= call["budget_s"] <= config.ANSWER_DEADLINE_S
 
 
 def test_gate_refuses_without_calling_the_llm(fake, monkeypatch):
@@ -169,10 +179,24 @@ def test_warm_up_picks_the_rerank_mode_from_the_timed_rerank(fake, monkeypatch, 
     out = rag.warm_up()
     assert reranks == [config.RERANK_N, config.RERANK_N]          # one untimed, one timed
     assert out["rerank_mode"]["passages"] == passages
+    assert fake["prepared"] == ["answer"] and out["llm"] == "ready"
     assert f"rerank {passages} passages per question" in capsys.readouterr().err
     trace = rag.answer_debug("What did the ECB decide?")
     assert fake["n"] == passages and trace["rerank_mode"]["passages"] == passages
     assert set(rag.answer("What did the ECB decide?")) == {"answer", "refused", "citations", "error"}
+
+
+def test_warm_up_survives_an_unconfigured_llm_and_says_so(fake, monkeypatch, capsys):
+    monkeypatch.setattr(rag, "hybrid_search", lambda index, q, k, *a, **kw: HITS[:k])
+    monkeypatch.setattr(rag, "rerank", lambda index, question, hits, top_n, reranker=None: hits)
+
+    def unconfigured(role):
+        raise llm.LLMConfigError("ANTHROPIC_API_KEY is not set")
+
+    monkeypatch.setattr(llm, "prepare", unconfigured)
+    out = rag.warm_up()
+    assert out["llm"].startswith("not configured") and "ANTHROPIC_API_KEY" in out["llm"]
+    assert "answers will show the passages only" in capsys.readouterr().err
 
 
 def test_without_warm_up_the_configured_passages_are_used(fake):
