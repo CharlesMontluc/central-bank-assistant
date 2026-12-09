@@ -19,7 +19,8 @@ was trained on TDW train, and keeping them would flatter it.
 Outputs, in data/:
     human_test.csv       text, label, bank, source, year         (all results are reported here)
     human_train.csv      text, label, bank, source, year         (WCB train + TDW train, no test sentence)
-    sentences_train.csv  our corpus sentences minus every human test sentence (to be labelled by the LLM)
+    sentences_train.csv  our corpus sentences minus every human test sentence, near-duplicates included
+                         (to be labelled by the LLM)
 
 Usage:
     python scripts/load_human_labels.py                          # downloads WCB and TDW
@@ -106,9 +107,16 @@ def main() -> None:
           f"({', '.join(f'{k}: {v}' for k, v in train['source'].value_counts().items())})")
 
     sentences = pd.read_csv(args.data / "sentences.csv")
-    leaked = sentences["text"].map(normalise).isin(test_keys)
+    keys = sentences["text"].map(normalise)
+    # WCB splits sentences on "i.e." and similar, so a test sentence can be a fragment of one of our
+    # sentences (or the reverse): drop containment matches too, not only exact ones. Short fragments
+    # (under 6 words) are skipped, they would match almost anything.
+    long_test_keys = [k for k in test_keys if len(k.split()) >= 6]
+    near = keys.map(lambda k: any(t in k or k in t for t in long_test_keys))
+    leaked = keys.isin(test_keys) | near
     sentences[~leaked].to_csv(args.data / "sentences_train.csv", index=False)
-    print(f"\nremoved {leaked.sum()} of our corpus sentences that are human test sentences; "
+    print(f"\nremoved {leaked.sum()} of our corpus sentences that are, contain or are contained in a human "
+          f"test sentence ({(near & ~keys.isin(test_keys)).sum()} near-duplicates); "
           f"{(~leaked).sum()} left in {args.data / 'sentences_train.csv'}")
 
 
