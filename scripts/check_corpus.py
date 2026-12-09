@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -51,6 +52,17 @@ def main() -> None:
     if not short:
         print("  none")
     problems += len(short)
+
+    # Text decoded with the wrong charset: UTF-8 read as Latin-1 turns "—" into "â€”" and "é" into "Ã©".
+    print("\nParagraphs with broken characters (wrong text encoding):")
+    broken = [(d["doc_id"], p["n"]) for d in docs for p in d["paragraphs"] if re.search(r"â€|Ã[\x80-\xbf©¨]|Â ", p["text"])]
+    for doc_id, n in broken[:10]:
+        print(f"  {doc_id} §{n}")
+    if len(broken) > 10:
+        print(f"  ... {len(broken) - 10} more")
+    if not broken:
+        print("  none")
+    problems += len(broken)
 
     print("\nDates outside the expected format or duplicated ids:")
     ids = Counter(d["doc_id"] for d in docs)
