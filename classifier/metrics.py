@@ -7,7 +7,7 @@ from sklearn.metrics import accuracy_score, confusion_matrix, f1_score
 from classifier.labels import LABELS
 
 N_BOOTSTRAP = 1000
-SEED = 0
+SEED = 42
 
 
 def scores(y_true, y_pred) -> dict[str, float]:

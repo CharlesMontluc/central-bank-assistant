@@ -1,15 +1,20 @@
-"""Baselines of part C. Each one writes classifier/predictions/<system>.csv (id, pred) on the human test set.
+"""The four baselines of part C (handover, section 6.4), predicted on the human test set.
 
-    majority      always the most frequent training label                           (CPU, instant)
-    tfidf         TF-IDF word 1-2 grams + logistic regression, trained on human_train (CPU, seconds)
-    fomc_roberta  gtfintechlab/FOMC-RoBERTa off the shelf, trained on Fed text only (GPU advised)
-    probe         frozen roberta-base, mean-pooled embeddings + logistic regression (GPU advised)
+    base_probe     the base model the brief asks for: frozen roberta-base, mean sentence embedding,
+                   logistic regression trained on the same data as variant (a) (LLM labels)   GPU advised
+    zero_shot      the simple prompt the brief asks for: the LLM of LLM_BASELINE_PROVIDER, which is
+                   not the one that labelled the training data                                   API
+    fomc_roberta   gtfintechlab/FOMC-RoBERTa off the shelf (trained on Fed text only)           GPU advised
+    llm_labeller   the labelling LLM itself: the LLM / human agreement promised in the proposal  API
 
-The zero-shot LLM and the LLM labeller are in classifier/zero_shot.py and classifier/label_with_llm.py.
+Every prediction goes into one column of classifier/predictions_test.csv (id + one column per model),
+so the tables can be rebuilt without rerunning anything. The LLM answers are also cached in
+classifier/llm_test_cache_<role>.csv, committed with the predictions.
 
 Usage:
-    python -m classifier.baselines --system majority tfidf
-    python -m classifier.baselines --system fomc_roberta probe
+    python -m classifier.baselines --check-fomc-mapping      # 5 obvious sentences, before anything else
+    python -m classifier.baselines --system fomc_roberta base_probe
+    python -m classifier.baselines --system zero_shot llm_labeller   # needs .env
 """
 from __future__ import annotations
 
@@ -18,55 +23,75 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 
-from classifier.data import load_test, load_train_val
+from classifier.data import load_llm_split, load_test
 from classifier.labels import ID2LABEL, normalise
 
-PREDICTIONS = Path(__file__).resolve().parent / "predictions"
+HERE = Path(__file__).resolve().parent
+PREDICTIONS = HERE / "predictions_test.csv"
 FOMC_ROBERTA = "gtfintechlab/FOMC-RoBERTa"
-PROBE_ENCODER = "roberta-base"
+BASE_MODEL = "roberta-base"
 MAX_LENGTH = 128
 SEED = 42
 
-
-def majority(train: pd.DataFrame, test: pd.DataFrame) -> list[str]:
-    return [train["label"].mode()[0]] * len(test)
-
-
-def tfidf(train: pd.DataFrame, test: pd.DataFrame) -> list[str]:
-    vectoriser = TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True)
-    x_train = vectoriser.fit_transform(train["text"].map(normalise))
-    model = LogisticRegression(max_iter=2000, C=4.0, class_weight="balanced", random_state=SEED)
-    model.fit(x_train, train["label"])
-    return list(model.predict(vectoriser.transform(test["text"].map(normalise))))
+# Sentences whose tone is obvious, to check FOMC-RoBERTa's output mapping before using it.
+OBVIOUS = [
+    ("the committee decided to raise the target range for the federal funds rate, as inflation remains "
+     "elevated and further tightening is needed.", "hawkish"),
+    ("inflation pressures are intensifying and the committee is prepared to raise rates further.", "hawkish"),
+    ("the committee decided to lower the target range as inflation has fallen and unemployment is rising.", "dovish"),
+    ("economic activity has weakened considerably and further monetary easing will support the recovery.", "dovish"),
+    ("the meeting was held in the offices of the board of governors in washington.", "neutral"),
+]
 
 
-def fomc_roberta(train: pd.DataFrame, test: pd.DataFrame) -> list[str]:
-    """Off-the-shelf FOMC-RoBERTa. Its output ids follow our LABELS order (0 dovish, 1 hawkish, 2 neutral)."""
+def write_predictions(name: str, ids, preds, path: Path = PREDICTIONS) -> Path:
+    """Add or replace one model's column in predictions_test.csv."""
+    table = pd.read_csv(path) if path.exists() else pd.DataFrame({"id": load_test()["id"]})
+    column = pd.Series(list(preds), index=list(ids))
+    table[name] = table["id"].map(column)
+    if table[name].isna().any():
+        raise ValueError(f"{name}: missing predictions for {int(table[name].isna().sum())} test rows")
+    table.to_csv(path, index=False)
+    return path
+
+
+def _device() -> str:
+    import torch
+    return "cuda" if torch.cuda.is_available() else "cpu"
+
+
+def _batches(items: list, size: int):
+    for i in range(0, len(items), size):
+        yield items[i:i + size]
+
+
+def fomc_predict(texts: list[str]) -> list[str]:
+    """FOMC-RoBERTa off the shelf; LABEL_0=dovish, LABEL_1=hawkish, LABEL_2=neutral = our LABELS order."""
     import torch
     from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
     tokenizer = AutoTokenizer.from_pretrained(FOMC_ROBERTA)
     model = AutoModelForSequenceClassification.from_pretrained(FOMC_ROBERTA, num_labels=3).to(_device()).eval()
     preds = []
-    for batch in _batches(test["text"].map(normalise).tolist(), 64):
+    for batch in _batches([normalise(t) for t in texts], 64):
         enc = tokenizer(batch, truncation=True, max_length=MAX_LENGTH, padding=True, return_tensors="pt").to(_device())
         with torch.no_grad():
             preds += model(**enc).logits.argmax(-1).tolist()
     return [ID2LABEL[p] for p in preds]
 
 
-def probe(train: pd.DataFrame, test: pd.DataFrame) -> list[str]:
-    """Linear probe: what a frozen general-purpose encoder already knows about tone."""
-    x_train, x_test = embed(train["text"].tolist()), embed(test["text"].tolist())
-    model = LogisticRegression(max_iter=3000, C=1.0, class_weight="balanced", random_state=SEED)
-    model.fit(x_train, train["label"])
-    return list(model.predict(x_test))
+def check_fomc_mapping() -> bool:
+    preds = fomc_predict([s for s, _ in OBVIOUS])
+    for (sentence, expected), pred in zip(OBVIOUS, preds):
+        print(f"{'ok ' if pred == expected else 'XX '} expected {expected:8s} got {pred:8s} | {sentence[:70]}")
+    ok = sum(p == e for (_, e), p in zip(OBVIOUS, preds))
+    print(f"{ok}/5 as expected" + ("" if ok >= 4 else ": CHECK THE LABEL MAPPING before using FOMC-RoBERTa"))
+    return ok >= 4
 
 
-def embed(texts: list[str], model_name: str = PROBE_ENCODER) -> np.ndarray:
+def embed(texts: list[str], model_name: str = BASE_MODEL) -> np.ndarray:
     """Mean-pooled last hidden states of a frozen encoder."""
     import torch
     from transformers import AutoModel, AutoTokenizer
@@ -83,35 +108,40 @@ def embed(texts: list[str], model_name: str = PROBE_ENCODER) -> np.ndarray:
     return np.concatenate(out)
 
 
-SYSTEMS = {"majority": majority, "tfidf": tfidf, "fomc_roberta": fomc_roberta, "probe": probe}
+def run(system: str, test: pd.DataFrame) -> list[str]:
+    if system == "fomc_roberta":
+        return fomc_predict(test["text"].tolist())
+    if system == "base_probe":
+        train, _ = load_llm_split()   # same training data as variant (a)
+        model = LogisticRegression(max_iter=3000, class_weight="balanced", random_state=SEED)
+        model.fit(embed(train["text"].tolist()), train["label"])
+        return list(model.predict(embed(test["text"].tolist())))
+    if system in ("zero_shot", "llm_labeller"):
+        from classifier.llm_label import label_rows
+        role = "baseline" if system == "zero_shot" else "label"
+        cache = HERE / f"llm_test_cache_{role}.csv"
+        labelled = label_rows(test.assign(id=test["id"].astype(str)), role, cache, key="id", extra=[])
+        by_id = dict(zip(labelled["id"].astype(int), labelled["label"]))
+        missing = [i for i in test["id"] if i not in by_id]
+        if missing:
+            raise SystemExit(f"{system}: {len(missing)} test sentences still unlabelled, rerun to finish")
+        return [by_id[i] for i in test["id"]]
+    raise ValueError(system)
 
 
-def write_predictions(system: str, test: pd.DataFrame, preds: list[str], out_dir: Path = PREDICTIONS) -> Path:
-    out_dir.mkdir(parents=True, exist_ok=True)
-    path = out_dir / f"{system}.csv"
-    pd.DataFrame({"id": test["id"], "pred": preds}).to_csv(path, index=False)
-    return path
-
-
-def _device() -> str:
-    import torch
-    return "cuda" if torch.cuda.is_available() else "cpu"
-
-
-def _batches(items: list, size: int):
-    for i in range(0, len(items), size):
-        yield items[i:i + size]
+SYSTEMS = ("base_probe", "zero_shot", "fomc_roberta", "llm_labeller")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--system", nargs="+", required=True, choices=sorted(SYSTEMS))
+    parser.add_argument("--system", nargs="+", choices=SYSTEMS)
+    parser.add_argument("--check-fomc-mapping", action="store_true")
     args = parser.parse_args()
-    train, _ = load_train_val(source="human")
+    if args.check_fomc_mapping:
+        check_fomc_mapping()
     test = load_test()
-    for system in args.system:
-        path = write_predictions(system, test, SYSTEMS[system](train, test))
-        print(f"{system}: {path}")
+    for system in args.system or []:
+        print(f"{system}: {write_predictions(system, test['id'], run(system, test))}")
 
 
 if __name__ == "__main__":

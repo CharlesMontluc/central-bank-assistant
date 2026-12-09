@@ -33,31 +33,39 @@ Demo: Gradio app on a Hugging Face Space (link to come).
 
 ## Tone classifier (part C)
 
-Hawkish / neutral / dovish tone of a sentence. All inputs are lower-cased (the WCB test sentences
-are lower-cased in the source data). Every result is reported on `data/human_test.csv`.
+Hawkish / neutral / dovish tone of a sentence (handover, section 6). Inputs are lower-cased
+everywhere. Every reported number comes from one evaluation pass on `data/human_test.csv`.
 
-| system | what it is | where it runs |
+| model | what it is | where it runs |
 |---|---|---|
-| `majority` | most frequent training label | CPU |
-| `tfidf` | TF-IDF 1-2 grams + logistic regression on the human training labels | CPU |
-| `fomc_roberta` | FOMC-RoBERTa (Shah et al., 2023) off the shelf, trained on Fed text only | GPU |
-| `probe` | frozen roberta-base, mean-pooled embeddings + logistic regression | GPU |
-| `zero_shot` | an LLM prompted with the label definitions (role `baseline` in `common/llm.py`) | API |
-| `llm_labeller` | the LLM that labels our corpus, scored on the human test set | API |
-| `finetuned_<source>_seed<n>` | roberta-base fine-tuned on `human`, `llm` or `both` labels | GPU |
+| (a) `finetuned_llm` | roberta-base fine-tuned on 3,000 corpus sentences labelled by the LLM (demo model) | GPU |
+| (b) `finetuned_human` | roberta-base fine-tuned on the human labels (WCB + TDW train) | GPU |
+| (c) `finetuned_both` | roberta-base fine-tuned on both | GPU |
+| `base_probe` | base model: frozen roberta-base embeddings + logistic regression, same data as (a) | GPU |
+| `zero_shot` | simple prompt with `LLM_BASELINE_PROVIDER` (not the labelling LLM) | API |
+| `fomc_roberta` | FOMC-RoBERTa off the shelf (Shah et al., 2023), trained on Fed text only | GPU |
+| `llm_labeller` | the labelling LLM itself on the test set: LLM / human agreement | API |
 
 ```bash
-python -m classifier.baselines --system majority tfidf          # CPU, seconds
-python -m classifier.label_with_llm --target test               # LLM labeller vs human labels (needs .env)
-python -m classifier.label_with_llm --target corpus --n 6000    # -> data/llm_labels.csv (needs .env)
-python -m classifier.zero_shot                                  # needs .env
-# GPU parts (FOMC-RoBERTa, probe, fine-tuning on 3 seeds): notebooks/classifier_colab.ipynb
-python -m classifier.evaluate --reference fomc_roberta          # -> classifier/results/results.md
+python -m classifier.llm_label            # 3,000 sentences -> data/llm_labels.csv (needs .env, resumable)
+python -m classifier.check_leakage        # no human_test sentence in any training data
+python -m classifier.baselines --check-fomc-mapping --system fomc_roberta base_probe zero_shot llm_labeller
+python -m classifier.finetune --variant llm        # also: human, both
+python -m classifier.eval_clf             # once, at the end -> classifier/results_test.md
+python -m classifier.build_decisions      # data/decisions.csv from the statements
+python -m classifier.tone_decisions       # statement tone vs decisions -> classifier/tone_decisions.png
 ```
 
-For the demo: `from classifier.predict import predict` returns the label and the class probabilities
-of each sentence. The model comes from `CLASSIFIER_MODEL` (local folder or Hub id), else
-`classifier/model/`, else FOMC-RoBERTa off the shelf.
+The GPU steps are in `notebooks/train_classifier.ipynb` (free Colab T4, about 30 minutes).
+Predictions of every model are saved in `classifier/predictions_test.csv` and the LLM answers in
+`data/llm_labels.csv` and `classifier/llm_test_cache_*.csv`, so the tables can be rebuilt without
+calling the API.
+
+For the demo: `from classifier.predict import classify, document_tone`. The model comes from
+`CLASSIFIER_MODEL` (Hub id or folder), else `classifier/model/`, else FOMC-RoBERTa off the shelf.
+
+`data/decisions.csv` (bank, meeting_date, decision, change_bp) is parsed from the official statement
+text of each meeting, with the decision sentence kept in the `evidence` column.
 
 ## Repository layout
 

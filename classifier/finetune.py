@@ -1,20 +1,23 @@
-"""Fine-tune an encoder (roberta-base by default) to classify sentence tone.
+"""Fine-tune roberta-base to classify sentence tone (handover, section 6.3).
 
-Training data (--source):
-    human   WCB + TDW human labels (minus the validation split)
-    llm     our 2022-2026 Fed and ECB sentences labelled by an LLM (classifier/label_with_llm.py)
-    both    the two together
-The checkpoint with the best validation macro-F1 is kept; validation is always the same human split.
+Variants (--variant):
+    llm     (a) the 3,000 LLM-labelled corpus sentences (90 % train split): the demo model, unless
+            (b) or (c) is clearly better
+    human   (b) WCB + TDW human training labels
+    both    (c) the two together
+Settings of the handover: 3 to 5 epochs (default 4), learning rate 2e-5, batch 16, max length 128,
+seed 42. The best epoch is chosen on validation macro-F1; validation is the same 10 % LLM-labelled
+split for the three variants. The human test set is only predicted at the end, never used to choose.
 
-Outputs, in --out (default classifier/runs/<model>_<source>_seed<seed>/):
-    model/            best checkpoint (load it with classifier.predict)
-    log.jsonl         one line per epoch: train loss, val accuracy and macro-F1
-    config.json       the arguments of the run
-and classifier/predictions/finetuned_<source>_seed<seed>.csv on the human test set.
+Outputs, in --out (default classifier/runs/<variant>/):
+    model/        best checkpoint (not in git: push it to the Hub with --push-to-hub)
+    log.jsonl     one line per epoch: train loss, validation accuracy and macro-F1
+    config.json   the arguments of the run
+and a column finetuned_<variant> in classifier/predictions_test.csv.
 
-Usage (GPU, e.g. Colab T4; about 5 minutes for the human data):
-    python -m classifier.finetune --source human
-    python -m classifier.finetune --source both --seed 1
+Usage (GPU, Colab T4: a few minutes per variant):
+    python -m classifier.finetune --variant llm
+    python -m classifier.finetune --variant llm --push-to-hub <org>/central-bank-tone-roberta
 """
 from __future__ import annotations
 
@@ -27,8 +30,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from classifier.baselines import PREDICTIONS, write_predictions
-from classifier.data import load_test, load_train_val
+from classifier.baselines import write_predictions
+from classifier.data import VARIANTS, load_test, load_variant
 from classifier.labels import ID2LABEL, LABEL2ID, LABELS, normalise
 from classifier.metrics import scores
 
@@ -66,11 +69,11 @@ def train(args: argparse.Namespace) -> dict:
 
     set_seed(args.seed)
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    name = f"{args.model.split('/')[-1]}_{args.source}_seed{args.seed}"
+    name = args.variant
     out = args.out or RUNS / name
     out.mkdir(parents=True, exist_ok=True)
 
-    train_df, val_df = load_train_val(source=args.source, seed=args.seed)
+    train_df, val_df = load_variant(args.variant, seed=args.seed)
     if args.limit:
         train_df = train_df.head(args.limit)
     print(f"{name}: {len(train_df)} training sentences, {len(val_df)} validation sentences, device {device}")
@@ -122,15 +125,19 @@ def train(args: argparse.Namespace) -> dict:
     model = AutoModelForSequenceClassification.from_pretrained(out / "model").to(device)
     test = load_test()
     preds = predict_texts(model, tokenizer, test["text"].tolist(), args.max_length)
-    path = write_predictions(f"finetuned_{args.source}_seed{args.seed}", test, preds, PREDICTIONS)
-    print(f"best val macro-F1 {best:.3f}; test predictions: {path}")
+    path = write_predictions(f"finetuned_{args.variant}", test["id"], preds)
+    print(f"best val macro-F1 {best:.3f}; test predictions in {path} (scored once, by eval_clf)")
+    if args.push_to_hub:
+        model.push_to_hub(args.push_to_hub, private=True)
+        tokenizer.push_to_hub(args.push_to_hub, private=True)
+        print(f"model pushed to the Hub: {args.push_to_hub} (give this name to part D)")
     return {"run": name, "best_val_macro_f1": best, "predictions": str(path)}
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--model", default="roberta-base")
-    parser.add_argument("--source", default="human", choices=["human", "llm", "both"])
+    parser.add_argument("--variant", default="llm", choices=VARIANTS)
     parser.add_argument("--lr", type=float, default=2e-5)
     parser.add_argument("--epochs", type=int, default=4)
     parser.add_argument("--batch-size", type=int, default=16)
@@ -138,6 +145,7 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--limit", type=int, help="train on the first N sentences only (smoke test)")
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--push-to-hub", metavar="REPO_ID", help="push the best checkpoint to this Hub repo")
     train(parser.parse_args())
 
 
