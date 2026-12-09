@@ -36,6 +36,7 @@ SEED = 42
 N_SENTENCES = 3000
 MIN_WORDS = 8
 BATCH_SIZE = 20
+MAX_FAILED_BATCHES = 3   # stop early on a wrong key or provider instead of looping on errors
 
 SYSTEM = ("You are an expert annotator of central bank communication. You label the monetary policy "
           "stance of sentences from the Federal Reserve and the European Central Bank. "
@@ -125,9 +126,14 @@ def label_rows(rows: pd.DataFrame, role: str, cache: Path, key: str, extra: list
         if new_file:
             writer.writeheader()
         records = todo.to_dict("records")
+        failed_in_a_row = 0
         for start in range(0, len(records), BATCH_SIZE):
             chunk = records[start:start + BATCH_SIZE]
             labels = label_batch([(str(r[key]), r["text"]) for r in chunk], role)
+            failed_in_a_row = 0 if labels else failed_in_a_row + 1
+            if failed_in_a_row == MAX_FAILED_BATCHES:
+                raise SystemExit(f"{MAX_FAILED_BATCHES} batches failed in a row: check the {role} provider and "
+                                 f"its API key in .env ({settings.provider}). Answers so far are saved; rerun to resume.")
             for r in chunk:
                 if str(r[key]) in labels:
                     writer.writerow({key: r[key], "text": r["text"], **{c: r[c] for c in extra},
