@@ -11,6 +11,7 @@ import sys
 from dataclasses import asdict
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -214,9 +215,9 @@ def test_dollar_roll_query_finds_the_kept_passage_in_the_built_index():
     kept = table.index[table["text"].str.contains("dollar roll", case=False)].tolist()
     assert len(kept) == 1
     model = SentenceTransformer(config.EMBED_MODEL, device="cpu")
-    query = model.encode(["dollar roll and coupon swap transactions"], normalize_embeddings=True)
-    _, ids = vector_index.read_index(index_path).search(query, 5)
-    assert kept[0] in ids[0]
+    query = model.encode(["dollar roll and coupon swap transactions"], normalize_embeddings=True)[0]
+    scores = vector_index.read_vectors(index_path) @ query
+    assert kept[0] in np.argsort(-scores)[:5]
 
 
 @pytest.mark.parametrize("n_words, n_chunks", [(250, 1), (251, 2), (361, 2), (655, 4)])
@@ -273,14 +274,13 @@ def test_index_rebuilds_with_one_command(tmp_path):
     assert result.returncode == 0, result.stderr[-2000:]
 
     passages = pd.read_parquet(out / config.PASSAGES_FILE)
-    index = vector_index.read_index(out / config.INDEX_FILE)
+    vectors = vector_index.read_vectors(out / config.INDEX_FILE)
     report = json.loads((out / config.BUILD_REPORT_FILE).read_text(encoding="utf-8"))
-    assert index.ntotal == len(passages) == report["n_passages"] > 0
+    assert len(vectors) == len(passages) == report["n_passages"] > 0
     assert report["n_documents"] == 3
     assert report["corpus_coverage"] == {"ecb": "2026-10-29", "fed": None}  # the Fed doc is not a meeting
     assert set(passages["doc_id"]) == keep
     # row i of the index is row i of the table: each stored vector finds itself first, at cosine ~1
-    vectors = index.reconstruct_n(0, index.ntotal)
-    scores, ids = index.search(vectors[:5], 1)
-    assert list(ids[:, 0]) == [0, 1, 2, 3, 4]
-    assert scores[:, 0] == pytest.approx(1.0, abs=1e-4)
+    scores = vectors[:5] @ vectors.T
+    assert list(scores.argmax(axis=1)) == [0, 1, 2, 3, 4]
+    assert scores.max(axis=1) == pytest.approx(1.0, abs=1e-4)
