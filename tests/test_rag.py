@@ -134,3 +134,15 @@ def test_real_pipeline_filters_to_the_named_meeting_and_survives_an_llm_failure(
     assert out["error"] and not out["refused"] and len(out["citations"]) == config.ANSWER_TOP_K
     assert {c["meeting_date"] for c in out["citations"]} == {"2026-10-29"}
     assert all(0.0 <= c["score"] <= 1.0 for c in out["citations"])
+
+
+def test_cold_model_loading_does_not_eat_the_llm_deadline(fake, monkeypatch):
+    def slow_pipeline():
+        time.sleep(1.2)
+        return INDEX, CALENDAR
+
+    monkeypatch.setattr(rag, "_pipeline", slow_pipeline)
+    monkeypatch.setattr(config, "ANSWER_DEADLINE_S", 1.0)
+    monkeypatch.setattr(config, "ANSWER_MIN_LLM_S", 0.1)
+    trace = rag.answer_debug("What did the ECB decide?")
+    assert trace["result"]["error"] is None and trace["load_s"] >= 1.0

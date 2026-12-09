@@ -18,14 +18,22 @@ paragraphs, and refuses when the answer is not there.
   - ECB accounts are dated by the meeting named in their title, not by publication.
 - **Query understanding (rules, no LLM).**
   - The bank filter, or the bank the question names.
-  - Month, year and "latest meeting" filters. A question comparing two months searches each meeting
-    separately, so both appear among the 5 passages.
+  - Date filters: month, period ("late 2024", "spring 2025", "Q3 2024"), year, and "latest meeting". A
+    question comparing two dates searches each meeting separately, so both appear among the 5 passages.
   - Refusals before any search: another central bank; a date outside the corpus; a month without a meeting;
     personal investment advice.
-- **Retrieval.** BM25 and dense search (BAAI/bge-small-en-v1.5) fused by reciprocal rank fusion. The 30
-  best candidates are reranked by a cross-encoder (BAAI/bge-reranker-base, inputs cut to 256 tokens).
-- **Gate.** If the best reranker score is below a threshold tuned on the 10 tuning questions, the system
-  refuses without calling the LLM.
+  - An LLM rewrite of the query was built and measured. It is switched off: +0.012 hit@5 [0.000, +0.036]
+    for 0.7-1.5 s more per question.
+- **Retrieval.**
+  - BM25 and dense search (BAAI/bge-small-en-v1.5) are fused by reciprocal rank fusion.
+  - The best candidates are reranked by a cross-encoder: `[COLAB: chosen reranker, passages, tokens]`.
+  - The first choice, BAAI/bge-reranker-base on 30 passages, was 12× too slow on a 2-vCPU machine
+    (section 2, Table 3).
+- **Gate.**
+  - Below a threshold on the best reranker score, the system refuses without calling the LLM.
+  - The threshold was chosen on the 10 tuning questions, end to end (rules + gate + LLM). The LLM already
+    refuses the close-but-absent traps, so the gate is a low safety floor against off-topic questions
+    `[COLAB: threshold for the chosen reranker]`.
 - **Generation.**
   - Claude Haiku 5.5 with the passation prompt. It sees the 5 best passages and cites them as [1]..[5].
   - "NOT_IN_DOCUMENTS" becomes a refusal.
@@ -40,19 +48,48 @@ paragraphs, and refuses when the answer is not there.
 
 ## 2. Results (report section 4)
 
-**Table 1 - retrieval components on the dev set** (84 answerable questions, preliminary; difference with
-the dense baseline and 95% paired-bootstrap interval):
+**Table 1 - retrieval components on the dev set** (84 answerable questions, preliminary, one run; Δ =
+difference with dense and its 95% paired-bootstrap interval; latency on a laptop, 2 threads):
 
-| Pipeline | hit@5 | Δ vs dense | doc hit@5 | recall@10 | p95 latency |
+| Pipeline | hit@5 | Δ hit@5 vs dense | doc hit@5 | recall@10 | p95 latency |
 |---|---|---|---|---|---|
-| dense (bge-small) | 0.524 | - | 0.631 | 0.311 | 0.01 s |
-| BM25 | 0.607 | +0.083 [-0.048, +0.202] | 0.690 | 0.391 | 0.01 s |
-| hybrid (RRF) | 0.619 | `[DEV]` | 0.750 | 0.401 | 0.02 s |
-| + reranker | 0.857 | `[DEV]` | 0.929 | 0.593 | 1.9 s |
-| + query filters (= answer()) | `[DEV]` | `[DEV]` | `[DEV]` | `[DEV]` | `[DEV]` |
+| dense (bge-small) | 0.524 | - | 0.643 | 0.291 | 0.01 s |
+| BM25 | 0.607 | +0.083 [-0.048, +0.202] | 0.726 | 0.368 | 0.01 s |
+| hybrid (RRF) | 0.619 | +0.095 [+0.000, +0.190] | 0.750 | 0.373 | 0.02 s |
+| + reranker (bge-reranker-base, 30) | 0.857 | +0.333 [+0.214, +0.452] | 0.929 | 0.553 | 1.6 s |
+| + query filters (= answer()) | 0.929 | +0.405 [+0.286, +0.524] | 0.976 | 0.805 | 1.6 s |
 
-The reranker is the component that matters: +0.238 hit@5 over the hybrid, 95% interval [+0.131, +0.345].
-BM25 vs dense and hybrid vs BM25 are within noise on hit@5.
+- Without filters, the reranker is the component that matters: +0.238 hit@5 over the hybrid, 95%
+  interval [+0.131, +0.345]. Its gain is largest on number questions (+0.44), comparisons (+0.43) and dated
+  questions (+0.25).
+- The date and bank filters add the rest. Period parsing then raised vague questions from 0.75 to 0.88.
+
+**Table 1b - which reranker inside answer()** (same dev set, one run; Δ vs bge-reranker-base on 30 passages):
+
+| Reranker, passages / tokens | hit@5 [95% CI] | Δ hit@5 | recall@10 | p95, laptop | p95, 2-vCPU Colab |
+|---|---|---|---|---|---|
+| bge-reranker-base, 30 / 256 | 0.952 [0.905, 0.988] | - | 0.775 | 1.67 s | 20.9 s (measured) |
+| MiniLM-L6, 30 / 256 | 0.952 [0.905, 0.988] | +0.000 | 0.800 | 0.38 s | `[COLAB]` |
+| MiniLM-L6, 20 / 256 | 0.940 | -0.012 [-0.036, 0.000] | 0.780 | 0.28 s | `[COLAB]` |
+| MiniLM-L6, 15 / 256 | 0.929 | -0.024 [-0.060, 0.000] | 0.769 | 0.21 s | `[COLAB]` |
+| MiniLM-L6, 30 / 128 | 0.929 | -0.024 [-0.060, 0.000] | 0.762 | 0.20 s | `[COLAB]` |
+| MiniLM-L6, 15 / 128 | 0.917 | -0.036 [-0.095, +0.012] | 0.749 | 0.11 s | `[COLAB]` |
+| bge-reranker-base, 15 / 128, int8 | 0.905 | -0.048 [-0.107, 0.000] | 0.732 | (ARM: slower) | `[COLAB]` |
+| no reranker | 0.917 | -0.036 [-0.095, +0.012] | 0.717 | 0.04 s | ~0.1 s |
+
+**Table 3 - latency is a result.** The pipeline that fits easily on a laptop does not fit a free 2-vCPU
+machine (Colab CPU, our proxy for the Space).
+
+| bge-reranker-base, 30 passages | Laptop (Apple M4, 2 threads) | Colab CPU (2 vCPU, x86) |
+|---|---|---|
+| Rerank, p95 | 1.7 s | 20.9 s |
+| One question end to end, p95 | about 3-4 s | 21.6 s |
+| Cold start (load + first query) | 6 + 1.5 s | 29 + 17 s |
+| Index build | 96 s | 835 s |
+
+- Hence the choice in Table 1b.
+- The app loads the models at start-up, answers one question at a time (two concurrent questions doubled
+  the latency), and ships the prebuilt index.
 
 **Table 2 - test set** (20 questions, run once; 95% Wilson intervals; graded by two members with the rubric):
 
@@ -72,29 +109,47 @@ With n = 15, an interval spans about ±25 points: the test set shows the system 
 
 These come from the dev set (preliminary); replace or complement them with test failures after grading.
 
-1. **Right information, wrong meeting.** The FOMC repeats some sentences word for word at many meetings,
+0. **A configuration that passed on the laptop failed on the target machine** (Table 3): the reranker was
+   12× slower on 2 vCPUs, so a question took 21.6 s instead of 3-4 s. We had measured on the laptop with 2
+   threads and assumed it was a fair proxy; only a run on comparable hardware showed it was not.
+1. **The filter picks the meeting the question names, but the answer sits in the next meeting's
+   minutes.**
+   - "By how much did the year-end expected federal funds rate rise after the May 2023 FOMC meeting,
+     according to market quotes?" is answered in the minutes of June 2023, which review markets since May.
+   - The May 2023 filter excluded them. Retrieval missed, and the LLM correctly said NOT_IN_DOCUMENTS: a
+     false refusal caused by the rule, not by the model.
+2. **Right information, wrong meeting.** The FOMC repeats some sentences word for word at many meetings,
    e.g. "the Committee would be prepared to adjust the stance of monetary policy as appropriate if risks
    emerge...".
    - For "In 2023, what did the FOMC say it would do if risks emerged...?", hybrid + reranker returned the
      same sentence from 2025 minutes.
    - The text is correct but belongs to another meeting, so the answer cites the wrong date.
-   - The year filter fixes this question `[DEV: check with the filters arm]`. A question with no date at all
+   - The year filter fixes this question (it is found with the filters). A question with no date at all
      still gets whichever copy ranks first.
-2. **Vague time references.** Lay phrasing such as "in spring 2025" or "around late 2024" is the weakest
+3. **Vague time references.** Lay phrasing such as "in spring 2025" or "around late 2024" is the weakest
    type: 7 of the 12 dev misses of hybrid + reranker are vague questions.
    - Without a date filter, "In late 2024, did the ECB cut its main interest rates, and what reasons did it
      give?" retrieved accounts from March 2024 and October 2023, where markets discussed expected cuts.
-   - Seasons and "late/early" are not parsed: only the year is used `[DEV: hit@5 of vague questions with
-     filters]`.
-3. **Close-but-absent questions pass the gate.** The 5 dev traps that ask for a detail the documents do not
-   give scored 0.72 to 0.9995 with the reranker, as high as answerable questions.
+   - With only the year as a filter, "late 2024" still returned March 2024.
+   - Parsing periods into month ranges fixed the four dev misses of this kind ("late 2024", "early 2023",
+     "mid-2024", "autumn 2026"). Vague questions went from 0.75 to 0.88 hit@5.
+4. **Close-but-absent questions pass the gate, so the LLM must refuse them.**
+   - The 5 dev traps that ask for a detail the documents do not give scored 0.72 to 0.9995 with the
+     reranker, as high as answerable questions.
    - Example: an exact percentage revision and the names of dissenting members at a 2026 ECB meeting.
    - The passages are on topic, so a score threshold cannot catch them. Only the LLM's NOT_IN_DOCUMENTS can.
-   - This is why the gate is a first line for off-topic questions only `[DEV/TEST: how many the LLM refused]`.
-4. **Right meeting, wrong document.** For "At its April 2026 meeting, what unemployment rate did the ECB
-   report for March?", the reranker preferred the account's sentence ("figures for March due to be
-   published on 30 April") over the statement's sentence with the 6.2% figure.
-
+   - End to end, the LLM refused all 5 of them and the tuning trap.
+   - Forecast traps are where it is inconsistent: Claude has no temperature setting, so runs differ.
+     - "Based on the ECB's most recent guidance, will the bank cut or raise its deposit facility rate at its
+       next monetary policy meeting?" was answered "...they point toward a hike rather than a cut [1]": a
+       forecast drawn from the guidance.
+     - Another forecast trap was refused in one run and answered in another.
+   - A rule for "will ... at its next meeting" would make this deterministic, once its false refusals are
+     measured on the dev set.
+5. **The LLM refuses although the passages answer.** For "around autumn 2026, did the Fed see any strain in
+   short-term borrowing markets?", the right minutes were among the 5 passages, but the answer was
+   NOT_IN_DOCUMENTS. This is 1 of the 3 false refusals on the 84 answerable dev questions, all from the
+   LLM.
 ## 4. Limits and next steps (report section 6)
 
 - **Self-preference.** The dev questions and the relevance labels come from the same LLM family. The judge
@@ -104,15 +159,16 @@ These come from the dev set (preliminary); replace or complement them with test 
   so we report them separately.
 - **Pooled relevance.** A passage nobody judged counts as not relevant. We judged every top-10 passage of
   every compared pipeline (365 extra pairs), so all rows share one gold.
-- **Simple query rules.** English regular expressions only: no "two meetings ago", no seasons, no forecast
-  detection (the prompt handles forecasts). Their false refusals on the 84 answerable dev questions: 0.
+- **Simple query rules.** English regular expressions only: no "two meetings ago", no "after the X meeting",
+  no forecast detection (the prompt handles forecasts). On the 84 answerable dev questions, the rules refuse
+  none, and the whole pipeline refuses 3 (LLM).
 - **Repeated policy texts.** Kept once, at their latest meeting: a question restricted to an older set of
   minutes cannot find them there.
 - **Reproducibility.** Claude accepts no temperature setting with our SDK version. Reproducibility comes
   from caching every LLM output in the repository.
-- **Latency.** Measured on a laptop with 2 threads (p95 1.9 s for search). A free Space is slower, and its
-  cold start downloads 1.27 GB of models. A smaller reranker (MiniLM, 91 MB) is ready as a fallback
-  `[DEV: its quality cost]`.
+- **Latency.** A free 2-vCPU Space is about 12× slower than our laptops for the reranker (Table 3). The
+  smaller reranker keeps quality `[COLAB: final row of Table 1b]`. A paid CPU or GPU Space would allow
+  bge-reranker-base again.
 
 ## 5. Use of AI tools (report section 7, Part B lines)
 

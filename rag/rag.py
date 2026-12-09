@@ -10,7 +10,8 @@ past REWRITE_TIMEOUT_S] -> hybrid search inside the filters (dense + BM25, RRF)
 -> cross-encoder reranking of 30 passages (for a comparison, of each compared meeting separately, so both
 reach the top 5) -> confidence gate on the best reranker score (refuse without calling the LLM) -> LLM
 answer from the 5 best passages, citing [1]..[5] -> citation clean-up. One deadline of ANSWER_DEADLINE_S
-per call: if the LLM fails or is too slow, `error` is set and the 5 passages are still returned.
+per call, counted once the models are loaded (call warm_up() at start-up so no user waits for them): if the
+LLM fails or is too slow, `error` is set and the 5 passages are still returned.
 """
 from __future__ import annotations
 
@@ -133,7 +134,11 @@ def answer_debug(question: str, bank: str = "All", use_llm: bool = True) -> dict
         return done(result(EMPTY_QUESTION, refused=True))
     if str(bank).strip().lower() not in BANKS:
         return done(result(error=f"unknown bank filter {bank!r}: use All, Fed or ECB"))
+    loading = time.perf_counter()
     index, calendar = _pipeline()
+    if time.perf_counter() - loading > 0.5:       # cold models (warm_up() was not called): not the LLM's budget
+        trace["load_s"] = round(time.perf_counter() - loading, 2)
+    deadline_start = time.perf_counter()
     plan = understand(question, str(bank).strip(), calendar)
     trace["plan"] = asdict(plan)
     if plan.refusal:
@@ -154,7 +159,7 @@ def answer_debug(question: str, bank: str = "All", use_llm: bool = True) -> dict
     citations = [citation(index, h) for h in hits[:config.ANSWER_TOP_K]]
     if not use_llm:
         return done(result(citations=citations))
-    left = config.ANSWER_DEADLINE_S - (time.perf_counter() - start)
+    left = config.ANSWER_DEADLINE_S - (time.perf_counter() - deadline_start)
     if left < config.ANSWER_MIN_LLM_S:
         return done(result(LLM_FAILED, citations=citations, error="deadline reached before the LLM call"))
     text, error = ask_llm(question, citations, left)
