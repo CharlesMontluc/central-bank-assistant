@@ -185,3 +185,16 @@ def test_tone_decisions_table():
     fake = lambda texts: [{"label": {"up": "hawkish", "down": "dovish"}.get(t, "neutral")} for t in texts]
     table = tone_decisions.compute(sentences, decisions, fake)
     assert list(table["tone"]) == [1.0, -0.5] and table["tone_change"].iloc[1] == -1.5
+
+
+def test_near_duplicates_of_test_sentences_are_dropped(data_dir):
+    test = data.load_test(data_dir)
+    fragment = next(t for t in test["text"] if 8 <= len(t.split()) <= 20)
+    llm = pd.read_csv(data_dir / "llm_labels.csv")
+    extra = pd.DataFrame([{"sent_id": "x1", "text": f"In short, {fragment} as noted before.", "bank": "fed",
+                           "label": "neutral", "provider": "test", "model": "test"}] * 20)
+    pd.concat([llm, extra]).to_csv(data_dir / "llm_labels.csv", index=False)
+    assert data.near_test_overlap(extra, data_dir) == 20
+    for variant in data.VARIANTS:
+        train, val = data.load_variant(variant, data_dir)
+        assert data.near_test_overlap(train, data_dir) == 0 and data.near_test_overlap(val, data_dir) == 0

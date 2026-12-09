@@ -1,6 +1,7 @@
 """Check that no sentence of data/human_test.csv is in any training data (handover, section 4, rule 2).
 
-Sentences are compared after normalisation (lower-cased, punctuation and spaces removed). Checks
+Sentences are compared after normalisation (lower-cased, punctuation and spaces removed), exactly
+and by containment (near-duplicates, as in scripts/load_human_labels.py). Checks
 data/sentences_train.csv (what the LLM may label), data/llm_labels.csv, data/human_train.csv and the
 train split of every variant. Exits with status 1 if any test sentence is found.
 
@@ -13,7 +14,7 @@ import sys
 
 import pandas as pd
 
-from classifier.data import DATA, VARIANTS, load_variant, test_overlap
+from classifier.data import DATA, VARIANTS, load_variant, near_test_overlap, test_overlap
 
 
 def main() -> int:
@@ -23,15 +24,19 @@ def main() -> int:
         if not path.exists():
             print(f"{name}: not found, skipped")
             continue
-        n = test_overlap(pd.read_csv(path))
+        frame = pd.read_csv(path)
+        n = test_overlap(frame)
         found += n
-        print(f"{name}: {n} test sentences")
+        near = near_test_overlap(frame) - n
+        note = " (dropped when the variants are loaded)" if near and name != "sentences_train.csv" else ""
+        found += near if name == "sentences_train.csv" else 0
+        print(f"{name}: {n} test sentences, {near} near-duplicates{note}")
     if (DATA / "llm_labels.csv").exists():
         for variant in VARIANTS:
             train, val = load_variant(variant)
-            n = test_overlap(train) + test_overlap(val)
+            n = near_test_overlap(train) + near_test_overlap(val)
             found += n
-            print(f"variant {variant} (train + validation): {n} test sentences")
+            print(f"variant {variant} (train + validation): {n} test sentences or near-duplicates")
     print("OK: no test sentence in the training data" if found == 0 else f"LEAK: {found} test sentences found")
     return 0 if found == 0 else 1
 

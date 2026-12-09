@@ -7,7 +7,8 @@
 
 Training variants (section 6.3): "llm" (a), "human" (b), "both" (c). The validation set is the same
 for the three, the 10 % LLM-labelled split, so the best epoch of every variant is chosen on the same
-data and the human test set is never looked at before the end.
+data and the human test set is never looked at before the end. Sentences equal to, containing or
+contained in a human test sentence (near-duplicates) are dropped from training and validation.
 """
 from __future__ import annotations
 
@@ -47,6 +48,7 @@ def load_llm_split(data: Path = DATA, seed: int = SEED) -> tuple[pd.DataFrame, p
 def load_variant(variant: str, data: Path = DATA, seed: int = SEED) -> tuple[pd.DataFrame, pd.DataFrame]:
     """(train, validation) for a training variant; no test or validation sentence is ever in train."""
     llm_train, val = load_llm_split(data, seed)
+    val = val[~near_test_mask(val, data)]
     if variant == "llm":
         train = llm_train
     elif variant == "human":
@@ -57,6 +59,7 @@ def load_variant(variant: str, data: Path = DATA, seed: int = SEED) -> tuple[pd.
         raise ValueError(f"unknown variant {variant!r}, expected one of {VARIANTS}")
     held_out = set(val["text"].map(match_key)) | set(load_test(data)["text"].map(match_key))
     train = train[~train["text"].map(match_key).isin(held_out)]
+    train = train[~near_test_mask(train, data)]   # near-duplicates of test sentences, as in load_human_labels.py
     return train.sample(frac=1, random_state=seed).reset_index(drop=True), val.reset_index(drop=True)
 
 
@@ -64,6 +67,22 @@ def test_overlap(frame: pd.DataFrame, data: Path = DATA) -> int:
     """Number of rows of `frame` whose sentence is in human_test.csv, after normalisation."""
     test_keys = set(load_test(data)["text"].map(match_key))
     return int(frame["text"].map(match_key).isin(test_keys).sum())
+
+
+NEAR_MIN_WORDS = 6   # same rule as scripts/load_human_labels.py: shorter fragments match almost anything
+
+
+def near_test_mask(frame: pd.DataFrame, data: Path = DATA) -> pd.Series:
+    """True for rows of `frame` that contain, or are contained in, a human test sentence of at least
+    6 words (WCB splits sentences on "i.e.", so a test sentence can be a fragment of one of ours)."""
+    test_text = load_test(data)["text"]
+    long_keys = [match_key(t) for t in test_text if len(str(t).split()) >= NEAR_MIN_WORDS]
+    keys = frame["text"].map(match_key)
+    return keys.map(lambda k: any(t in k or (len(k) > 30 and k in t) for t in long_keys))
+
+
+def near_test_overlap(frame: pd.DataFrame, data: Path = DATA) -> int:
+    return int(near_test_mask(frame, data).sum())
 
 
 def _check(df: pd.DataFrame) -> pd.DataFrame:
