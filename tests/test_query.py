@@ -31,7 +31,8 @@ def test_comparison_gives_one_group_per_month():
 
 
 def test_year_and_latest_filters():
-    assert plan("What did the FOMC say about inflation in 2023?").groups == (("2023-02-01", "2023-06-14", "2023-09-20"),)
+    assert plan("What did the FOMC say about inflation in 2023?").groups == \
+        (("2023-02-01", "2023-06-14", "2023-09-20"),)
     assert plan("What did the ECB decide at its latest meeting?").groups == (("2026-10-29",),)
     assert plan("What did the ECB say about wages?").groups == ()
 
@@ -63,3 +64,26 @@ def test_not_refused_when_the_fed_or_ecb_is_also_named():
 def test_a_month_without_meeting_inside_a_comparison_is_skipped():
     p = plan("Compare the Fed in August 2023 and September 2023.")
     assert p.refusal is None and p.groups == (("2023-09-20",),)
+
+
+@pytest.mark.parametrize("question, groups", [
+    ("In late 2023, what did the Fed say?", (("2023-09-20",),)),
+    ("Around mid-2023, what did the FOMC decide?", (("2023-06-14",),)),
+    ("What did the Fed say in Q3 2023?", (("2023-09-20",),)),
+    ("In the first half of 2023, what did the Fed say?", (("2023-02-01", "2023-06-14"),)),
+    ("In spring 2024, what did the ECB say?", ()),                      # no ECB meeting in Mar-May 2024 here
+    ("Compare early 2023 and late 2023 for the Fed.", (("2023-02-01",), ("2023-09-20",))),
+])
+def test_periods_select_the_meetings_of_their_months(question, groups):
+    p = plan(question)
+    assert p.refusal is None and p.groups == groups
+
+
+def test_months_win_over_periods_and_periods_can_be_switched_off():
+    assert plan("At the June 2023 meeting, what did the Fed expect for late 2024?").groups == (("2023-06-14",),)
+    assert understand("In late 2023, what did the Fed say?", "All", CAL, periods=False).groups == \
+        (("2023-02-01", "2023-06-14", "2023-09-20"),)                    # the bare year 2023
+
+
+def test_a_period_after_the_corpus_is_refused():
+    assert "after the documents" in plan("What will the Fed do in late 2027?").refusal

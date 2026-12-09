@@ -5,10 +5,11 @@
 
 - Banks: the bank filter of answer() ("Fed" / "ECB"); with "All", the banks the question names (Fed, FOMC,
   Federal Reserve; ECB, European Central Bank, Governing Council), or both.
-- Dates: "October 2026" -> the meetings held that month (a meeting ending on the 1st or 2nd also counts for
-  the month before: the Fed met on 31 January - 1 February 2023); several months -> a comparison, one
-  group per month; a bare year ("in 2023") -> that year's meetings; "latest / most recent" -> the latest
-  meeting of each bank.
+- Dates, first match wins: "October 2026" -> the meetings held that month (a meeting ending on the 1st or
+  2nd also counts for the month before: the Fed met on 31 January - 1 February 2023); several months -> a
+  comparison, one group per month; a period ("late 2024", "mid-2024", "spring 2025", "Q3 2024", "first half
+  of 2023") -> the meetings of its months; a bare year ("in 2023") -> that year's meetings; "latest / most
+  recent" -> the latest meeting of each bank.
 - Refusals, kept few and simple (their false refusals are measured on the dev set): another central bank
   and neither the Fed nor the ECB; every date after (or before) the corpus; a month without a meeting;
   personal investment advice. Forecasts are left to the answer prompt.
@@ -38,6 +39,13 @@ LATEST = re.compile(r"\b(latest|most recent|newest|last (policy |monetary policy
 MONTH_RE = "|".join(f"{m[:3]}(?:{m[3:]})?" if len(m) > 3 else m for m in MONTH_NAMES) + "|sept"
 MONTH_YEAR = re.compile(rf"\b({MONTH_RE})\.?\s+(?:\d{{1,2}}(?:st|nd|rd|th)?,?\s+)?(20\d\d)\b", re.IGNORECASE)
 YEAR = re.compile(r"\b(20\d\d)\b")
+PERIOD_MONTHS = {"early": (1, 4), "beginning of": (1, 4), "mid": (5, 8), "middle of": (5, 8), "late": (9, 12),
+                 "end of": (10, 12), "spring": (3, 5), "summer": (6, 8), "autumn": (9, 11), "fall": (9, 11),
+                 "first half of": (1, 6), "second half of": (7, 12), "q1": (1, 3), "q2": (4, 6), "q3": (7, 9),
+                 "q4": (10, 12), "first quarter of": (1, 3), "second quarter of": (4, 6),
+                 "third quarter of": (7, 9), "fourth quarter of": (10, 12)}
+PERIOD = re.compile(r"\b(" + "|".join(k.replace(" ", r"\s+") for k in PERIOD_MONTHS) + r")[\s-]*(20\d\d)\b",
+                    re.IGNORECASE)
 BANK_LABELS = {"fed": "the Fed", "ecb": "the ECB"}
 
 
@@ -70,7 +78,19 @@ def month_number(token: str) -> int:
     return 9 if token == "sept" else next(i for i, m in enumerate(MONTH_NAMES, 1) if m.lower().startswith(token[:3]))
 
 
-def understand(question: str, bank: str, calendar: Calendar) -> QueryPlan:
+def month_spans(question: str, periods: bool = True) -> tuple[list[list[tuple[int, int]]], str]:
+    """The (year, month) list of each date the question names: months first, else periods."""
+    months = sorted({(int(y), month_number(m)) for m, y in MONTH_YEAR.findall(question)})
+    if months:
+        return [[ym] for ym in months], "months"
+    spans = []
+    for key, year in (PERIOD.findall(question) if periods else []):
+        start, end = PERIOD_MONTHS[" ".join(key.lower().split())]
+        spans.append([(int(year), m) for m in range(start, end + 1)])
+    return spans, "periods" if spans else ""
+
+
+def understand(question: str, bank: str, calendar: Calendar, periods: bool = True) -> QueryPlan:
     named = tuple(b for b, pattern in BANK_PATTERNS.items() if pattern.search(question))
     banks = (bank.lower(),) if bank.lower() in ("fed", "ecb") else (named or ("ecb", "fed"))
     notes = [f"banks {', '.join(banks)}" + (" (from the question)" if bank.lower() == "all" and named else "")]
@@ -85,23 +105,25 @@ def understand(question: str, bank: str, calendar: Calendar) -> QueryPlan:
 
     first = min(calendar.meetings[b][0] for b in banks)
     last = max(calendar.meetings[b][-1] for b in banks)
-    months = sorted({(int(y), month_number(m)) for m, y in MONTH_YEAR.findall(question)})
-    if months:
-        inside = [(y, m) for y, m in months if (y, m) <= (int(last[:4]), int(last[5:7]))]
+    spans, kind = month_spans(question, periods)
+    if spans:
+        last_month, first_month = (int(last[:4]), int(last[5:7])), (int(first[:4]), int(first[5:7]))
+        inside = [kept for kept in ([ym for ym in span if ym <= last_month] for span in spans) if kept]
         if not inside:
             return QueryPlan(banks, refusal=after_corpus(banks, calendar), notes=(*notes, "date after the corpus"))
-        if all((y, m) < (int(first[:4]), int(first[5:7])) for y, m in inside):
+        if all(max(span) < first_month for span in inside):
             return QueryPlan(banks, refusal=before_corpus(first), notes=(*notes, "date before the corpus"))
         groups = []
-        for y, m in inside:
-            dates = tuple(d for b in banks for d in calendar.in_month(b, y, m))
+        for span in inside:
+            dates = sorted({d for b in banks for y, m in span for d in calendar.in_month(b, y, m)})
             if dates:
-                groups.append(tuple(sorted(set(dates))))
-            elif len(inside) == 1:
-                who = " or ".join(BANK_LABELS[b] for b in banks)
+                groups.append(tuple(dates))
+            elif len(inside) == 1 and kind == "months":
+                (y, m), who = span[0], " or ".join(BANK_LABELS[b] for b in banks)
                 return QueryPlan(banks, refusal=f"There was no monetary policy meeting of {who} in "
                                                 f"{MONTH_NAMES[m - 1]} {y}.", notes=(*notes, "month without meeting"))
-        return QueryPlan(banks, tuple(groups), notes=(*notes, f"months {inside}"))
+        spans_note = [(s[0], s[-1]) if len(s) > 1 else s[0] for s in inside]
+        return QueryPlan(banks, tuple(groups), notes=(*notes, f"{kind} {spans_note}"))
 
     years = sorted({int(y) for y in YEAR.findall(question)})
     if years:

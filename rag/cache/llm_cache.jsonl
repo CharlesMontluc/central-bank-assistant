@@ -3114,3 +3114,609 @@
 {"key": "42cd56e703164cf18077f5f3", "model": "claude-haiku-5-5", "output": "1"}
 {"key": "e63be19b783698f461cdb3f4", "model": "claude-haiku-5-5", "output": "1"}
 {"key": "9ad67d699f3744028d9d0535", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "98a92333a0f9e58aaed38082", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "3fb0ea50cdc5e2ee0f4b60e1", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "3cdd0ba66e012f2132fd0593", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "91252ea62e98b9f9b3f44d0e", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "707b0607a8c337623d956474", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "c1f287074a71e470d68b913d", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "c344c3e388161cde1c17de7c", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "322f611bd9a1eb9e2e60e949", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "890050df8f097816b9f6ead8", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "f7668ac3e7355e77cfda810b", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "02b456fa3981b5ec725b6d5a", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "4e1480ad493a3069b2d6c0b3", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "d2205cd29c697586d0049545", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "8fb2be16f88756c5cae9b189", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "d5d7e63b6f546b4466a5214e", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "c8638cdba6f0f9a3ee927aec", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "543499c960bf0cbca466f2a6", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "382c3e4ba9c6b79350bfbfb6", "model": "claude-haiku-5-5", "output": "0"}
+{"key": "46efa970c2f01b17864be983", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "9b2f6169765ce563823f018f", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "44315a4886366fd5bc7f0ad3", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "1794f5b441686a2b42c49a58", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "8354462e838ffbcde4d15dea", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "9e2446a6ce0368f62a25e62e", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "a6feeab2fabd2e644718bed0", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "9257b567a40d99cef92f8bef", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "5d103190ebfbe1ddb51f74d9", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "f2ec150527ecbace444d0c78", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "19fc7081c5b72071940bba4f", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "4297bfd659c6dfe5beb1077d", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "e661410baef77e582aece63d", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "8429b6334b866023b994543c", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "64941b0e14126708769f60cf", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "30f22e4af77b1dff0952c1e0", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "95195e6da3cfe553986b99f0", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "e6697eb7d1b7b5ee2aa6f046", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "75dc39db51b51ab057daf206", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "5d44f77af48f558ff04ac6fd", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "31d995c2c744f90e4a139b67", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "2ac8246085041af816a06264", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "19f3a6721f7dcb4171f10677", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "6d30b29d7ce7bd3117c82bc1", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "a3cb8fc8000d7f55b939624a", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "d4e96c10fafe84d2a03b0f49", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "3a7eb230aa72e55182c4201b", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "4aa8961a837e6d6a559bba8e", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "c0995fc21709f0977975015d", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "9242e7ee7f4cfa88b1311f31", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "ec9edab043724a75fafff235", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "3501a625b6f14186a3a5530c", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "be40574a0782d6d7875963aa", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "06b52d11b1ea50406f3d0420", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "ab46b8a1ee7e48df3f25a357", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "fd2aa81967838648672a5ae7", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "0bce87496e46f8f1c1734c87", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "c47bdcfaba41d7e3d6b51ef4", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "4128c0e8f4e9050607504e99", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "c4c17f5c1f64b12323140c28", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "9a95962a0965a45e28416b29", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "75e1efa578fd8a5504bf99a8", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "2119bf316b34e613136e2191", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "6b9ad12b6a6f6448c1579280", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "8276185d9c9369bc8f7f2058", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "59839e9917c48cfa0c250ee9", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "49345c9ebd6016ec0de72a83", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "ed171901b3f1449e626e00eb", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "00d05d99f9d6112be6ec2299", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "c206ef2dc62ff11fbe93f93b", "model": "claude-haiku-5-5", "output": "0"}
+{"key": "4bb5fc01fa1aff9a994a32ed", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "370716846ef4eeb03bfe4006", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "96466b8c0d4b4d2df8607f53", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "61b746db92b98b81193e92f5", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "101f91d26d52c8088ec006fa", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "c5229841c0897b176d5fd5b9", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "941b751455d2b1cc311b03a7", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "09f484706199b8e749e14d71", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "462fdc1cf7a4b1973f0ea71c", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "d0d4a8cd9dc438e4220d8ab2", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "15e721926349a706d3dcf592", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "a86756f1448007d2484bc609", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "c305696cc3d185592f5c6c56", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "ef49b4fee67aff3db5318cb7", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "ce6269ff50720c6e2c75e67d", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "4768ae560348ac9da1019b82", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "7b0a65eee1a52a8d3c00608a", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "7a4f907847e30c562ceeb049", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "139875cc28e9e8d1c0800e3c", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "6603eff96bc6605c306cf259", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "2f9f0cefb9e84bb9d11855a2", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "fa3c511f758a803d60413381", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "8b826515d0238c7f11fa1873", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "c6b700780dc2c4ad018e2ec1", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "20854db413a12927319a99cd", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "7b1efd949e0a68908cab4a28", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "2dd93b5df6d71cc2c90d00bb", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "f6e30701e9769cf91a77c243", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "679d714f6038748f94eb65f2", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "90bb7bc8a9dba128a3fed09d", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "f903fd8d13bc5ee6a4fb3959", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "d64c97f6b91b61e5f155bbf7", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "41c3b1b58490b62b0c9ed1f4", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "c0769a199e2267a5736f9d47", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "d0a7cf56d8177ef90661205d", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "71358331d346ed7bb1a9df4c", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "420b3c27ca7f1b43279f8f97", "model": "claude-haiku-5-5", "output": "0"}
+{"key": "e0e116c1e82fb8b0a77e22d6", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "8d3b336cce061e366330de05", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "9a691030e64e12cb8ccae880", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "a11a7e734dc97ad25113f038", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "9a922ac639c400aaaa679fc6", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "4a6193e3072d265368ec30a1", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "057901524d949fb4811fadb2", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "b865a8f51bff0506a4166fc2", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "7a2a9b78983656d61410602c", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "4f5b3ef6608cd7fb12203247", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "a26c9639698a8802c455d4a4", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "4d21e01b6e1c274970a04efa", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "344c042824d98e3d24531656", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "f4e440878f03bfb2ebcb3a80", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "0116f27dca8e934126dd081a", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "ea01874fdbbc09f65d080ca2", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "4f556df2b61baa0225cd9b26", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "fc7ba4a0e99dbb93809e0163", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "ac6e1b1cf665d92d989d17a4", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "4804d215c87346b211bbc965", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "3ed82d640273ec1b9b141224", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "2be02c152e0a80ca5682a933", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "bcbfc547ee8d00258920971c", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "b473c0fcdbaab13dad0457d2", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "4671090b097b218671f9e835", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "1a4fe4e20fb9a850a6fde4e1", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "1c5409749697778fba37d2d4", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "47900f5d8bb27252977b0abd", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "300a1850e9ba8ee07814026e", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "6d9a013d87ea5ddb9938881f", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "6831b6ba8c1dabd98f011975", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "9054888e77194c5d0d3e4ddb", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "cfb4f3dcdd7828ba8bb1e33e", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "31007ade4cc51fa32d0a922d", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "8aadee3502f14ca089770ac2", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "f6ede15aa6534d93bf534449", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "f42c2472543996823a84d642", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "d01316e3d736758f42af3c0c", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "500b33a8447d252175d5a26f", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "f5a864f360227e1b39d7085d", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "7b9b57cfb6bb3a5fd0f26941", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "8effb4d2451a7a1588bf5079", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "fe8e5bbe6c094a2edea8e213", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "57ed1c144ef75bc5c083c9c8", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "4ee7df5146a1a3319cb851c1", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "fe8f0f384488512a55fbeb2c", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "dd96a6847d53361f4ce6b017", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "b7b929581960f8bbc3b11b83", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "38a8e26a6d10fd7bb5d2fce0", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "9d4ece1ea316b2e66251c447", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "ec9fe6426be38957e5f7daba", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "31ece6ce74ebc448bf678a24", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "b3449e484006aceabe0fff06", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "a76af25e7e8b4b1813f2baa8", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "d31ac7f7d880b1295aecf3e0", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "fb7d473760b462504b715d4f", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "024be71f6871798fc8bfc177", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "14f8f7b13bdc471a6382179b", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "8b2c43fbe66809d5701d698c", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "7663addb1ab977cb536720f3", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "6689f172c3689365279db164", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "a95c5e0d5969ba3d3d7b0925", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "531d85ea83043439c3e2a809", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "140c40f41f7f290655e5e854", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "b9b22cc6f32e8e4b26e49198", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "2b0935866892bdf2d23a1d76", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "c7c1b4a6df7d6b485fdc50c1", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "f8c75c01c5f87030fd0a5191", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "5b08d10478712e1f8b3fa5d0", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "4772df0eda940cacee5bed02", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "4496aede6a8762a10d3cf937", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "bd73785ad8b371ef8701b701", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "778d425e010425302a4cbf09", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "9396e954974b73a347eb692a", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "0a5dea8fc0baced21f2dc1ab", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "1bc5c242e9e6424820c1c3e9", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "889a7e48a293389cc5755a36", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "66b4106d4c2edda5d5b497ee", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "e85a42812321961ad9ac09e9", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "3aeb8ec98822185ef2090093", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "ebf27cf4d75a9799ad78c160", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "aef81f26dfe8d6039441f16e", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "10dc693cfe617aba33aa193d", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "facfee92490b4bb68556887e", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "6d14f796ee60dcbd10d9fc18", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "076838062e56ce2ccf3d090d", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "af2e7e797a78d283cdad2677", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "e32555c2933ffdac73bd857d", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "1d04832a8609ba959e2436e9", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "4cb6af469782b13cd9ce945d", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "c7f3487c9474c6c546aef7fa", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "909b7e00091d8642065db4d8", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "041c02578812ac0b685a7efd", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "48adefbbc01f5878a6733e7c", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "9a63e35cdc56391fa7ef5b29", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "f76e3c78405c2b2c7c353a42", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "3f1bee6395c0b6fcb0ba1190", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "d5f1134dac5422c80a619167", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "39d824b64b1f40a911608be0", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "83764d66db02bed68a2f25c5", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "5528a9592e91dddd80b3ec3d", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "dcc0444104fc353df8a9c344", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "348bf16c172e9b38f9d43d17", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "fc7d390ce06dcf85f9925501", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "4f44fde62471b2a54997e062", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "66cc88b887ad577f78343267", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "1eb34e10c1ac2109f2d18911", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "f3d79a19d51706a71445bf22", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "e0cda73a83afd0dbb6270eb0", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "6a459e36b41656939ffa710e", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "f6a6134f9d9cc60b86f262e1", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "c8b8b47b791b2a75560fa145", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "6e4c59f9a70188204615f3d3", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "3e04e35612bceea2b48c7a21", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "fadd6202620896e6ad502818", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "07e3012e718fd330b8579395", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "0b1094a5b44967efb85f2ea7", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "9e7cbee31bea75f6f1ff09df", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "84d9aaf47a694916d3fac605", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "2c34cb1d0673506679a5bf8d", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "4bebab7f1e14ae4ba9e8a1c4", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "a708f990090349263348b6a5", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "713b1cce818359436090c0c1", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "cdd7c39de6ff41b11e78cf33", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "6e53da11403a7aaaf7cd3c2e", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "2f9236d8e355a6f63e36b855", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "e968c45bb463399ae6c7a953", "model": "claude-haiku-5-5", "output": "0"}
+{"key": "c3747c7cbcc3200ec8d823cd", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "3d8f5767958cee1f56a961b3", "model": "claude-haiku-5-5", "output": "0"}
+{"key": "ef894a7d8cc73739c7cf9916", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "bbf40ac9ff1c1162e7022591", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "16d578e5120b85177fdf80cc", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "2b2297018543dd04bec53322", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "3bbab6d537e7d795083ed365", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "428b2dc3bbff16d448b57cd6", "model": "claude-haiku-5-5", "output": "0"}
+{"key": "3470139df8f246dd1bcb0bdd", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "fc3c829e50608b0364a515df", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "df74b8d0ae8de9a385a639a0", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "87995d9cd43f1eb8821fb8f6", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "f614e2d53cd680ea2b439565", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "be11dea4231c07e930f0b84a", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "e7030dacea4a5f57dfb248a2", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "3dd032830a720d297ecac2d6", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "b1965248c8128a85cea871fd", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "9cbad8b299e15e2e68de2172", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "41d5d23d455f7038930964cc", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "bbdb1e5c026ddc6822cd1183", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "9fd1b3d615590c4ad9632944", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "ecdbd426d0bd2664a466bab9", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "7cd0c66f50d362959b12b294", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "3aefc8056539ee540231b0ce", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "e599d4d975d486313c5a9e46", "model": "claude-haiku-5-5", "output": "0"}
+{"key": "a85d9f95a46fe7b57f0af40f", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "6de5e3b5c6e15586efc6f4f0", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "e4be130a07179112f0aa9a38", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "d459915c6ed4f3f14f368012", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "8efca1cc13b4978961edb0b9", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "21c919c633fde1c6f5268392", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "b0a01edba25219a5990be08e", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "bfd011ccd950184da9614f65", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "68eba708bffa450be7aff0dd", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "27e62f4d956716d6ada3299f", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "71ddd736e4ad8ce34eef3621", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "4f596a37c2050c0bfb6eceb9", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "c49c7a3774fb73ef6396db84", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "167c512543bcf6dbc50bafac", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "d8b198a118178d7051a6c4ba", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "dbd64e69333d2efa3409e0bc", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "f45725dbbd43390758450aca", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "a1184894d8009f8d8f14044e", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "d877f290392ad53d0233cf90", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "139c6491f779659df6c7d3cb", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "c09266d5f8073a925e28e87f", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "3edadb22284d2c160e9382af", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "77f9d87519a594bf91171bfe", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "e2764ea232a68ecac98f7264", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "f4bbe913c3cdb5bfd5255b2a", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "d484f3668785808700a15130", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "9f3fa45d6aca99895679efd7", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "d6c820fa1fa3c79872b2a6f0", "model": "claude-haiku-5-5", "output": "0"}
+{"key": "d6d62d2b247b6d9fef5470e4", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "d1f1ae5e77b7e8a3612af646", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "5f7bda29dcb46713d08ab03f", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "6d0ec11d4b9342547d2dbaac", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "2d0f160aac029950b8299d5b", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "908986a9942b906e062e240f", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "0c1c5a1bd292b8bdaa87b0a0", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "275bb6bf7af7691f4507307c", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "673175db368ffba55e5ed1fc", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "0214e5f6807a4177421e61f4", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "ba621fa725fc8daeec969b54", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "fe0338248370833901f5f32a", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "6f6f67f7f8b6f6a1e707119b", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "fe57a907e5c09f051d495814", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "bd3f82c3bb71f63d8058719c", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "0b53e107079c55db7a9460ce", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "2c9ebe6547e80a383dd55558", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "cf9a412d5a3ed3d828c4f1f6", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "f44e35d800f7d34b29060109", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "d55936dabda5e3f520c7ec90", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "488874bfb474d27b50d2e51b", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "fc9b1fc113d80c496b8d7dca", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "41d24609a2cd5b99a659ab28", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "58b33f63e45899dc8d660b2e", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "f69ecec20cf8b0e043345812", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "6b80bc5ac7e76e950b3c0e4b", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "29ccbb324de579920dce1070", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "1f6b485dedb5548fc49e3246", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "c05742e92a2eef0ad23140ff", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "040c5b0a151c941f589deacd", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "59b9ea42467e393701e34a31", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "3ecb71a458ccc0ca4e3c5a3d", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "19bc492cbf162218454e5113", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "e59bce11390443c457059592", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "0e8b211104be3224e4e4cbee", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "886d52edb45cbea63719837a", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "04d94bc4c9424f1b6207c7f6", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "179b65619a7d9beb4fd8ae97", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "135c91d4429e6d81324be8ca", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "7b0e4160342246726df0fcde", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "4ee69f0eee6db654195340e9", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "35b4f35e65d4a68d0bfe7894", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "f1777246a9a7260c2c710a78", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "6c93ba609440036f9c8645c7", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "7f659a6b208b0e35aa095df4", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "8599c9f09f36fe8717556165", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "fb073fcee2c035d445ebed9c", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "b1add440ca04befc506366d1", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "72a224850c9c37e6832da279", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "286faa84f153a5786b93fa6a", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "a7997501a5e2d5a8d1d3d2e5", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "91b64ceb260cac56f38ba41b", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "bf2a0b0f58bfed2dde787d9c", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "7e47be7f8f6f5f7f8c65f047", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "e7370f5f69c5905be9ab9792", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "2e4ccf480e15e3b272724419", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "22e6826380798d3e74b1ec68", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "f2bc9b202928a39abcd407b7", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "303f1d8babb80ae7dde7262a", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "053ca7706988ea569efa55e4", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "8c8aaad1248a227ead67c323", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "32be6e496885acb6345934c2", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "dd361591276d8ddd52c07df9", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "37410dd13446fbf92f171380", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "b2e182304841fce7ac6b4583", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "5e02994bf447d17a1c852a52", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "ccffbb325032c439cca1d1b5", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "e827f52dc74f2915a4c6209e", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "e6e7f0f1722db1821cd7a070", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "69d7d20eb126be7786cfc9f6", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "9c66b8d945a63a4ef65049dc", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "3f93673f1825e9f510b84636", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "0530f2eaae48fa68f5c8cc6f", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "dbc1ee5ca972533fe83ae633", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "bb2050eb12298500118d93c7", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "7a1be4f0be761d320320927a", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "2cea9a099363c50de6ae5b21", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "64496bce6ff130510498779c", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "8ba0e50c1ccc495a95a76cd0", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "da121c967d59d5d3dc479288", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "f0aded78f8f7ec8887346034", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "4b085f1509d8ffcb11b8de7f", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "e1f6ca49176e043c696a1f5d", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "82556942eeb905779fc50528", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "26077e98d20b9626d9f5708c", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "4a62621da484293d778a2c76", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "45ad69d5992db4ab834c56bd", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "6fac2dabba9480a306483902", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "d301c5fcfc130c04035fa5ec", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "0021c8706854c6818f43f25a", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "c34cdf27eaf9eab22071c149", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "43adca88b956d702748b251c", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "8e1a49be8b066fa2ed76caa9", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "ad91292cae0905d62ae69ca1", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "ffcc887fac446a090992fe4a", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "f7a98c193ae4e7ec7740d6ab", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "0717cf5ffe4a8aa3a047c8f3", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "ef24eb629648a7ff41d8f2fe", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "f170b6f397cbb0d8ed4039e8", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "d024175f1d7844c73779ab3c", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "5ebad45d122aa699121aecba", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "4a700e0fb4aa1aad8466a307", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "1e70631539fef4f042b41749", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "2373f5c5eb49bda4ee51988b", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "4161c1379db23b093c76da8f", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "83feff380c456ed863aee896", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "17ccc91a8fe851842341864f", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "2e6014b01972d9a26443b44f", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "2f5b2389d9bbed5215f544f8", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "1cab8d49a3fdbeb66f13e7ef", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "9f109d6e15c959cade9bafc8", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "04d853f8abc191f0edbd843e", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "3f3ab91289185fe939d2c2f2", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "864949b0eb52366536cc207d", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "042da4241b2f7f2a4f348abd", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "b779c9b7606c1de2a42eda65", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "28d1afafd9c764c5e9201643", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "e908e84ab5e7a3a5f6b25a00", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "761f720e7ada08cf315b648c", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "a8fe27154066cfb2744e6779", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "66001be82a1513bdf812ec70", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "b511e2eef188f29ff0bf9d87", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "8f95093715b84177fd8f40f5", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "5e1cfca15105fc0e818d81f8", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "dc784cc6180968884a86386b", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "3be42cb27353e3e80a4aadea", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "429127ac4d682786e7d031f6", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "4769ac3a58a432a319106aa6", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "aa76725603567571cae443b4", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "c78d9b40e30df5bcea815631", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "672d631ffa4fa4df0c3e01c9", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "6cdb91fa890572579bc3cf39", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "8de19ab71e461e3a00e381f1", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "e1f7899ceab62696c4410e3d", "model": "claude-haiku-5-5", "output": "{\"query\": \"inflation consumer price index headline core price stability outlook\"}"}
+{"key": "7bb213e4130f20506c37fe25", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB February 2022 owner-occupied housing costs contribution headline HICP inflation Q3 2021 percentage points\"}"}
+{"key": "09c3b787222ab88b1c78acf2", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB 2022 market-based inflation compensation longer-term inflation expectations risk premia adjusted\"}"}
+{"key": "e6821472f2d5ea1b1ef3cb5a", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB Governing Council 2022 upside risks medium-term inflation outlook monetary policy statement\"}"}
+{"key": "c67eb6f05e4a6ae47245ea24", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB Governing Council October 2022 key interest rates 75 basis points broad support monetary policy statement\"}"}
+{"key": "0ff8612c09dfb606ac0deeba", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB staff macroeconomic projections March 2023 HICP inflation 2024 annual average\"}"}
+{"key": "a512e46d4a915b4822e8030d", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB Governing Council June 2023 monetary policy statement financial market tensions banking sector stress since May 2023\"}"}
+{"key": "6e4c6a51ae9e2e9278b1c05b", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB staff macroeconomic projections September 2023 headline inflation 2025 revised compared June 2023 projections\"}"}
+{"key": "46dd448d68e7ccd3892897d1", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB Governing Council staff projections inflation decline faster than expected disinflation December 2023 monetary policy accounts\"}"}
+{"key": "4bee00348cf561da6afbf258", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB services inflation persistence slower disinflation non-energy industrial goods spring 2024 monetary policy accounts\"}"}
+{"key": "122937ed9b30d2e799b5f1fa", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB monetary policy statement July 2024 manufacturing output industrial production economic activity\"}"}
+{"key": "07a5a512fdbe1585fada1e0f", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB Governing Council household saving rate second quarter 2024 pre-pandemic average monetary policy account\"}"}
+{"key": "94657d9d32f80930df98fafd", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB Governing Council January 2025 monetary policy statement key ECB interest rates data-dependent disinflation path inflation growth shocks\"}"}
+{"key": "a9121adc5fe5cfe60253bf21", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB Governing Council assessment downside risks euro area growth outlook spring 2025 trade tensions tariffs\"}"}
+{"key": "6ece60918528b043174eaf85", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB inflation expectations anchored long-term medium-term survey market-based unanchoring late 2025\"}"}
+{"key": "24a8e3d33fa068b54a048f49", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB staff macroeconomic projections December 2025 core inflation excluding energy food HICP 2027\"}"}
+{"key": "ad13418eb21ade48e1294d04", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB Governing Council monetary policy statement 2026 financial conditions tightened eased since previous meeting\"}"}
+{"key": "100c26656d7f759370ae70c2", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB account June 2026 financial conditions repricing monetary policy expectations war offset broadly stable since June 2025 rate cut\"}"}
+{"key": "744386a7569b18703ada11bf", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB Governing Council October 2026 monetary policy statement indirect second-round effects energy prices inflation\"}"}
+{"key": "e4356cb2f97fb140a42f1a4e", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB staff macroeconomic projections March 2022 real GDP growth 2023 euro area baseline\"}"}
+{"key": "b254a298688ed0f6ec142ec0", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB Governing Council 2022 economic activity expected to be supported factors coming months monetary policy statement\"}"}
+{"key": "faf7609dc0bfa91f4356244d", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB monetary policy statement September 2022 inflation energy prices upward pressure supply constraints services demand\"}"}
+{"key": "fc77ee37ecd03bec52daee38", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB Governing Council key ECB interest rates increase 2023 forward guidance further rate hikes\"}"}
+{"key": "107795fb412e0d34998edaa1", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB monetary policy statement May 2023 euro area real GDP growth first quarter 2023 Eurostat preliminary flash estimate\"}"}
+{"key": "aacfd0bbe4339d7d2780cc4f", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB monetary policy account July 2023 broad money M3 annual growth rate June 2023\"}"}
+{"key": "0a53a74a7c509bc2f6f00dd1", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB monetary policy statement October 2023 key interest rates restrictive sufficiently long inflation return to 2% medium-term target\"}"}
+{"key": "ee8d9007b8187ad2e8597d9f", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB January 2024 monetary policy statement domestic price pressures wage growth longer-term inflation expectations\"}"}
+{"key": "f81d87a9a4ae26020c674da8", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB monetary policy account services inflation March 2024 services price pressures\"}"}
+{"key": "ea9e4788193432973a97ad2c", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB monetary policy statement June 2024 euro area government bond yields decline financial conditions risk asset prices\"}"}
+{"key": "8b7b9e167644dd5ce476684e", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB monetary policy decision key interest rates reduction deposit facility rate December 2024 disinflation\"}"}
+{"key": "bed031c6f3507cb47b30b182", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB monetary policy statement March 2025 core inflation outlook medium-term inflation expectations\"}"}
+{"key": "231e88a5f764118bf7a023b2", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB Governing Council data-dependent approach appropriate monetary policy stance 2025 high uncertainty meeting-by-meeting assessment\"}"}
+{"key": "0fa3b7e7a4bb64081e5f862f", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB Governing Council September 2025 monetary policy statement euro area competitiveness Draghi report structural reform productivity\"}"}
+{"key": "bd1338737bef1ef0c3cc9300", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB Governing Council December 2025 staff macroeconomic projections HICP inflation 2026 2027 averages\"}"}
+{"key": "08ca765d041b723cd43cadd1", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB Governing Council April 2026 monetary policy meeting euro area unemployment rate March 2026 labour market\"}"}
+{"key": "30b1b21b884113d9a7bfccd3", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB monetary policy account July 2026 overall financial conditions tightened eased\"}"}
+{"key": "1ab8dd50d8263483e360f362", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB Governing Council October 2026 monetary policy statement fiscal policy energy price shock\"}"}
+{"key": "11fa79475a598a9e82ebe86e", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC January 2022 statement longer-run inflation objective 2 percent return inflation target\"}"}
+{"key": "0c9460307d7417dbe60ae496", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC minutes spring 2022 Russia Ukraine geopolitical events inflation outlook economic activity\"}"}
+{"key": "e695b3147c357b1cfb779188", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC July 2022 minutes household spending business fixed investment labour market conditions tight strong employment gap\"}"}
+{"key": "bce888a93f8b3cd81ab4ad03", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC December 2022 federal funds rate target range 4-1/4 to 4-1/2 percent\"}"}
+{"key": "6f450554ab39547360ce2ac6", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC March 2023 target range federal funds rate increase basis points\"}"}
+{"key": "35687bbf90c3b651ecd5e846", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC May 2023 market-implied year-end federal funds rate expectations increase basis points\"}"}
+{"key": "f2cfe37df3eceb8a9d3ac984", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC 2023 tighter financial conditions tighter credit effects economic activity inflation uncertainty\"}"}
+{"key": "12ab235610e21d679bda2664", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC December 2023 minutes participants commercial real estate refinancing concerns\"}"}
+{"key": "a8c7e15768a9dde0bff44a9f", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC March 2024 minutes consumer credit conditions credit card auto loan delinquency tightening lending standards\"}"}
+{"key": "c609b035e3cc64f3508e3f32", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC participants risk of reducing policy restraint too soon or too much 2024 minutes\"}"}
+{"key": "09afb6e449cc4309c3c00846", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC projections PCE inflation 2026 median December 2024 summary of economic projections\"}"}
+{"key": "674a03045e72fbe632e8406a", "model": "claude-haiku-5-5", "output": "{\"query\": \"Standing repo facility morning operations year-end take-up market contacts money market functioning January 2025 minutes\"}"}
+{"key": "52f4442f8efe2053fff8a28a", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC economic activity real GDP first quarter 2025 contraction net exports imports consumer spending\"}"}
+{"key": "2141963dd6d4c0b053f04e50", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC July 2025 staff review of the economic situation real GDP labour market inflation\"}"}
+{"key": "a67f14f370f65f0af77c72c5", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC October 2025 participants inflation gradually return 2 percent objective longer-run goal\"}"}
+{"key": "95d0381987fc376026893a32", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC minutes March 2026 participants assessed risks geopolitical Middle East conflict inflation labour market employment balance\"}"}
+{"key": "811c1eed3959ad4054ad6450", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC June 2026 minutes participants longer-run inflation objective 2 percent PCE price stability\"}"}
+{"key": "84bf5ae98ff3f6fe6554aa6e", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC money market strain repo rates federal funds rate spread autumn 2026\"}"}
+{"key": "fb73e12546464f1a49cb91c2", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC 2022 risks to attainment of employment and inflation objectives adjust stance of monetary policy appropriate\"}"}
+{"key": "a8a799b62d8cb57676d5adc9", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC June 2022 federal funds rate target range decision\"}"}
+{"key": "cf942a2e4137a26cd83698af", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC late 2022 policy rate adjustments contingent on risks to inflation objective and maximum employment\"}"}
+{"key": "9c5813dc8f5383ad09f10b55", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC December 2022 federal funds rate target range\"}"}
+{"key": "7215da00ac04b75034e9ca45", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC early 2023 policy rate adjustments risks to inflation and employment goals\"}"}
+{"key": "61c2e133942c1c036c776fa7", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC 2023 monetary policy statement risks to achieving objectives maximum employment price stability appropriate policy adjustments\"}"}
+{"key": "ca8695247cf35bcbe9a3c32e", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC statement January 2024 federal funds rate target range maintain 5-1/4 to 5-1/2 percent\"}"}
+{"key": "df4b1eec7a6e839dee12b863", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC mid-2024 federal funds rate target range reduction expectations balance sheet Treasury MBS runoff\"}"}
+{"key": "ed346a7404d95598fb8963a8", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC statement 2024 inflation remained elevated progress toward 2 percent objective\"}"}
+{"key": "5e2a8424e30586240665fb8e", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC November 2024 statement longer-run goal inflation 2 percent price stability\"}"}
+{"key": "0434551a2e60755c92dd3c3d", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC March 2025 maximum monthly redemption cap Treasury securities runoff balance sheet\"}"}
+{"key": "9d0a6ce5636b03fa8a0b00ef", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC statement 2025 uncertainty about the economic outlook elevated\"}"}
+{"key": "3b8a82c615470d890ba35fa4", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC federal funds rate target range reduction late 2025 balance sheet runoff Treasury MBS\"}"}
+{"key": "4816ef6b6f6000b00b37f913", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC December 2025 statement economic activity growth labour market employment conditions\"}"}
+{"key": "b9d6f3fdd658266659cdce6f", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC March 2026 Committee policy stance decision incoming data economic outlook risks balance of risks\"}"}
+{"key": "11f2149b634945a7e211e7e7", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC economic activity pace expanded moderately elevated uncertainty 2026\"}"}
+{"key": "5db85183c37a881b7630ddfb", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB monetary policy statement September 2023 December 2023 risks of overtightening undertightening restrictive stance easing\"}"}
+{"key": "a8803bfd7c15d939ab585faf", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB monetary policy accounts December 2024 January 2025 euro area growth cyclical structural weakness potential output\"}"}
+{"key": "270306d3e27ac51deee4b367", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB Governing Council assessment euro area growth risks downside balanced February 2026 April 2026 monetary policy statement\"}"}
+{"key": "505c8f89dedb166d64579a20", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB monetary policy statement October 2022 February 2023 key interest rate increases size forward guidance future rate hikes\"}"}
+{"key": "370bbdaa6c1423e4aace1a42", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB monetary policy statement January 2024 March 2024 bank lending conditions households non-financial corporations borrowing costs\"}"}
+{"key": "b834d4d4399d85a5482e31d3", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB monetary policy statement March 2025 April 2025 growth outlook inflation projections trade tensions tariffs\"}"}
+{"key": "67369f475f45eb788bcd28f6", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB monetary policy statement April 2026 bank lending conditions firms versus July 2026 mortgage lending\"}"}
+{"key": "3de1c3ee87b491d4717293e0", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC minutes May 2022 June 2022 commercial paper negotiable certificates of deposit spreads\"}"}
+{"key": "1fbfbc3893a00ed547b0575a", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC June 2023 September 2023 federal funds rate target range future increases policy firming\"}"}
+{"key": "6b99de47aef5e2db630cb8d6", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC September 2024 November 2024 foreign central bank policy easing international developments\"}"}
+{"key": "6541e28c8f4e76c35e35ba04", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC statement money market conditions reserve ampleness October 2025 December 2025\"}"}
+{"key": "8416cb8fead751b3249b28f0", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC target range federal funds rate increase 25 basis points December 2022 March 2023 policy statement\"}"}
+{"key": "299eaa7f9fe4249f269f1631", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC statement March 2024 May 2024 inflation risks progress toward 2 percent objective\"}"}
+{"key": "38efada455e35519dcf1f605", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC statement economic activity growth indicators May 2025 July 2025 meeting\"}"}
+{"key": "4c24c583800e0ea03dda5ab6", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB deposit facility rate decision monetary policy statement forward guidance inflation outlook\"}"}
+{"key": "fc64759abaf5563045d8cdfe", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC target federal funds rate inflation 2 percent outlook projections 2022-2026 monetary policy statement\"}"}
+{"key": "20ff0aa06de0c2cf7fd8c90c", "model": "claude-haiku-5-5", "output": "{\"query\": \"FOMC May 2025 minutes participants NFIB small business optimism index decline percent\"}"}
+{"key": "928da17041ba3433bec654f3", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB Governing Council individual voting record monetary policy decision 29 October 2026\"}"}
+{"key": "49a0e134bc5b36053faeac0f", "model": "claude-haiku-5-5", "output": "{\"query\": \"Federal Reserve Beige Book March 2025 contacts capital expenditure pause tariff uncertainty percent of firms\"}"}
+{"key": "e28084c98bbdffed9952127d", "model": "claude-haiku-5-5", "output": "{\"query\": \"ECB staff macroeconomic projections June 2026 euro area HICP inflation 2027 revision percentage points Governing Council dissent\"}"}
+{"key": "8dc877f0eff4799ceb8d60eb", "model": "claude-haiku-5-5", "output": "{\"query\": \"July 2024 FOMC minutes participants favored 50 basis point cut federal funds rate versus 25 basis points\"}"}
+{"key": "ce59218af2482c61d336f947", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "9e7b9f24749343943a72c157", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "86fd0c5f15aed2219401a833", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "cd868675bd2cbdfecddb1b57", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "8248b4bc10e475dbd8ae81df", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "94ee2883bd1ed0b238ef1efb", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "9ac3bcfae1d056094c520c50", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "d4d08eb299b1ba94a9e95b52", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "97aec51dbeede4ec3e535b33", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "4b7e9a9c383ab4b6d6fc8e67", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "0bc52292c615b4c3e1a172d6", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "587007732bc8bf5b3d280735", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "9b2c9c564132adf3eb434a3d", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "203852d068b1741f3a8a4a56", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "6f80d4a27d3be9985e9c8ec9", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "2e8b2e34a48ac05cf01cc347", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "6a1566fb0aebb90e9dbedd68", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "5eb043a5600ef9db55dec4c6", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "bd93632339a98de4dcb68450", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "cfc9d1939b9037105b49277b", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "72cb83834c6ead4f6d6c1501", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "733cb8da8e3c8c4aa14799d6", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "6fdf41c3cd2c6b6aadfb0e2d", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "1130f41d3f7241a26785eaa1", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "0268c06b6e8d9c83cb54ee8d", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "a2aceae1bfd4a7189995da80", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "5ba0993b63279ccec02976d9", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "947f0c07726c5303a79b8e69", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "4369fd67d53293466e54c4df", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "55e92f74936d9e67a406b380", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "d3e252418fea6ad281f70842", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "d7630d312abd6276491416d7", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "27fac57701cfb2ab784b9b7e", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "b997e1cb99de511e5156f8c3", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "e9793fab061b0a72fd6ceda0", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "20a97ee1f074c949fee077b5", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "6a2f84b52b7f334a6b8306a9", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "85d87dcc92bd59ea5f826f76", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "7c55ed8cabcca1fb8818ad88", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "15cb8e31342d8c8df88500fc", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "8a8396203a2ab63428d106a9", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "1eda62b2407c38ca22b63e10", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "4a28ecef82ab5fca878d9a12", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "c90db270e68520e221a54dc4", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "8bbf03930c591f8b43ad9ab4", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "ec711dbe7e1a0312d3f93683", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "f61d50809de0eb84ec0776ec", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "4c9f545819b157a6d1e4b0c7", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "3af5efd3772b4f09447edb1b", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "5d8c7072647dc58996e9f2f2", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "9447ff0cf5f0f5a7557f0ffd", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "ae96925f3534d7cba014126b", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "150303a27f53da36fb5470bf", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "c630334ca80c1d143b2d0fb4", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "0ee5ecd2a15b4b412cbb0585", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "6fc67ac9cc5f438a7d570bfe", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "067423743a1919563ba537d8", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "6f5de1278d11ee2d5a39081f", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "5d8ab86321b84302abe76c2a", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "6cc4d40ddc927aec15158eb5", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "9360c7a998e14e63e0976a61", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "660f9a4b71d1d5e1059a45cf", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "3cd1a99b8cd5ed08ef0f60b9", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "31f55bd2d56e0fe926da0f0c", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "ae0e88cb65de6020fba05a4e", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "38068065c8ad788d934ff87c", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "09ca07d07893964080fe72b3", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "11753330f49c8a5d3f594e49", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "937fd2364eeef29333bf2ce6", "model": "claude-haiku-5-5", "output": "0"}
+{"key": "f3c208eec7bd8194066e11f9", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "747e0b71183adff83f0430e0", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "bbe2160ad332c2d1d89a5fe5", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "b0c2ef86bfc19a1a90ed3a22", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "256949e608b541f2a14e7572", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "e1b161ede10dae40b4d84b1d", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "2ea1daa47d4fc46729aed4a3", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "72988d91e75396e0b3959ec7", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "cc852ecf7ee8bd1b5203da23", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "98c181b4bdfd6d78cfb04cbe", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "09a341e2167fad80723f51d5", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "ace07badac72bf205472cc09", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "e3824a9d556435b57cd2e9fe", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "7e7b69e4b41c70c546f237a1", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "7729a4d893028401e8b174ad", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "3dfe9d86758a2526a38ba633", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "6a62f16b383e655b578d2c24", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "a2dbc8705ccced4e8ef71794", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "050911984f0e45438af888d2", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "7f58120722f07a9e22bc776b", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "05e0b014e01554d586013a2c", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "59401e74e328b67c1f96dc05", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "d773ef6239a2e7d290af3cf3", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "642260aae72dd20e466a19da", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "e589c4b8dd068b44de5ed4af", "model": "claude-haiku-5-5", "output": "1"}
+{"key": "506acff21c942957cdbd9312", "model": "claude-haiku-5-5", "output": "2"}
+{"key": "5b60ce48dd2ba56cdf82137b", "model": "claude-haiku-5-5", "output": "1"}

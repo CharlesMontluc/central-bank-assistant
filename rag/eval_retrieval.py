@@ -32,7 +32,7 @@ _VARIANT_RERANKERS: dict[tuple[str, int], object] = {}
 _CALENDARS: dict[int, object] = {}
 
 
-def with_filters(index: SearchIndex, q: str, use_rewrite: bool = False) -> list[Hit]:
+def with_filters(index: SearchIndex, q: str, use_rewrite: bool = False, periods: bool = True) -> list[Hit]:
     """What answer() retrieves: Step A filters (bank "All"), [Step B rewrite], then hybrid search and
     reranking inside the filters. A question Step A refuses gets no passages: a false refusal is a miss."""
     from rag.query import Calendar, understand
@@ -40,7 +40,7 @@ def with_filters(index: SearchIndex, q: str, use_rewrite: bool = False) -> list[
     from rag.rewrite import rewrite
 
     calendar = _CALENDARS.setdefault(id(index), Calendar.from_passages(index.passages))
-    plan = understand(q, "All", calendar)
+    plan = understand(q, "All", calendar, periods)
     if plan.refusal:
         return []
     query = rewrite(q, timeout=30.0)[0] if use_rewrite else None    # no deadline here: quality, not latency
@@ -65,10 +65,11 @@ ARMS: dict[str, Callable[[SearchIndex, str], list[Hit]]] = {
     "rerank20_len512": lambda index, q: rerank_variant(index, q, 20, 512),
     "filters": with_filters,
     "filters_rewrite": lambda index, q: with_filters(index, q, use_rewrite=True),
+    "filters_noperiods": lambda index, q: with_filters(index, q, periods=False),
     "rerank_minilm": lambda index, q: rerank_variant(index, q, config.RERANK_N, config.RERANK_MAX_LENGTH,
                                                      config.FALLBACK_RERANK_MODEL),
 }
-NEEDS_RERANKER = {"rerank", "rerank20", "filters", "filters_rewrite"}
+NEEDS_RERANKER = {"rerank", "rerank20", "filters", "filters_rewrite", "filters_noperiods"}
 BOOTSTRAP_METRICS = ("hit@5", "recall@10", "ndcg@10")
 PRELIMINARY = " (PRELIMINARY: generated items only, before the hand check is merged)"
 STRATA = ("kind", "qtype", "origin", "bank", "copies_source")

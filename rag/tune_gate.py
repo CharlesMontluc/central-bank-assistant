@@ -8,6 +8,11 @@ maximises correct refusals minus false refusals; on a tie the lowest wins, becau
 than a missed trap (the LLM can still answer NOT_IN_DOCUMENTS). If no threshold separates them, the gate
 keeps a safety floor at half the lowest score of an answerable question (tuning and dev), which still stops
 off-topic questions. The chosen value is written to gate.json; copy it into config.GATE_THRESHOLD.
+
+--with-llm also asks the LLM for every question that reaches the gate, so the end-to-end outcome of any
+threshold is known: a question is refused by Step A, by the gate (score below it), or by the LLM
+(NOT_IN_DOCUMENTS). gate.json then lists, for each candidate threshold, the refusals of traps and of
+answerable questions on the tuning and dev sets.
 """
 from __future__ import annotations
 
@@ -35,17 +40,35 @@ def choose_threshold(answerable: list[float], unanswerable: list[float], floor_f
                                         "answerable score (tuning + dev)", "gain": 0}
 
 
-def score(items: list[dict]) -> list[dict]:
+def score(items: list[dict], with_llm: bool = False) -> list[dict]:
     from rag import rag
 
     config.GATE_THRESHOLD = 0.0          # gate off: we want every score
     rows = []
     for item in items:
-        trace = rag.answer_debug(item["question"], item.get("bank_filter", "All"), use_llm=False)
+        trace = rag.answer_debug(item["question"], item.get("bank_filter", "All"), use_llm=with_llm)
+        reached_llm = with_llm and trace.get("gate") is not None and not trace["result"]["error"]
         rows.append({"id": item["id"], "set": item["set"], "type": item["type"], "answerable": item["answerable"],
                      "step_a_refusal": bool(trace.get("plan", {}).get("refusal")),
-                     "best": trace.get("gate", {}).get("best_score")})
+                     "best": trace.get("gate", {}).get("best_score"),
+                     "llm_refused": trace["result"]["refused"] if reached_llm else None,
+                     "llm_error": trace["result"]["error"] if with_llm else None})
     return rows
+
+
+def end_to_end(rows: list[dict], threshold: float) -> dict:
+    """Refusals at a threshold when every question reaching the gate was also answered by the LLM."""
+    out = {}
+    for s in ("tuning", "dev"):
+        def refused(r: dict) -> bool:
+            return r["step_a_refusal"] or r["best"] < threshold or bool(r["llm_refused"])
+
+        part = [r for r in rows if r["set"] == s]
+        out[s] = {"traps_refused": f"{sum(refused(r) for r in part if not r['answerable'])}/"
+                                   f"{sum(not r['answerable'] for r in part)}",
+                  "answerable_refused": f"{sum(refused(r) for r in part if r['answerable'])}/"
+                                        f"{sum(r['answerable'] for r in part)}"}
+    return out
 
 
 def plot(rows: list[dict], threshold: float, path) -> None:
@@ -72,6 +95,7 @@ def plot(rows: list[dict], threshold: float, path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--provisional", action="store_true", help="dev items before the hand check")
+    parser.add_argument("--with-llm", action="store_true", help="also ask the LLM (end-to-end refusals)")
     args = parser.parse_args()
 
     import torch
@@ -83,7 +107,7 @@ def main() -> None:
               if q["set"] == "tuning"]
     dev = [{"id": i["item_id"], "set": "dev", "type": i["qtype"], "answerable": i["answerable"],
             "question": i["question"]} for i in load_dev(args.provisional)]
-    rows = score(tuning) + score(dev)
+    rows = score(tuning, args.with_llm) + score(dev, args.with_llm)
     gated = [r for r in rows if not r["step_a_refusal"]]
     tune = [r for r in gated if r["set"] == "tuning"]
     choice = choose_threshold([r["best"] for r in tune if r["answerable"]],
@@ -97,6 +121,9 @@ def main() -> None:
             "gate_refusals_traps": sum(r["best"] < t for r in gated if r["set"] == s and not r["answerable"]),
             "traps_left_to_the_llm": sum(r["best"] >= t for r in gated if r["set"] == s and not r["answerable"]),
             "n": sum(r["set"] == s for r in rows)} for s in ("tuning", "dev")}, "rows": rows}
+    if args.with_llm:
+        thresholds = sorted({0.0, t, choice["threshold"], *candidates([r["best"] for r in gated])})
+        report["end_to_end"] = {str(x): end_to_end(rows, x) for x in thresholds}
     config.RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     (config.RESULTS_DIR / "gate.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
     plot(rows, t, config.RESULTS_DIR / "gate_scores.png")
