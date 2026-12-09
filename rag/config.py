@@ -102,9 +102,9 @@ QUESTIONS_FILE = INDEX_DIR / "questions.json"
 TEST_RESULTS_FILE = INDEX_DIR / "results_test.json"       # the passation's path
 GRADING_SHEET_FILE = INDEX_DIR / "grading" / "grading_sheet.csv"
 
-# Step B: LLM query rewrite (rag/rewrite.py). Off: with Step A periods, filters_rewrite vs filters on the
-# provisional dev set is hit@5 +0.012 [0.000, +0.036] (vague questions 0.88 both), for +0.7-1.5 s per question
-# and a second LLM call (rag/results/query_understanding.md).
+# Step B: LLM query rewrite (rag/rewrite.py). Off (team decision): with MiniLM 20/256 and periods, filters_rewrite vs
+# filters on the provisional dev set is hit@5 +0.024 [0.000, +0.060], recall@10 +0.043 [+0.015, +0.074]
+# (rag/results/ablation.md), for a second LLM call of 0.7-1.5 s on a tight 2-vCPU budget.
 USE_REWRITE = False
 REWRITE_TIMEOUT_S = 1.5           # not back in time -> search with the question alone
 REWRITE_MAX_TOKENS = 100
