@@ -31,6 +31,34 @@ Demo: Gradio app on a Hugging Face Space (link to come).
     Analysis*, CC BY-NC 4.0.
   - Fed and ECB documents: public publications of the Federal Reserve and the European Central Bank.
 
+## Tone classifier (part C)
+
+Hawkish / neutral / dovish tone of a sentence. All inputs are lower-cased (the WCB test sentences
+are lower-cased in the source data). Every result is reported on `data/human_test.csv`.
+
+| system | what it is | where it runs |
+|---|---|---|
+| `majority` | most frequent training label | CPU |
+| `tfidf` | TF-IDF 1-2 grams + logistic regression on the human training labels | CPU |
+| `fomc_roberta` | FOMC-RoBERTa (Shah et al., 2023) off the shelf, trained on Fed text only | GPU |
+| `probe` | frozen roberta-base, mean-pooled embeddings + logistic regression | GPU |
+| `zero_shot` | an LLM prompted with the label definitions (role `baseline` in `common/llm.py`) | API |
+| `llm_labeller` | the LLM that labels our corpus, scored on the human test set | API |
+| `finetuned_<source>_seed<n>` | roberta-base fine-tuned on `human`, `llm` or `both` labels | GPU |
+
+```bash
+python -m classifier.baselines --system majority tfidf          # CPU, seconds
+python -m classifier.label_with_llm --target test               # LLM labeller vs human labels (needs .env)
+python -m classifier.label_with_llm --target corpus --n 6000    # -> data/llm_labels.csv (needs .env)
+python -m classifier.zero_shot                                  # needs .env
+# GPU parts (FOMC-RoBERTa, probe, fine-tuning on 3 seeds): notebooks/classifier_colab.ipynb
+python -m classifier.evaluate --reference fomc_roberta          # -> classifier/results/results.md
+```
+
+For the demo: `from classifier.predict import predict` returns the label and the class probabilities
+of each sentence. The model comes from `CLASSIFIER_MODEL` (local folder or Hub id), else
+`classifier/model/`, else FOMC-RoBERTa off the shelf.
+
 ## Repository layout
 
 ```
