@@ -100,11 +100,24 @@ From the shell: `python -m rag.rag "What did the ECB decide in October 2026?" --
 `from rag import corpus; corpus.corpus_coverage(d.meta for d in corpus.load_documents())`
 returns `{"ecb": "2026-10-29", "fed": "2026-10-28"}` before the 10 Dec refresh.
 
-**Latency.** Measured on an Apple M4 laptop with torch on 2 threads:
-- Search (hybrid + reranking): p95 1.9 s.
-- A full answer, LLM included: about 3-4 s.
-- Each call has a 9 s deadline. Past it, `error` is set and the passages are returned.
-- A Space vCPU is slower than these cores, so please time a few questions on the Space.
+**Latency, and two rules for the app.** A free 2-vCPU machine (Colab CPU, our proxy for the Space) is about 12×
+slower than a laptop for the reranker. With `bge-reranker-base` on 30 passages:
+
+| | Colab, 2 vCPU | Apple M4 laptop, 2 threads |
+|---|---|---|
+| Rerank, p95 | 20.9 s | 1.7 s |
+| Loading the models | 29 s | 6 s |
+| First query | 17 s | 1.5 s |
+
+The reranker setting is being changed so that a question fits the 9 s deadline on the Space (see
+`rag/results/reranker_options.md`). Whatever the setting, the app must:
+1. **Call `warm_up()` once at start-up**, before the interface accepts questions. The first user must never
+   hit a cold model: on Colab that alone took 46 s.
+2. **Answer one question at a time.** Two concurrent questions roughly doubled the latency of each, so
+   queue requests instead of running them in parallel. In Gradio, use the queue with a concurrency limit of 1
+   (`Blocks.queue`; check the argument name for the installed version).
+
+Each call has a 9 s deadline. Past it, `error` is set and the passages are returned.
 
 The pipeline and its evaluation are described in `rag/rag.py` and `rag/results/` (numbers preliminary).
 

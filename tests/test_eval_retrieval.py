@@ -51,7 +51,7 @@ def test_unjudged_lists_rows_whose_paragraph_was_never_graded():
 
 
 def test_summary_compares_each_arm_with_the_first():
-    rows = [{"arm": arm, "item_id": f"d{i}", "hit@5": h, "recall@10": h, "ndcg@10": h}
+    rows = [{"arm": arm, "item_id": f"d{i}", "hit@5": h, "recall@10": h, "doc_hit@5": h, "ndcg@10": h}
             for arm, hits in (("dense", [0, 1, 0, 1]), ("bm25", [1, 1, 1, 1])) for i, h in enumerate(hits)]
     summary = eval_retrieval.summarize(pd.DataFrame(rows), ["dense", "bm25"], {"dense": [0.1, 0.2], "bm25": [0.3, 0.5]})
     assert summary.loc[0, "hit@5"] == 0.5 and summary.loc[1, "hit@5"] == 1.0
@@ -65,7 +65,7 @@ def test_markdown_table():
 
 
 def test_summary_can_compare_variants_with_one_arm():
-    rows = [{"arm": arm, "item_id": f"d{i}", "hit@5": h, "recall@10": h, "ndcg@10": h}
+    rows = [{"arm": arm, "item_id": f"d{i}", "hit@5": h, "recall@10": h, "doc_hit@5": h, "ndcg@10": h}
             for arm, hits in (("rerank", [1, 1]), ("short", [1, 0]), ("small", [0, 0])) for i, h in enumerate(hits)]
     lat = {"rerank": [1.0], "short": [0.5], "small": [0.3]}
     summary = eval_retrieval.summarize(pd.DataFrame(rows), ["rerank", "short", "small"], lat, compare_to="rerank")
@@ -88,10 +88,25 @@ def test_extra_judgments_join_only_the_question_they_were_made_for(tmp_path):
 
 
 def test_comparison_table_per_group():
-    rows = [{"arm": arm, "item_id": f"d{i}", "qtype": q, "hit@5": h, "recall@10": h, "ndcg@10": h}
+    rows = [{"arm": arm, "item_id": f"d{i}", "qtype": q, "hit@5": h, "recall@10": h, "doc_hit@5": h, "ndcg@10": h}
             for arm, hits in (("rrf", [0, 0, 1]), ("rerank", [1, 1, 1]))
             for i, (q, h) in enumerate(zip(["fact", "fact", "vague"], hits))]
     out = eval_retrieval.comparison_table(pd.DataFrame(rows), [("rerank", "rrf")], "qtype")
     assert list(out["qtype"]) == ["fact", "vague"] and list(out["n"]) == [2, 1]
     assert out.loc[0, "Δhit@5"].startswith("+1.000") and out.loc[1, "Δhit@5"].startswith("+0.000")
     assert "## rerank vs rrf per question type" in eval_retrieval.extra_tables(pd.DataFrame(rows), ["rrf", "rerank"])
+
+
+def test_variant_names_parse_into_reranker_settings():
+    assert eval_retrieval.VARIANT.match("minilm15_128").groups() == ("minilm", "15", "128", None)
+    assert eval_retrieval.VARIANT.match("bge15_128_int8").groups() == ("bge", "15", "128", "_int8")
+    assert eval_retrieval.VARIANT.match("bert15_128") is None
+    assert callable(eval_retrieval.arm_function("minilm30_256")) and eval_retrieval.arm_function("dense")
+
+
+def test_summary_reports_a_confidence_interval_per_arm():
+    rows = [{"arm": "a", "item_id": f"d{i}", "hit@5": h, "recall@10": h, "doc_hit@5": h, "ndcg@10": h}
+            for i, h in enumerate([1, 1, 0, 1])]
+    summary = eval_retrieval.summarize(pd.DataFrame(rows), ["a"], {"a": [0.1]})
+    low, high = map(float, summary.loc[0, "hit@5 95% CI"].strip("[]").split(", "))
+    assert low <= 0.75 <= high

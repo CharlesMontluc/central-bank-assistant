@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import time
 from collections.abc import Callable
 from datetime import datetime, timezone
@@ -28,11 +29,21 @@ from rag import config, metrics
 from rag.retrieve import (Hit, SearchIndex, bm25_search, dense_search, hybrid_search, load_index, load_reranker,
                           rerank)
 
-_VARIANT_RERANKERS: dict[tuple[str, int], object] = {}
+_VARIANT_RERANKERS: dict[tuple, object] = {}
 _CALENDARS: dict[int, object] = {}
+# Reranker variants inside answer()'s pipeline, named <model><passages>_<max tokens>[_int8], e.g. minilm15_128.
+VARIANT = re.compile(r"^(" + "|".join(config.RERANKERS) + r")(\d+)_(\d+)(_int8)?$")
 
 
-def with_filters(index: SearchIndex, q: str, use_rewrite: bool = False, periods: bool = True) -> list[Hit]:
+def variant_reranker(model: str, max_length: int, int8: bool):
+    key = (model, max_length, int8)
+    if key not in _VARIANT_RERANKERS:
+        _VARIANT_RERANKERS[key] = load_reranker(max_length, model, int8)
+    return _VARIANT_RERANKERS[key]
+
+
+def with_filters(index: SearchIndex, q: str, use_rewrite: bool = False, periods: bool = True,
+                 reranker=None, n: int | None = None, use_reranker: bool = True) -> list[Hit]:
     """What answer() retrieves: Step A filters (bank "All"), [Step B rewrite], then hybrid search and
     reranking inside the filters. A question Step A refuses gets no passages: a false refusal is a miss."""
     from rag.query import Calendar, understand
@@ -44,15 +55,13 @@ def with_filters(index: SearchIndex, q: str, use_rewrite: bool = False, periods:
     if plan.refusal:
         return []
     query = rewrite(q, timeout=30.0)[0] if use_rewrite else None    # no deadline here: quality, not latency
-    return retrieve(index, q, plan, (query,) if query else ())
+    return retrieve(index, q, plan, (query,) if query else (), reranker, n, use_reranker)
 
 
 def rerank_variant(index: SearchIndex, q: str, top_n: int, max_length: int,
                    model: str = config.RERANK_MODEL) -> list[Hit]:
-    """Reranking with another model or max_length than the configured one (loaded once per variant)."""
-    if (model, max_length) not in _VARIANT_RERANKERS:
-        _VARIANT_RERANKERS[model, max_length] = load_reranker(max_length, model)
-    return rerank(index, q, hybrid_search(index, q, top_n), top_n, _VARIANT_RERANKERS[model, max_length])
+    """Reranking without filters, with another model or max_length than the configured one."""
+    return rerank(index, q, hybrid_search(index, q, top_n), top_n, variant_reranker(model, max_length, False))
 
 
 ARMS: dict[str, Callable[[SearchIndex, str], list[Hit]]] = {
@@ -66,11 +75,21 @@ ARMS: dict[str, Callable[[SearchIndex, str], list[Hit]]] = {
     "filters": with_filters,
     "filters_rewrite": lambda index, q: with_filters(index, q, use_rewrite=True),
     "filters_noperiods": lambda index, q: with_filters(index, q, periods=False),
+    "filters_norerank": lambda index, q: with_filters(index, q, use_reranker=False),
     "rerank_minilm": lambda index, q: rerank_variant(index, q, config.RERANK_N, config.RERANK_MAX_LENGTH,
                                                      config.FALLBACK_RERANK_MODEL),
 }
 NEEDS_RERANKER = {"rerank", "rerank20", "filters", "filters_rewrite", "filters_noperiods"}
-BOOTSTRAP_METRICS = ("hit@5", "recall@10", "ndcg@10")
+
+
+def arm_function(name: str) -> Callable[[SearchIndex, str], list[Hit]]:
+    if name in ARMS:
+        return ARMS[name]
+    model, n, max_length, int8 = VARIANT.match(name).groups()
+    return lambda index, q: with_filters(index, q, reranker=variant_reranker(config.RERANKERS[model],
+                                                                            int(max_length), bool(int8)), n=int(n))
+BOOTSTRAP_METRICS = ("hit@5", "recall@10", "doc_hit@5", "ndcg@10")
+CI_METRICS = ("hit@5", "recall@10", "doc_hit@5")
 PRELIMINARY = " (PRELIMINARY: generated items only, before the hand check is merged)"
 STRATA = ("kind", "qtype", "origin", "bank", "copies_source")
 
@@ -108,7 +127,7 @@ def add_extra_judgments(items: list[dict], path: Path = config.EXTRA_JUDGMENTS_F
 
 
 def run_arm(index: SearchIndex, arm: str, items: list[dict]) -> dict[str, dict]:
-    search = ARMS[arm]
+    search = arm_function(arm)
     search(index, "warm-up query about inflation")          # first call pays for lazy initialisation
     runs = {}
     for item in items:
@@ -184,6 +203,9 @@ def summarize(table: pd.DataFrame, arms: list[str], latency: dict[str, list[floa
     for i, arm in enumerate(arms):
         part = table[table["arm"] == arm]
         row = {"arm": arm, "n": len(part)} | {m: round(part[m].mean(), 3) for m in names}
+        for m in CI_METRICS:
+            _, low, high = metrics.paired_bootstrap([0.0] * len(part), part[m].tolist())
+            row[f"{m} 95% CI"] = f"[{low:.3f}, {high:.3f}]"
         row |= {"p50_s": round(float(np.percentile(latency[arm], 50)), 3),
                 "p95_s": round(float(np.percentile(latency[arm], 95)), 3)}
         other = compare_to or (arms[i - 1] if i > 0 else None)
@@ -254,9 +276,10 @@ def main() -> None:
     parser.add_argument("--tag", default="ablation", help="output names: rag/results/<tag>.csv, .md, _items.csv")
     args = parser.parse_args()
     arms = args.arms.split(",")
-    unknown = [a for a in arms if a not in ARMS]
+    unknown = [a for a in arms if a not in ARMS and not VARIANT.match(a)]
     if unknown or (args.compare_to and args.compare_to not in arms):
-        parser.error(f"unknown arm(s) {unknown or [args.compare_to]}; known: {list(ARMS)}")
+        parser.error(f"unknown arm(s) {unknown or [args.compare_to]}; known: {list(ARMS)} or "
+                     f"<{'|'.join(config.RERANKERS)}><passages>_<max tokens>[_int8]")
 
     import torch
 

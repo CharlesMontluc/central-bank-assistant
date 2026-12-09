@@ -71,3 +71,19 @@ def test_real_reranker_scores_are_probabilities_and_find_the_dollar_roll_passage
     assert all(0.0 <= h.score <= 1.0 for h in hits)
     assert [h.score for h in hits] == sorted((h.score for h in hits), reverse=True)
     assert "dollar roll" in index.passages.at[hits[0].row, "text"].lower()
+
+
+def test_variant_times_report_load_rerank_and_decision(monkeypatch):
+    calls = []
+
+    class Fake:
+        def predict(self, pairs, batch_size=32, show_progress_bar=False):
+            calls.append(len(pairs))
+            return [0.5] * len(pairs)
+
+    monkeypatch.setattr(bench_latency, "load_reranker", lambda max_length, model, int8: Fake())
+    monkeypatch.setattr(bench_latency, "hybrid_search", lambda index, q, n: [Hit(i, 1.0) for i in range(n)])
+    index = SearchIndex(passages=None, vectors=None, bm25=None, embedder=None, texts=["t"] * 30)
+    out = bench_latency.variant_times(index, ["q1", "q2"], ["minilm15_128"])
+    assert out["minilm15_128"]["rerank_s"]["n"] == 2 and out["minilm15_128"]["rerank_p95_within_3s"] is True
+    assert calls == [1, 15, 15]                       # warm-up, then 15 passages per question

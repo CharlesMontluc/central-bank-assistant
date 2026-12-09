@@ -11,8 +11,10 @@ off-topic questions. The chosen value is written to gate.json; copy it into conf
 
 --with-llm also asks the LLM for every question that reaches the gate, so the end-to-end outcome of any
 threshold is known: a question is refused by Step A, by the gate (score below it), or by the LLM
-(NOT_IN_DOCUMENTS). gate.json then lists, for each candidate threshold, the refusals of traps and of
-answerable questions on the tuning and dev sets.
+(NOT_IN_DOCUMENTS). The threshold is then chosen on that end-to-end outcome of the tuning questions (same
+rule: correct minus false refusals, lowest on ties, safety floor when the lowest is 0), which is what the
+user sees; gate.json lists the outcome of every candidate on the tuning and dev sets. --rechoose recomputes
+the choice from the rows already in gate.json, without calling any model.
 """
 from __future__ import annotations
 
@@ -71,6 +73,24 @@ def end_to_end(rows: list[dict], threshold: float) -> dict:
     return out
 
 
+def choose_end_to_end(rows: list[dict]) -> dict:
+    """Threshold maximising correct minus false end-to-end refusals on the tuning questions."""
+    tuning = [r for r in rows if r["set"] == "tuning"]
+
+    def gain(t: float) -> int:
+        refused = [r for r in tuning if r["step_a_refusal"] or r["best"] < t or r["llm_refused"]]
+        return sum(not r["answerable"] for r in refused) - sum(r["answerable"] for r in refused)
+
+    gated = [r for r in rows if not r["step_a_refusal"]]
+    best = max(candidates([r["best"] for r in gated if r["set"] == "tuning"]), key=lambda t: (gain(t), -t))
+    if best > 0:
+        return {"threshold": best, "rule": "end-to-end, best on the tuning questions", "gain": gain(best)}
+    floor = round(min(r["best"] for r in gated if r["answerable"]) / 2, 4)
+    return {"threshold": floor, "rule": "end-to-end on the tuning questions: every threshold up to the lowest "
+                                        "answerable score ties, so the safety floor (half the lowest answerable "
+                                        "score, tuning + dev) is kept for off-topic questions", "gain": gain(floor)}
+
+
 def plot(rows: list[dict], threshold: float, path) -> None:
     import matplotlib
 
@@ -96,7 +116,19 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--provisional", action="store_true", help="dev items before the hand check")
     parser.add_argument("--with-llm", action="store_true", help="also ask the LLM (end-to-end refusals)")
+    parser.add_argument("--rechoose", action="store_true", help="recompute the choice from gate.json's rows")
     args = parser.parse_args()
+    if args.rechoose:
+        report = json.loads((config.RESULTS_DIR / "gate.json").read_text(encoding="utf-8"))
+        report["choice_gate_only"] = report.get("choice_gate_only", report["choice"])
+        report["choice"] = choose_end_to_end(report["rows"])
+        report["end_to_end"][str(report["choice"]["threshold"])] = end_to_end(report["rows"],
+                                                                           report["choice"]["threshold"])
+        (config.RESULTS_DIR / "gate.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
+        plot(report["rows"], report["choice"]["threshold"], config.RESULTS_DIR / "gate_scores.png")
+        print(json.dumps({"choice": report["choice"], "gate_only_choice": report["choice_gate_only"],
+                          "end_to_end": report["end_to_end"][str(report["choice"]["threshold"])]}, indent=1))
+        return
 
     import torch
 
@@ -122,8 +154,10 @@ def main() -> None:
             "traps_left_to_the_llm": sum(r["best"] >= t for r in gated if r["set"] == s and not r["answerable"]),
             "n": sum(r["set"] == s for r in rows)} for s in ("tuning", "dev")}, "rows": rows}
     if args.with_llm:
-        thresholds = sorted({0.0, t, choice["threshold"], *candidates([r["best"] for r in gated])})
+        report["choice_gate_only"], report["choice"] = choice, choose_end_to_end(rows)
+        thresholds = sorted({0.0, t, report["choice"]["threshold"], *candidates([r["best"] for r in gated])})
         report["end_to_end"] = {str(x): end_to_end(rows, x) for x in thresholds}
+        t = report["choice"]["threshold"]
     config.RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     (config.RESULTS_DIR / "gate.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
     plot(rows, t, config.RESULTS_DIR / "gate_scores.png")

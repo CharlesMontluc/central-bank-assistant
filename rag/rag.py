@@ -61,18 +61,25 @@ def warm_up() -> dict:
     return {"load_s": round(loaded - start, 2), "first_search_s": round(time.perf_counter() - loaded, 2)}
 
 
-def retrieve(index: SearchIndex, question: str, plan: QueryPlan, extra_queries: tuple[str, ...] = ()) -> list[Hit]:
-    """Candidates from the question and its rewrite (if any); the reranker always scores the question."""
+def retrieve(index: SearchIndex, question: str, plan: QueryPlan, extra_queries: tuple[str, ...] = (),
+             reranker=None, n: int | None = None, use_reranker: bool = True) -> list[Hit]:
+    """Candidates from the question and its rewrite (if any), reranked against the question: n passages
+    (RERANK_N) by `reranker` (index.reranker); a comparison reranks n // groups per compared meeting.
+    use_reranker=False keeps the fused order (evaluation of the no-reranker option)."""
     p = index.passages
     in_banks = p["bank"].isin(plan.banks).to_numpy()
+    n = n or config.RERANK_N
+
+    def ranked(mask, k: int) -> list[Hit]:
+        hits = hybrid_search(index, question, k, mask, extra_queries)
+        return rerank(index, question, hits, k, reranker) if use_reranker else hits
+
     if not plan.groups:
-        return rerank(index, question, hybrid_search(index, question, config.RERANK_N, in_banks, extra_queries))
-    n = max(config.ANSWER_TOP_K, config.RERANK_N // len(plan.groups))
-    ranked = []
-    for dates in plan.groups:
-        mask = in_banks & p["meeting_date"].isin(dates).to_numpy() & p["is_meeting"].to_numpy()
-        ranked.append(rerank(index, question, hybrid_search(index, question, n, mask, extra_queries), n))
-    return ranked[0] if len(ranked) == 1 else merge_groups(ranked, config.ANSWER_TOP_K)
+        return ranked(in_banks, n)
+    k = max(config.ANSWER_TOP_K, n // len(plan.groups))
+    groups = [ranked(in_banks & p["meeting_date"].isin(dates).to_numpy() & p["is_meeting"].to_numpy(), k)
+              for dates in plan.groups]
+    return groups[0] if len(groups) == 1 else merge_groups(groups, config.ANSWER_TOP_K)
 
 
 def merge_groups(groups: list[list[Hit]], k: int) -> list[Hit]:

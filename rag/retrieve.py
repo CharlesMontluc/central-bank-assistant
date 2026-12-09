@@ -60,15 +60,24 @@ def load_index(index_dir: Path = config.INDEX_DIR, with_reranker: bool = False) 
     texts = [corpus.indexed_text(title, text) for title, text in zip(passages["title"], passages["text"])]
     return SearchIndex(passages, vectors, BM25Okapi([tokenize(t) for t in texts]),
                        SentenceTransformer(config.EMBED_MODEL, device="cpu"), texts,
-                       load_reranker() if with_reranker else None)
+                       load_reranker(config.RERANK_MAX_LENGTH, config.RERANK_MODEL, config.RERANK_INT8)
+                       if with_reranker else None)
 
 
-def load_reranker(max_length: int = config.RERANK_MAX_LENGTH, model: str = config.RERANK_MODEL):
+def load_reranker(max_length: int = config.RERANK_MAX_LENGTH, model: str = config.RERANK_MODEL,
+                  int8: bool = config.RERANK_INT8):
+    import platform
+
     import torch
     from sentence_transformers import CrossEncoder
 
     # Sigmoid made explicit (it is the library default for one-label models): scores land in [0, 1].
-    return CrossEncoder(model, device="cpu", max_length=max_length, activation_fn=torch.nn.Sigmoid())
+    reranker = CrossEncoder(model, device="cpu", max_length=max_length, activation_fn=torch.nn.Sigmoid())
+    if int8:   # qnnpack on ARM (Apple), fbgemm on x86 (Space, Colab)
+        torch.backends.quantized.engine = "qnnpack" if platform.machine() in ("arm64", "aarch64") else "fbgemm"
+        # in place: assigning a new module to reranker.model breaks sentence-transformers' module chain
+        torch.ao.quantization.quantize_dynamic(reranker.model, {torch.nn.Linear}, dtype=torch.qint8, inplace=True)
+    return reranker
 
 
 def embed_query(index: SearchIndex, query: str) -> np.ndarray:

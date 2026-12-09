@@ -56,12 +56,12 @@ def steps(skip_test: bool) -> list[tuple[str, list[str] | None]]:
         ("check the 30 questions", PY + ["rag.check_questions"]),
         ("check the dev gold hashes", None),
         merge,
-        ("dev ablation", PY + ["rag.eval_retrieval", "--arms", "dense,bm25,rrf,rerank,filters,filters_rewrite",
-                               *dev]),
+        ("dev ablation", PY + ["rag.eval_retrieval", "--arms",
+                               "dense,bm25,rrf,rerank,filters_noperiods,filters,filters_rewrite", *dev]),
         ("reranker variants", PY + ["rag.eval_retrieval", "--arms", "rerank,rerank_len512,rerank20,rerank_minilm",
                                     "--compare-to", "rerank", "--tag", "rerank_variants", *dev]),
         ("latency", PY + ["rag.bench_latency", *dev]),
-        ("gate check on the tuning questions", PY + ["rag.tune_gate", *dev]),
+        ("gate check on the tuning questions", PY + ["rag.tune_gate", "--with-llm", *dev]),
     ]
     if not skip_test:
         out.append(("THE SINGLE TEST RUN", PY + ["rag.eval_rag", "--test"]))

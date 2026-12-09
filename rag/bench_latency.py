@@ -10,6 +10,9 @@
   passages with the fallback reranker (FALLBACK_RERANK_MODEL).
 - Two concurrent questions: two threads each running hybrid search + reranking; the latency each question
   sees, against one question at a time.
+--variants minilm15_128,bge15_128_int8,... times rerankers named as in eval_retrieval (<model><passages>_<max
+tokens>[_int8]) on the same fused candidates, with their load time; --only-variants skips the default stages
+and the concurrency check (and does not load the default reranker), for slow machines such as Colab.
 Rule (plan, correction 7b.5): keep RERANK_N = 30 if its p95 is at most 3 s, else 20, else no reranker; the
 Colab benchmark runs only if the 30-passage p95 is 2.1 s or more here. An Apple M4 core is faster than a
 Space vCPU, so the check on the Space with Part D still has the last word.
@@ -81,23 +84,61 @@ def concurrency(index, questions: list[str]) -> dict:
     return {"one_at_a_time": stats(alone), "two_concurrent": stats(together)}
 
 
+def variant_times(index, questions: list[str], names: list[str]) -> dict:
+    """Load time, rerank time and full retrieval time (search + rerank) of each named variant."""
+    from rag.eval_retrieval import VARIANT
+
+    out = {}
+    for name in names:
+        model, n, max_length, int8 = VARIANT.match(name).groups()
+        start = time.perf_counter()
+        reranker = load_reranker(int(max_length), config.RERANKERS[model], bool(int8))
+        reranker.predict([("warm-up", "warm-up")], show_progress_bar=False)
+        load = time.perf_counter() - start
+        rerank_s, total_s = [], []
+        for q in questions:
+            start = time.perf_counter()
+            fused = hybrid_search(index, q, int(n))
+            searched = time.perf_counter()
+            rerank(index, q, fused, int(n), reranker)
+            rerank_s.append(time.perf_counter() - searched)
+            total_s.append(time.perf_counter() - start)
+        out[name] = {"load_s": round(load, 2), "rerank_s": stats(rerank_s), "retrieval_s": stats(total_s),
+                     "rerank_p95_within_3s": stats(rerank_s)["p95"] <= RERANK_BUDGET_S}
+        print(name, json.dumps(out[name]), flush=True)
+    return out
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--provisional", action="store_true", help="use rag/dev/items.jsonl before the hand check")
     parser.add_argument("--limit", type=int, help="only this many dev questions, evenly spread (e.g. on Colab)")
+    parser.add_argument("--variants", default="", help="comma-separated reranker variants, e.g. minilm15_128")
+    parser.add_argument("--only-variants", action="store_true", help="skip the default stages and concurrency")
     args = parser.parse_args()
 
     start = time.perf_counter()
     import torch
 
     torch.set_num_threads(config.EVAL_THREADS)
+    from rag.eval_retrieval import load_dev
+
+    if args.only_variants:
+        index = load_index(with_reranker=False)
+        questions = [item["question"] for item in load_dev(args.provisional)]
+        if args.limit:
+            questions = questions[::max(1, len(questions) // args.limit)][:args.limit]
+        result = {"machine": f"{platform.machine()} {platform.platform()}", "torch_threads": torch.get_num_threads(),
+                  "questions": len(questions), "index_load_s": round(time.perf_counter() - start, 2),
+                  "variants": variant_times(index, questions, [v for v in args.variants.split(",") if v])}
+        config.RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+        (config.RESULTS_DIR / "latency_variants.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps(result, indent=1))
+        return
     index = load_index(with_reranker=True)
     loaded = time.perf_counter()
     rerank(index, "What did the ECB decide?", hybrid_search(index, "What did the ECB decide?", config.RERANK_N))
     warm = time.perf_counter()
-
-    from rag.eval_retrieval import load_dev
-
     questions = [item["question"] for item in load_dev(args.provisional)]
     if args.limit:
         questions = questions[::max(1, len(questions) // args.limit)][:args.limit]
@@ -113,6 +154,8 @@ def main() -> None:
         "stages_s": stages, "concurrency_s": concurrency(index, questions),
         "decision": reranker_rule(stages["rerank30"]["p95"], stages["rerank20"]["p95"]),
     }
+    if args.variants:
+        result["variants"] = variant_times(index, questions, args.variants.split(","))
     config.RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     (config.RESULTS_DIR / "latency.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(result, indent=1))
