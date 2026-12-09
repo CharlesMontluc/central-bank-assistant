@@ -216,20 +216,29 @@ def main() -> None:
         docs += found
 
     kept: list[Document] = []
+    failed: list[str] = []
     for i, doc in enumerate(docs, 1):
         cache = args.out / "raw" / doc.bank / f"{doc.doc_id}.html"
         try:
             html = fetch(doc.url, cache)
         except requests.RequestException as error:
             print(f"  [{i}/{len(docs)}] FAILED {doc.doc_id}: {error}")
+            failed.append(doc.doc_id)
             continue
         doc.title, paragraphs = extract_paragraphs(html, doc.bank, doc.doc_type)
         doc.paragraphs = [{"n": n, "text": text} for n, text in enumerate(paragraphs, 1)]
         if not doc.paragraphs:
             print(f"  [{i}/{len(docs)}] EMPTY {doc.doc_id} (check the parser)")
+            failed.append(doc.doc_id)
             continue
         kept.append(doc)
         print(f"  [{i}/{len(docs)}] {doc.doc_id}: {len(doc.paragraphs)} paragraphs")
+
+    # A failed or empty document would silently disappear from the corpus: stop before overwriting
+    # the previous files. Downloaded pages are cached, so a re-run only fetches what is missing.
+    if failed:
+        raise SystemExit(f"{len(failed)} document(s) failed or came out empty: {', '.join(failed)}. "
+                         "Nothing was written; run the script again.")
 
     args.out.mkdir(parents=True, exist_ok=True)
     with open(args.out / "documents.jsonl", "w", encoding="utf-8") as f:

@@ -24,6 +24,8 @@ Demo: Gradio app on a Hugging Face Space (link to come).
   - Fed: WCB validation + test splits and the TDW test split, 750 sentences (42 from 2022 onwards).
   - Test sentences that appear in TDW train are removed, since FOMC-RoBERTa was trained on it.
   - Every test sentence is removed from the sentences the LLM labels, so nothing is trained on its own test data.
+    Near-duplicates count too: WCB splits sentences on "i.e.", so a sentence of our corpus that contains a test
+    sentence (or is contained in one) is also removed (189 sentences removed in total, 27,482 left).
 - **Sources and licences:**
   - WCB: Shah et al. (2025), *Words That Unite The World: A Unified Framework for Deciphering Central Bank
     Communications Globally*, CC BY-NC-SA 4.0.
