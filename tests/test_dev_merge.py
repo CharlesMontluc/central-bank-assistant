@@ -72,3 +72,11 @@ def test_items_overlapping_the_test_set_are_removed():
                  {"question": "How did the Fed minutes describe housing?", "gold_paragraphs": []}]
     assert dev_merge.overlap_with_questions(records, questions) == {"dev-001", "dev-002"}
     assert dev_merge.overlap_with_questions(records, [{"question": "Unrelated", "gold_paragraphs": []}]) == set()
+
+
+def test_review_drops_are_removed_with_their_reason():
+    items = [item("dev-001"), item("dev-098", kind="unanswerable")]
+    result = dev_merge.merge(items, {})
+    assert [r["item_id"] for r in result["records"]] == ["dev-001"]
+    assert "gold label wrong" in result["summary"]["dropped_after_review"]["dev-098"]
+    assert len(dev_merge.merge(items, {}, drops={})["records"]) == 2

@@ -5,7 +5,8 @@
 - Questions: drop -> removed; edit -> question replaced, gold kept (the edit keeps the same source);
   keep or edit -> origin "hand_verified"; items not reviewed stay "generated". Every reviewed row needs a
   decision.
-- Relevance: the human grade vs the judge's grade on the same pair -> rag/dev/judge_agreement.json.
+- Relevance: the human grade vs the judge's grade on the same pair -> rag/dev/judge_agreement.json (on the
+  filled rows; skipped, and said so, while the file is empty).
 - Test set: if rag/questions.json exists, dev items sharing a gold paragraph with a test question or nearly
   repeating one are removed; only their number is printed (the test set stays unread). Tuning questions
   are not used: overlap with them does not leak the test set.
@@ -134,7 +135,10 @@ def main() -> None:
         items = [json.loads(line) for line in f]
     decisions = read_decisions(config.DEV_DIR / "hand_check_questions.csv")
     result = merge(items, decisions, load_test_questions())
-    agreement = judge_agreement(items, pd.read_csv(config.DEV_DIR / "hand_check_relevance.csv", encoding="utf-8-sig"))
+    relevance = pd.read_csv(config.DEV_DIR / "hand_check_relevance.csv", encoding="utf-8-sig", dtype=str).fillna("")
+    filled = relevance[relevance["relevant"].str.strip() != ""]
+    agreement = ({"status": "not computed: hand_check_relevance.csv is not filled yet", "pairs": 0} if filled.empty
+                 else judge_agreement(items, filled) | {"filled_pairs": f"{len(filled)}/{len(relevance)}"})
     with config.DEV_QUESTIONS_FILE.open("w", encoding="utf-8") as f:
         for record in result["records"]:
             f.write(json.dumps(record, ensure_ascii=False) + "\n")

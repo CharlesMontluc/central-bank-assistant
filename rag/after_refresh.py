@@ -7,7 +7,7 @@
 1. rebuild the index (rag/index.faiss, rag/passages.parquet, rag/build_report.json)
 2. check rag/questions.json: schema and gold hashes on the new paragraphs (counts only)
 3. check the dev gold hashes on the new paragraphs
-4. merge the hand check into rag/dev_questions.jsonl if both CSVs are filled (else: provisional dev set)
+4. merge the hand check into rag/dev_questions.jsonl if the decisions are filled (else: provisional dev set)
 5. dev retrieval evaluation: ablation and reranker variants
 6. latency benchmark
 7. gate check on the tuning questions (reports; the threshold in config stays frozen)
@@ -29,9 +29,9 @@ PY = [sys.executable, "-m"]
 
 
 def hand_check_done() -> bool:
+    """The question decisions are what the merge needs; the blind relevance pairs only feed the judge check."""
     questions = pd.read_csv(config.DEV_DIR / "hand_check_questions.csv", encoding="utf-8-sig", dtype=str).fillna("")
-    relevance = pd.read_csv(config.DEV_DIR / "hand_check_relevance.csv", encoding="utf-8-sig", dtype=str).fillna("")
-    return bool((questions["decision"].str.strip() != "").all() and (relevance["relevant"].str.strip() != "").all())
+    return bool((questions["decision"].str.strip() != "").all())
 
 
 def dev_gold_mismatches() -> int:
