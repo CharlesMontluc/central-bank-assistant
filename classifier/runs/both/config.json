@@ -1,0 +1,14 @@
+{
+  "model": "roberta-base",
+  "variant": "both",
+  "lr": 2e-05,
+  "epochs": 4,
+  "batch_size": 16,
+  "max_length": 128,
+  "seed": 42,
+  "limit": null,
+  "out": "/content/central-bank-assistant/classifier/runs/both",
+  "push_to_hub": null,
+  "n_train": 5845,
+  "n_val": 301
+}

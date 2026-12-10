@@ -40,8 +40,8 @@ everywhere. Every reported number comes from one evaluation pass on `data/human_
 
 | model | what it is | where it runs |
 |---|---|---|
-| (a) `finetuned_llm` | roberta-base fine-tuned on 3,000 corpus sentences labelled by the LLM (demo model) | GPU |
-| (b) `finetuned_human` | roberta-base fine-tuned on the human labels (WCB + TDW train) | GPU |
+| (a) `finetuned_llm` | roberta-base fine-tuned on 3,000 corpus sentences labelled by the LLM | GPU |
+| (b) `finetuned_human` | roberta-base fine-tuned on the human labels (WCB + TDW train): **retained, demo model** | GPU |
 | (c) `finetuned_both` | roberta-base fine-tuned on both | GPU |
 | `base_probe` | base model: frozen roberta-base embeddings + logistic regression, same data as (a) | GPU |
 | `zero_shot` | simple prompt with `LLM_BASELINE_PROVIDER` (not the labelling LLM) | API |

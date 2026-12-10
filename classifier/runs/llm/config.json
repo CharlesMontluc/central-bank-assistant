@@ -1,0 +1,14 @@
+{
+  "model": "roberta-base",
+  "variant": "llm",
+  "lr": 2e-05,
+  "epochs": 4,
+  "batch_size": 16,
+  "max_length": 128,
+  "seed": 42,
+  "limit": null,
+  "out": "/content/central-bank-assistant/classifier/runs/llm",
+  "push_to_hub": null,
+  "n_train": 2617,
+  "n_val": 301
+}

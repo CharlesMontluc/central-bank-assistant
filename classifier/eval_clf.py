@@ -6,11 +6,12 @@ and results_test.csv:
   sentences), with 95 % bootstrap intervals (1,000 resamples, seed 42); the Fed from 2022 (42
   sentences) is given for information only;
 - paired bootstrap tests of every model against the retained model (macro-F1 difference);
-- the confusion matrix of the retained model (default: finetuned_llm, variant (a)).
+- the confusion matrix of the retained model (default: finetuned_human, variant (b), retained because it
+  is clearly better than (a) on the test set, as the handover allows).
 
 Run it once, at the end, when every column is filled:
     python -m classifier.eval_clf
-    python -m classifier.eval_clf --retained finetuned_both
+    python -m classifier.eval_clf --retained finetuned_llm
 """
 from __future__ import annotations
 
@@ -89,7 +90,7 @@ def evaluate(test: pd.DataFrame, preds: pd.DataFrame, retained: str) -> tuple[pd
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--retained", default="finetuned_llm")
+    parser.add_argument("--retained", default="finetuned_human")
     parser.add_argument("--predictions", type=Path, default=PREDICTIONS)
     parser.add_argument("--out", type=Path, default=HERE)
     args = parser.parse_args()
