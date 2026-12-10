@@ -19,6 +19,9 @@ data/raw/*
 *.index
 models/
 checkpoints/
+# Classifier: model weights stay out of git (Hugging Face Hub or local only)
+classifier/model/
+classifier/runs/*/model/
 wandb/
 
 # OS / editors

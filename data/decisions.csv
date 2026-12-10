@@ -1,0 +1,79 @@
+bank,meeting_date,decision,change_bp,doc_id,evidence
+ecb,2022-02-03,hold,0,ecb_statement_20220203,no rate decision announced (key ECB interest rates unchanged)
+ecb,2022-03-10,hold,0,ecb_statement_20220310,no rate decision announced (key ECB interest rates unchanged)
+ecb,2022-04-14,hold,0,ecb_statement_20220414,no rate decision announced (key ECB interest rates unchanged)
+ecb,2022-06-09,hold,0,ecb_statement_20220609,no rate decision announced (key ECB interest rates unchanged)
+ecb,2022-07-21,hike,50,ecb_statement_20220721,decided to raise the three key ECB interest rates by 50 basis points
+ecb,2022-09-08,hike,75,ecb_statement_20220908,decided to raise the three key ECB interest rates by 75 basis points
+ecb,2022-10-27,hike,75,ecb_statement_20221027,decided to raise the three key ECB interest rates by 75 basis points
+ecb,2022-12-15,hike,50,ecb_statement_20221215,decided to raise the three key ECB interest rates by 50 basis points
+ecb,2023-02-02,hike,50,ecb_statement_20230202,decided to raise the three key ECB interest rates by 50 basis points
+ecb,2023-03-16,hike,50,ecb_statement_20230316,decided to increase the three key ECB interest rates by 50 basis points
+ecb,2023-05-04,hike,25,ecb_statement_20230504,decided to raise the three key ECB interest rates by 25 basis points
+ecb,2023-06-15,hike,25,ecb_statement_20230615,decided to raise the three key ECB interest rates by 25 basis points
+ecb,2023-07-27,hike,25,ecb_statement_20230727,decided to raise the three key ECB interest rates by 25 basis points
+ecb,2023-09-14,hike,25,ecb_statement_20230914,decided to raise the three key ECB interest rates by 25 basis points
+ecb,2023-10-26,hold,0,ecb_statement_20231026,decided to keep the three key ECB interest rates unchanged
+ecb,2023-12-14,hold,0,ecb_statement_20231214,decided to keep the three key ECB interest rates unchanged
+ecb,2024-01-25,hold,0,ecb_statement_20240125,decided to keep the three key ECB interest rates unchanged
+ecb,2024-03-07,hold,0,ecb_statement_20240307,decided to keep the three key ECB interest rates unchanged
+ecb,2024-04-11,hold,0,ecb_statement_20240411,decided to keep the three key ECB interest rates unchanged
+ecb,2024-06-06,cut,-25,ecb_statement_20240606,decided to lower the three key ECB interest rates by 25 basis points
+ecb,2024-07-18,hold,0,ecb_statement_20240718,decided to keep the three key ECB interest rates unchanged
+ecb,2024-09-12,cut,-25,ecb_statement_20240912,decided to lower the deposit facility rate – the rate through which we steer the monetary policy stance – by 25 basis points
+ecb,2024-10-17,cut,-25,ecb_statement_20241017,decided to lower the three key ECB interest rates by 25 basis points
+ecb,2024-12-12,cut,-25,ecb_statement_20241212,decided to lower the three key ECB interest rates by 25 basis points
+ecb,2025-01-30,cut,-25,ecb_statement_20250130,decided to lower the three key ECB interest rates by 25 basis points
+ecb,2025-03-06,cut,-25,ecb_statement_20250306,decided to lower the three key ECB interest rates by 25 basis points
+ecb,2025-04-17,cut,-25,ecb_statement_20250417,decided to lower the three key ECB interest rates by 25 basis points
+ecb,2025-06-05,cut,-25,ecb_statement_20250605,decided to lower the three key ECB interest rates by 25 basis points
+ecb,2025-07-24,hold,0,ecb_statement_20250724,decided to keep the three key ECB interest rates unchanged
+ecb,2025-09-11,hold,0,ecb_statement_20250911,decided to keep the three key ECB interest rates unchanged
+ecb,2025-10-30,hold,0,ecb_statement_20251030,decided to keep the three key ECB interest rates unchanged
+ecb,2025-12-18,hold,0,ecb_statement_20251218,decided to keep the three key ECB interest rates unchanged
+ecb,2026-02-05,hold,0,ecb_statement_20260205,decided to keep the three key ECB interest rates unchanged
+ecb,2026-03-19,hold,0,ecb_statement_20260319,decided to keep the three key ECB interest rates unchanged
+ecb,2026-04-30,hold,0,ecb_statement_20260430,decided to keep the three key ECB interest rates unchanged
+ecb,2026-06-11,hike,25,ecb_statement_20260611,decided to raise the three key ECB interest rates by 25 basis points
+ecb,2026-07-23,hold,0,ecb_statement_20260723,decided to keep the three key ECB interest rates unchanged
+ecb,2026-09-10,hike,25,ecb_statement_20260910,decided to raise the three key ECB interest rates by 25 basis points
+ecb,2026-10-29,hold,0,ecb_statement_20261029,decided to keep the three key ECB interest rates unchanged
+fed,2022-01-26,hold,0,fed_statement_20220126,decided to keep the target range for the federal funds rate at 0 to 1/4 percent
+fed,2022-03-16,hike,25,fed_statement_20220316,decided to raise the target range for the federal funds rate to 1/4 to 1/2 percent
+fed,2022-05-04,hike,50,fed_statement_20220504,decided to raise the target range for the federal funds rate to 3/4 to 1 percent
+fed,2022-06-15,hike,75,fed_statement_20220615,decided to raise the target range for the federal funds rate to 1‑1/2 to 1-3/4 percent
+fed,2022-07-27,hike,75,fed_statement_20220727,decided to raise the target range for the federal funds rate to 2-1/4 to 2-1/2 percent
+fed,2022-09-21,hike,75,fed_statement_20220921,decided to raise the target range for the federal funds rate to 3 to 3-1/4 percent
+fed,2022-11-02,hike,75,fed_statement_20221102,decided to raise the target range for the federal funds rate to 3-3/4 to 4 percent
+fed,2022-12-14,hike,50,fed_statement_20221214,decided to raise the target range for the federal funds rate to 4-1/4 to 4-1/2 percent
+fed,2023-02-01,hike,25,fed_statement_20230201,decided to raise the target range for the federal funds rate to 4-1/2 to 4-3/4 percent
+fed,2023-03-22,hike,25,fed_statement_20230322,decided to raise the target range for the federal funds rate to 4-3/4 to 5 percent
+fed,2023-05-03,hike,25,fed_statement_20230503,decided to raise the target range for the federal funds rate to 5 to 5-1/4 percent
+fed,2023-06-14,hold,0,fed_statement_20230614,decided to maintain the target range for the federal funds rate at 5 to 5-1/4 percent
+fed,2023-07-26,hike,25,fed_statement_20230726,decided to raise the target range for the federal funds rate to 5-1/4 to 5-1/2 percent
+fed,2023-09-20,hold,0,fed_statement_20230920,decided to maintain the target range for the federal funds rate at 5-1/4 to 5-1/2 percent
+fed,2023-11-01,hold,0,fed_statement_20231101,decided to maintain the target range for the federal funds rate at 5-1/4 to 5-1/2 percent
+fed,2023-12-13,hold,0,fed_statement_20231213,decided to maintain the target range for the federal funds rate at 5-1/4 to 5-1/2 percent
+fed,2024-01-31,hold,0,fed_statement_20240131,decided to maintain the target range for the federal funds rate at 5-1/4 to 5-1/2 percent
+fed,2024-03-20,hold,0,fed_statement_20240320,decided to maintain the target range for the federal funds rate at 5-1/4 to 5-1/2 percent
+fed,2024-05-01,hold,0,fed_statement_20240501,decided to maintain the target range for the federal funds rate at 5-1/4 to 5-1/2 percent
+fed,2024-06-12,hold,0,fed_statement_20240612,decided to maintain the target range for the federal funds rate at 5-1/4 to 5-1/2 percent
+fed,2024-07-31,hold,0,fed_statement_20240731,decided to maintain the target range for the federal funds rate at 5-1/4 to 5-1/2 percent
+fed,2024-09-18,cut,-50,fed_statement_20240918,decided to lower the target range for the federal funds rate by 1/2 percentage point to 4-3/4 to 5 percent
+fed,2024-11-07,cut,-25,fed_statement_20241107,decided to lower the target range for the federal funds rate by 1/4 percentage point to 4-1/2 to 4-3/4 percent
+fed,2024-12-18,cut,-25,fed_statement_20241218,decided to lower the target range for the federal funds rate by 1/4 percentage point to 4-1/4 to 4-1/2 percent
+fed,2025-01-29,hold,0,fed_statement_20250129,decided to maintain the target range for the federal funds rate at 4-1/4 to 4-1/2 percent
+fed,2025-03-19,hold,0,fed_statement_20250319,decided to maintain the target range for the federal funds rate at 4-1/4 to 4-1/2 percent
+fed,2025-05-07,hold,0,fed_statement_20250507,decided to maintain the target range for the federal funds rate at 4-1/4 to 4-1/2 percent
+fed,2025-06-18,hold,0,fed_statement_20250618,decided to maintain the target range for the federal funds rate at 4-1/4 to 4-1/2 percent
+fed,2025-07-30,hold,0,fed_statement_20250730,decided to maintain the target range for the federal funds rate at 4-1/4 to 4-1/2 percent
+fed,2025-09-17,cut,-25,fed_statement_20250917,decided to lower the target range for the federal funds rate by 1/4 percentage point to 4 to 4‑1/4 percent
+fed,2025-10-29,cut,-25,fed_statement_20251029,decided to lower the target range for the federal funds rate by 1/4 percentage point to 3-3/4 to 4 percent
+fed,2025-12-10,cut,-25,fed_statement_20251210,decided to lower the target range for the federal funds rate by 1/4 percentage point to 3-1/2 to 3‑3/4 percent
+fed,2026-01-28,hold,0,fed_statement_20260128,decided to maintain the target range for the federal funds rate at 3‑1/2 to 3‑3/4 percent
+fed,2026-03-18,hold,0,fed_statement_20260318,decided to maintain the target range for the federal funds rate at 3‑1/2 to 3‑3/4 percent
+fed,2026-04-29,hold,0,fed_statement_20260429,decided to maintain the target range for the federal funds rate at 3‑1/2 to 3‑3/4 percent
+fed,2026-06-17,hold,0,fed_statement_20260617,decided to maintain the target range for the federal funds rate at 3-1/2 to 3-3/4 percent
+fed,2026-07-29,hold,0,fed_statement_20260729,decided to maintain the target range for the federal funds rate at 3-1/2 to 3-3/4 percent
+fed,2026-09-16,hike,25,fed_statement_20260916,decided to raise the target range for the federal funds rate by 1/4 percentage point to 3-3/4 to 4 percent
+fed,2026-10-28,hold,0,fed_statement_20261028,decided to maintain the target range for the federal funds rate at 3-3/4 to 4 percent
