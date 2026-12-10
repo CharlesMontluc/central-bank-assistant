@@ -15,7 +15,7 @@ import functools
 import os
 from pathlib import Path
 
-from classifier.labels import LABELS, normalise
+from classifier.labels import LABELS, best_device, normalise
 
 LOCAL_MODEL = Path(__file__).resolve().parent / "model"
 FALLBACK = "gtfintechlab/FOMC-RoBERTa"
@@ -32,7 +32,7 @@ def _load(name: str):
     from transformers import AutoModelForSequenceClassification, AutoTokenizer
     tokenizer = AutoTokenizer.from_pretrained(name)
     model = AutoModelForSequenceClassification.from_pretrained(name, num_labels=len(LABELS)).eval()
-    return tokenizer, model.to("cuda" if torch.cuda.is_available() else "cpu")
+    return tokenizer, model.to(best_device())
 
 
 def _probabilities(sentences: list[str], batch_size: int) -> list[list[float]]:

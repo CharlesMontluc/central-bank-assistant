@@ -29,3 +29,13 @@ def parse_label(raw: str) -> str | None:
     words = set(re.findall(r"[a-z]+", str(raw).lower()))
     found = [label for label in LABELS if label in words]
     return found[0] if len(found) == 1 else None
+
+
+def best_device() -> str:
+    """cuda (Colab), mps (Apple-silicon Mac) or cpu."""
+    import torch
+    if torch.cuda.is_available():
+        return "cuda"
+    if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+        return "mps"
+    return "cpu"
