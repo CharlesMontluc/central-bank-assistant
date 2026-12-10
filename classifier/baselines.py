@@ -26,7 +26,7 @@ import pandas as pd
 from sklearn.linear_model import LogisticRegression
 
 from classifier.data import load_llm_split, load_test
-from classifier.labels import ID2LABEL, match_key, normalise
+from classifier.labels import ID2LABEL, best_device, match_key, normalise
 
 HERE = Path(__file__).resolve().parent
 PREDICTIONS = HERE / "predictions_test.csv"
@@ -58,8 +58,7 @@ def write_predictions(name: str, ids, preds, path: Path = PREDICTIONS) -> Path:
 
 
 def _device() -> str:
-    import torch
-    return "cuda" if torch.cuda.is_available() else "cpu"
+    return best_device()
 
 
 def _batches(items: list, size: int):

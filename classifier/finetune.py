@@ -32,7 +32,7 @@ import pandas as pd
 
 from classifier.baselines import write_predictions
 from classifier.data import VARIANTS, load_test, load_variant
-from classifier.labels import ID2LABEL, LABEL2ID, LABELS, normalise
+from classifier.labels import ID2LABEL, LABEL2ID, LABELS, best_device, normalise
 from classifier.metrics import scores
 
 RUNS = Path(__file__).resolve().parent / "runs"
@@ -57,7 +57,7 @@ def predict_texts(model, tokenizer, texts: list[str], max_length: int, batch_siz
     preds = []
     for i in range(0, len(texts), batch_size):
         enc = encode(tokenizer, texts[i:i + batch_size], max_length).to(model.device)
-        with torch.no_grad(), torch.autocast(model.device.type, enabled=model.device.type == "cuda"):
+        with torch.no_grad(), torch.autocast("cuda", enabled=model.device.type == "cuda"):
             preds += model(**enc).logits.argmax(-1).tolist()
     return [ID2LABEL[p] for p in preds]
 
@@ -68,7 +68,7 @@ def train(args: argparse.Namespace) -> dict:
     from transformers import AutoModelForSequenceClassification, AutoTokenizer, get_linear_schedule_with_warmup
 
     set_seed(args.seed)
-    device = "cuda" if torch.cuda.is_available() else "cpu"
+    device = best_device()   # cuda on Colab, mps on an Apple-silicon Mac, else cpu
     name = args.variant
     out = args.out or RUNS / name
     out.mkdir(parents=True, exist_ok=True)
@@ -100,7 +100,7 @@ def train(args: argparse.Namespace) -> dict:
         start, losses = time.time(), []
         for enc, y in loader:
             enc, y = enc.to(device), y.to(device)
-            with torch.autocast(device, enabled=device == "cuda"):
+            with torch.autocast("cuda", enabled=device == "cuda"):
                 loss = torch.nn.functional.cross_entropy(model(**enc).logits, y)
             optimizer.zero_grad()
             scaler.scale(loss).backward()
