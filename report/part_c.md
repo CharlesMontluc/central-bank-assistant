@@ -72,6 +72,12 @@ What the numbers say:
   so model choice needs a human-labelled check. Lesson for next time: keep a small human validation set.
 - **ECB 2022+ is easier than the rest** for every model (0.79 for (b)), probably because those sentences
   are closest in time and wording to our 2022-2026 corpus.
+- **Comparison with Shah et al. (2023).** Their paper reports weighted F1 on the Trillion Dollar Words
+  test set (average of 3 seeds): 0.676 for RoBERTa-base and 0.717 for RoBERTa-large. Our 0.713 is a
+  macro-F1 on a different test set, so it cannot be compared directly. On the same 460 Trillion Dollar
+  Words test sentences and with the same metric, (b) reaches a weighted F1 of 0.702 (macro-F1 0.689),
+  between their base and large models. Two caveats: we ran a single seed, and (b) was also trained on
+  the WCB sentences, so it saw more data than their models.
 
 ## 3. Does the tone follow the decisions? (2022-2026, no human labels)
 
