@@ -9,6 +9,9 @@ venv/
 # Secrets
 .env
 
+# LLM call logs (common/llm.py)
+logs/
+
 # Large or generated files
 data/raw/*
 !data/raw/.gitkeep
