@@ -39,6 +39,7 @@ MIN_WORDS = 8
 BATCH_SIZE = 20
 MAX_TOKENS_PER_SENTENCE = 40
 MAX_TOKENS_EXTRA = 2000   # room for reasoning models (e.g. gpt-oss), which think before the JSON
+CALL_TIMEOUT_S = 120   # a batch of 20 takes longer than the 15 s default of common/llm.py
 RATE_LIMIT_WAIT_S = 30
 MAX_RATE_LIMIT_WAITS = 6
 MAX_FAILED_BATCHES = 3   # stop early on a wrong key or provider instead of looping on errors
@@ -110,7 +111,8 @@ def label_batch(batch: list[tuple[str, str]], role: str) -> dict[str, str]:
     while attempt <= 2:
         try:
             labels = parse_answer(complete(build_prompt(local), role=role, system=SYSTEM,
-                                           max_tokens=MAX_TOKENS_PER_SENTENCE * len(batch) + MAX_TOKENS_EXTRA),
+                                           max_tokens=MAX_TOKENS_PER_SENTENCE * len(batch) + MAX_TOKENS_EXTRA,
+                                           timeout=CALL_TIMEOUT_S),
                                   list(to_key))
             return {to_key[n]: label for n, label in labels.items()}
         except (LLMError, ValueError, json.JSONDecodeError) as error:
