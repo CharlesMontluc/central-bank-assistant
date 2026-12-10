@@ -3,7 +3,6 @@
 Draft of 10 Dec 2026. Every number comes from the single evaluation pass on `data/human_test.csv`
 (`classifier/results_test.md`) or from `classifier/tone_decisions.md`. FOMC-RoBERTa is not in the
 tables yet: the model is gated on Hugging Face and access was pending at the time of the run.
-`[TO WRITE]` marks what only the team can write.
 
 ## 1. What we built (report section 3)
 
@@ -131,9 +130,14 @@ Errors of (b) on the test set (confusion matrix in `classifier/results_test.md`)
   halfway.
 - Add the BoE and the BoJ.
 
-## 6. Use of AI tools `[TO WRITE]`
+## 6. Use of AI tools
 
-What helped, and where the tools went wrong, in the team's own words. Facts from part C that can be
-used: the LLM labeller's answers failed the JSON check on some batches and were retried; the default
-Groq model of `common/llm.py` no longer existed and had to be replaced; and validation on LLM labels
-picked the wrong model (section 2).
+- **What we used them for.** An AI coding assistant wrote a big part of the part C code, tests and notebook from the handover's specification. We ran every step ourselves (LLM labelling and LLM baselines on a laptop, training on Google Colab), checked the outputs and decided on the retained model. Two LLMs were also part of the method: Claude Haiku 5.5 labelled the 3,000 training sentences and gpt-oss-120b (Groq) served as the zero-shot baseline.
+- **Where they helped.** Writing and testing the pipeline went much faster, and the tests caught real problems before any GPU time was spent: near-duplicates of test sentences in the training data, and missing labels after a failed API call.
+- **Where they went wrong.**
+  - The assistant assumed FOMC-RoBERTa could be downloaded freely; the model is gated on Hugging Face, so that baseline is still missing.
+  - The notebook first ran on CPU because the GPU check came too late; a guard was added after we noticed.
+  - The default Groq model in common/llm.py no longer existed, and the shared module's 15-second timeout was too short for labelling batches.
+  - The LLM labeller sometimes returned answers that failed the JSON check; those batches were retried.
+  - Validation on LLM labels picked the wrong model: (a) ranked first on validation but last among the fine-tuned models on the human test set. This was a design choice we accepted, and the human test set corrected it.
+- **What we checked by hand.** A sample of the LLM labels by label, the leakage check (0 test sentences in training), the rate decisions parsed from the statements against the known 2022-2025 history, and the tone vs decisions chart.
