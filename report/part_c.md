@@ -81,13 +81,13 @@ What the numbers say:
 
 ## 3. Does the tone follow the decisions? (2022-2026, no human labels)
 
-For each of the 78 Fed and ECB meetings in the corpus (`data/decisions.csv`, parsed from the
+For each of the 79 Fed and ECB meetings in the corpus (`data/decisions.csv`, parsed from the
 official statements), model (b) labels every sentence of the monetary policy statement.
-Chart: `classifier/tone_decisions.png`.
+Chart: `classifier/tone_decisions.png`; numbers from `classifier/tone_decisions.md`.
 
 | Bank | Hikes | Holds | Cuts | Spearman (tone vs change in bp) |
 |---|---|---|---|---|
-| Fed | +0.28 (12) | +0.04 (21) | -0.34 (6) | 0.64, p < 0.001 |
+| Fed | +0.30 (13) | +0.04 (21) | -0.34 (6) | 0.65, p < 0.001 |
 | ECB | +0.13 (12) | -0.02 (19) | -0.10 (8) | 0.60, p < 0.001 |
 
 Mean statement tone by decision (number of meetings in brackets).

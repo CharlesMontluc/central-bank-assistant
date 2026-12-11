@@ -1,6 +1,6 @@
 # Statement tone vs rate decisions, 2022-2026
 
-Model: `classifier/runs/human/model`. Tone = (hawkish - dovish) / sentences of each monetary policy statement.
+Model: `chMoGia/central-bank-tone-roberta`. Tone = (hawkish - dovish) / sentences of each monetary policy statement.
 
 | bank | decision | meetings | mean tone | min | max |
 |---|---|---|---|---|---|
@@ -8,8 +8,15 @@ Model: `classifier/runs/human/model`. Tone = (hawkish - dovish) / sentences of e
 | ecb | hike | 12 | +0.125 | -0.026 | +0.317 |
 | ecb | hold | 19 | -0.022 | -0.194 | +0.231 |
 | fed | cut | 6 | -0.341 | -0.538 | -0.154 |
-| fed | hike | 12 | +0.277 | +0.133 | +0.400 |
+| fed | hike | 13 | +0.304 | +0.133 | +0.625 |
 | fed | hold | 21 | +0.035 | -0.333 | +0.500 |
+
+Spearman rank correlation between statement tone and the rate change in bp, per bank:
+
+| bank | meetings | Spearman rho | p-value |
+|---|---|---|---|
+| ecb | 39 | 0.601 | 5.3e-05 |
+| fed | 40 | 0.652 | 5.2e-06 |
 
 Largest exceptions (candidates for the failure analysis):
 
