@@ -13,6 +13,10 @@
 - Refusals, kept few and simple (their false refusals are measured on the dev set): another central bank
   and neither the Fed nor the ECB; every date after (or before) the corpus; a month without a meeting;
   personal investment advice. Forecasts are left to the answer prompt.
+- Reported views (added after the test run): a question about what a document said, projected or expected
+  ("what did the ECB project for 2027 inflation?", "according to the September 2024 statement, what will
+  inflation average in 2025?") is not a forecast. The forecast refusal is skipped, and when every year it
+  names is after the corpus, the meetings of the latest corpus year are searched (the latest projections).
 """
 from __future__ import annotations
 
@@ -41,6 +45,10 @@ _BANK_SUBJECT = r"(the )?(ecb|fed|fomc|federal reserve|governing council|central
 FORECAST = re.compile(rf"\b(what will|will {_BANK_SUBJECT}\b|will (inflation|unemployment|growth|gdp|wages|prices|"
                       rf"(interest )?rates|the (deposit facility|policy|federal funds|key interest) rates?)\b|"
                       rf"(is|are) {_BANK_SUBJECT} (going|likely|expected|set) to\b)", re.IGNORECASE)
+# What a document said about the future: "did ... project / expect ...", "according to the ... statement".
+# A bare "projection" is not enough: "what will the projection be?" stays a forecast.
+REPORTED = re.compile(r"\bdid\b.{0,60}?\b(say|project|expect|forecast|see|state|note)\b|"
+                      r"\baccording to\b.{0,60}?\b(statement|minutes|account)s?\b", re.IGNORECASE)
 RETROSPECTIVE = re.compile(r"\b(after|following|since) (the|its|their) (\S+ ){0,3}(meeting|decision|statement)\b",
                            re.IGNORECASE)
 LATEST = re.compile(r"\b(latest|most recent|newest|last (policy |monetary policy )?(meeting|statement|decision|"
@@ -133,10 +141,14 @@ def understand(question: str, bank: str, calendar: Calendar, periods: bool = Tru
     if ADVICE.search(question):
         return QueryPlan(banks, refusal="I cannot give investment or financial advice. I can tell you what the Fed "
                                         "and the ECB said in their documents.", notes=(*notes, "advice"))
+    reported = bool(REPORTED.search(question))
     if forecast and FORECAST.search(question):
-        return QueryPlan(banks, refusal="I do not make forecasts. I can tell you what the Fed and the ECB said in "
-                                        "their documents, including their own projections.",
-                         notes=(*notes, "forecast"))
+        if reported:
+            notes.append("forecast phrasing about a reported view: searched")
+        else:
+            return QueryPlan(banks, refusal="I do not make forecasts. I can tell you what the Fed and the ECB said "
+                                            "in their documents, including their own projections.",
+                             notes=(*notes, "forecast"))
 
     first = min(calendar.meetings[b][0] for b in banks)
     last = max(calendar.meetings[b][-1] for b in banks)
@@ -165,6 +177,9 @@ def understand(question: str, bank: str, calendar: Calendar, periods: bool = Tru
     years = sorted({int(y) for y in YEAR.findall(question)})
     if years:
         inside = [y for y in years if int(first[:4]) <= y <= int(last[:4])]
+        if not inside and reported and years[0] > int(last[:4]):
+            # "What did the ECB project for 2027?": the projections are in the latest year's documents.
+            inside, notes = [int(last[:4])], [*notes, f"years {years[0]}-{years[-1]} after the corpus: latest year"]
         if not inside:
             refusal = after_corpus(banks, calendar) if years[0] > int(last[:4]) else before_corpus(first)
             return QueryPlan(banks, refusal=refusal, notes=(*notes, "year outside the corpus"))
