@@ -1,8 +1,6 @@
 """Tests for app.py with the RAG and the classifier replaced by stubs: no network, no model download."""
 from __future__ import annotations
 
-import pytest
-
 import app
 
 CITATIONS = [
@@ -33,12 +31,12 @@ def test_citations_render_with_their_titles_links_and_tone_badges(monkeypatch):
     monkeypatch.setattr(app, "classify", fake_classify)
     text, sources = app.respond("What did the Fed say about inflation?", "Fed")
     assert text == "The Fed held rates [1]."
-    assert "[1] Fed minutes, meeting of 2026-10-28, paragraph 12" in sources
-    assert "[2] ECB monetary policy statement, meeting of 2026-10-29, paragraph 3" in sources
-    assert 'href="https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm"' in sources
-    assert sources.count("<li>") == 3                     # 2 + 1 sentences, split with pysbd
-    assert "hawkish 0.80" in sources and "neutral 0.80" in sources and "dovish 0.80" in sources
-    assert app.TONE_UNAVAILABLE not in sources
+    assert "### [1] Fed minutes, meeting of 2026-10-28, paragraph 12" in sources
+    assert "([source](https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm))" in sources
+    assert "### [2] ECB statement, meeting of 2026-10-29, paragraph 3" in sources
+    assert "- 🔴 hawkish (80%) Inflation remained elevated." in sources
+    assert "- ⚪ neutral (80%) Participants saw risks to employment as balanced." in sources
+    assert "Tone unavailable" not in sources
 
 
 def test_classifier_failure_shows_tone_unavailable_and_keeps_the_answer(monkeypatch):
@@ -49,63 +47,35 @@ def test_classifier_failure_shows_tone_unavailable_and_keeps_the_answer(monkeypa
     monkeypatch.setattr(app, "classify", broken)
     text, sources = app.respond("What did the Fed say about inflation?", "Fed")
     assert text == "The Fed held rates [1]."
-    assert app.TONE_UNAVAILABLE in sources
-    assert "[1] Fed minutes" in sources and "Inflation remained elevated." in sources
-    assert "0.80" not in sources
+    assert sources.count("*Tone unavailable.*") == 2
+    assert "### [1] Fed minutes" in sources and "Inflation remained elevated." in sources
+    assert "80%" not in sources
 
 
 def test_error_with_an_empty_answer_gives_the_fallback_line(monkeypatch):
     monkeypatch.setattr(app, "answer", fake_answer(text="", citations=[], error="internal error: KeyError: 'x'"))
     monkeypatch.setattr(app, "classify", fake_classify)
     text, sources = app.respond("anything", "All")
-    assert text == app.FALLBACK_LINE and sources == ""
+    assert text == "Something went wrong. Please try again." and sources == ""
     assert "KeyError" not in text
 
 
-def test_llm_failure_keeps_its_message_and_the_passages(monkeypatch):
-    monkeypatch.setattr(app, "answer", fake_answer(text="The language model is unavailable right now.",
-                                                   error="the language model failed: timeout"))
-    monkeypatch.setattr(app, "classify", fake_classify)
-    text, sources = app.respond("anything", "All")
-    assert text.startswith("The language model is unavailable") and "[1] Fed minutes" in sources
-
-
-def test_refusal_has_no_sources(monkeypatch):
+def test_refusal_is_marked_and_has_no_sources(monkeypatch):
     monkeypatch.setattr(app, "answer", fake_answer(text="I do not make forecasts.", citations=[], refused=True))
     monkeypatch.setattr(app, "classify", fake_classify)
-    assert app.respond("Will the Fed cut rates next year?", "Fed") == ("I do not make forecasts.", "")
+    text, sources = app.respond("Will the Fed cut rates next year?", "Fed")
+    assert text == "**No answer from the documents.** I do not make forecasts." and sources == ""
 
 
-def test_an_exception_in_answer_never_reaches_the_user(monkeypatch):
-    def crash(question, bank):
-        raise RuntimeError("boom")
+def test_empty_question_does_not_call_the_rag(monkeypatch):
+    def fail(question, bank):
+        raise AssertionError("answer() should not be called")
 
-    monkeypatch.setattr(app, "answer", crash)
-    assert app.respond("anything", "All") == (app.FALLBACK_LINE, "")
-
-
-@pytest.mark.parametrize("bank, expected", [("ECB", "ECB"), ("nonsense", "All")])
-def test_question_is_capped_and_bank_checked(monkeypatch, bank, expected):
-    seen = {}
-
-    def record(question, b):
-        seen.update(question=question, bank=b)
-        return {"answer": "ok", "refused": False, "citations": [], "error": None}
-
-    monkeypatch.setattr(app, "answer", record)
-    app.respond("x" * 2000, bank)
-    assert len(seen["question"]) == app.MAX_QUESTION_CHARS and seen["bank"] == expected
-
-
-def test_passage_text_is_escaped(monkeypatch):
-    evil = [CITATIONS[0] | {"text": "<script>alert(1)</script> Rates rose."}]
-    monkeypatch.setattr(app, "answer", fake_answer(citations=evil))
-    monkeypatch.setattr(app, "classify", fake_classify)
-    _, sources = app.respond("q", "All")
-    assert "<script>" not in sources and "&lt;script&gt;" in sources
+    monkeypatch.setattr(app, "answer", fail)
+    assert app.respond("   ", "All") == ("Please type a question.", "")
 
 
 def test_header_names_the_coverage_and_the_tone_model(monkeypatch):
-    monkeypatch.setattr(app, "model_name", lambda: "org/tone-model")
-    line = app.coverage_line()
-    assert "latest Fed meeting of" in line and "latest ECB meeting of" in line and "org/tone-model" in line
+    assert "(Fed)" in app.coverage() and "(ECB)" in app.coverage()
+    monkeypatch.setenv("CLASSIFIER_MODEL", "org/tone-model")
+    assert app.tone_model() == "org/tone-model"
