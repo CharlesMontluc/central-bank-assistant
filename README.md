@@ -1,9 +1,72 @@
+---
+title: Central Bank Communications Assistant
+emoji: 🏦
+colorFrom: blue
+colorTo: gray
+sdk: gradio
+sdk_version: 6.33.0
+app_file: app.py
+pinned: false
+---
+
 # Central Bank Communications Assistant
 
-Cited answers and policy tone for central bank communications, beyond the Fed.
-Group project, Business Data Science (AIDAMS).
+**Live demo:** _Hugging Face Space link added after deployment._
 
+Ask a question about Federal Reserve or ECB monetary policy and get a short answer drawn only from 159
+official documents: FOMC statements and minutes, ECB monetary policy statements and accounts, from the ECB
+meeting of 16 December 2021 to the Fed meeting of 9 December 2026. The answer cites the bank, meeting and
+paragraph it used, and the assistant refuses when the answer is not in the documents, when another central bank or a date after the corpus is asked
+about, or when a forecast or investment advice is asked for. Each cited sentence is tagged hawkish, neutral
+or dovish by a roberta-base model fine-tuned on human-labelled central bank sentences.
+
+Group project, Business Data Science (AIDAMS).
 Team: Lucas Magret Delord, Erdem Sanver, Charles Montluc, Adrien Labergere.
+
+## Reproduce
+
+One command per step, in order, from the repository root, after `pip install -r requirements.txt`.
+Every output below is committed, so each step can be checked or skipped.
+
+| Step | Command | Output |
+|---|---|---|
+| 1. Corpus | `python scripts/collect.py` | `data/documents.jsonl`, `data/sentences.csv` (about 15 min, one request per second) |
+| | `python scripts/check_corpus.py` | printed checks: documents per year, empty pages, broken characters |
+| 2. Human labels | `python scripts/load_human_labels.py` | `data/human_test.csv`, `data/human_train.csv`, `data/sentences_train.csv` |
+| 3. Classifier | `notebooks/train_classifier.ipynb` on Colab (T4 GPU, about 30 min) | fine-tuned models in `classifier/runs/*/model/` (not in git; model (b), the retained one, is pushed to the Hugging Face Hub and read through `CLASSIFIER_MODEL`) |
+| | `python -m classifier.eval_clf` | `classifier/results_test.md`, `classifier/results_test.csv` |
+| | `python -m classifier.tone_decisions` | `classifier/tone_decisions.{csv,md,png}` |
+| 4. RAG | `python -m rag.build_index` | `rag/index.faiss`, `rag/passages.parquet`, `rag/build_report.json` |
+| | `python -m rag.after_refresh --skip-test` | dev-set evaluation in `rag/results/` |
+| | test run: **already done, do not re-run** | `rag/results_test.json`, `rag/grading/grading_sheet.csv` (tag `part-b-frozen`) |
+| 5. Grading | `python -m rag.score_grading` | `rag/results/grading.{json,md}` (after two people fill the grading sheet) |
+| 6. Demo | `python app.py` | Gradio app on http://127.0.0.1:7860 |
+
+**Keys.** Copy `.env.example` to `.env` and fill it in. The demo and the RAG need only
+`LLM_ANSWER_PROVIDER=anthropic` and `ANTHROPIC_API_KEY`. The classifier steps also use
+`LLM_LABEL_PROVIDER` and `LLM_BASELINE_PROVIDER` (a different provider) with their keys. On the Space,
+the same values are secrets, plus `LLM_LOG_DISABLED=1` and `CLASSIFIER_MODEL=<Hub id of model (b)>`.
+
+**Which steps call an LLM, and their caches.** Every LLM output used for a reported number is saved in the
+repository, so the tables can be rebuilt without an API key:
+- LLM labels of the training sentences (`python -m classifier.llm_label`): `data/llm_labels.csv`;
+- zero-shot baseline and labeller agreement: `classifier/llm_test_cache_*.csv`;
+- RAG dev questions and relevance judgments: `rag/dev/`, `rag/cache/llm_cache.jsonl`;
+- the RAG test answers: `rag/results_test.json`.
+
+The demo calls the LLM live, for every question.
+
+**The test results must not be regenerated.** The RAG test set was run once, on the frozen commit `8c17fcd`
+(tag `part-b-frozen`). Do not run `python -m rag.eval_rag --test` again, and do not edit
+`rag/results_test.json`. Changes made to the RAG after that run are measured on the dev and tuning sets and
+listed in `report/part_b.md`.
+
+**Tests.** `pytest -q` runs everything. Five tests download models from the Hugging Face Hub; they are
+skipped when the Hub is unreachable, and `pytest -m "not network"` leaves them out.
+
+**Data licences.** WCB (Shah et al., 2025): CC BY-NC-SA 4.0. Trillion Dollar Words (Shah, Paturi and
+Chava, 2023): CC BY-NC 4.0. Both are used for non-commercial research only. Fed and ECB documents are
+public publications of the Federal Reserve and the European Central Bank.
 
 ## What it does
 
@@ -11,7 +74,6 @@ Team: Lucas Magret Delord, Erdem Sanver, Charles Montluc, Adrien Labergere.
    the bank, date and paragraph, or a refusal when the answer is not in the documents.
 2. **Fine-tuning**: a small encoder model tags the tone of each cited sentence as hawkish, neutral or dovish.
 
-Demo: Gradio app on a Hugging Face Space (link to come).
 
 ## Data
 
@@ -80,32 +142,6 @@ notebooks/     Colab experiments
 report/        final report (PDF)
 app.py         Gradio app for the Hugging Face Space
 ```
-
-## How to run
-
-```bash
-pip install -r requirements.txt
-
-# 1. Download and clean the Fed and ECB documents (about 15 minutes, one request per second)
-python scripts/collect.py
-#    -> data/documents.jsonl, data/sentences.csv
-
-# 2. Check the corpus: documents per year, empty pages, broken characters, repeated boilerplate
-python scripts/check_corpus.py
-#    For a refresh, also check that existing documents did not change (only new meetings added):
-#    git show HEAD:data/documents.jsonl > old_documents.jsonl
-#    python scripts/compare_corpus.py old_documents.jsonl data/documents.jsonl
-
-# 3. Human-labelled data (WCB + TDW) and leakage protection
-python scripts/load_human_labels.py
-#    -> data/human_test.csv, data/human_train.csv,
-#       data/sentences_train.csv (our sentences minus every human test sentence)
-
-# 4. Run the demo
-python app.py
-```
-
-Full step-by-step instructions will be added as each part is built.
 
 ## Part B: calling the RAG (`answer()`), for Parts C and D
 
