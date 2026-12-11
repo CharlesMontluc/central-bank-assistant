@@ -169,6 +169,36 @@ def test_decisions_match_known_meetings():
     assert row("ecb", "2026-10-29").decision == "hold"
 
 
+def test_fallback_to_fomc_roberta_is_logged(monkeypatch, tmp_path, caplog):
+    import transformers
+
+    class Dummy:
+        def eval(self):
+            return self
+
+        def to(self, device):
+            return self
+
+    monkeypatch.delenv("CLASSIFIER_MODEL", raising=False)
+    monkeypatch.setattr(predict, "LOCAL_MODEL", tmp_path / "no_model")
+    monkeypatch.setattr(transformers.AutoTokenizer, "from_pretrained", lambda name, **kw: Dummy())
+    monkeypatch.setattr(transformers.AutoModelForSequenceClassification, "from_pretrained",
+                        lambda name, **kw: Dummy())
+    predict._load.cache_clear()
+    try:
+        assert predict.model_name() == predict.FALLBACK
+        with caplog.at_level("WARNING", logger="classifier.predict"):
+            predict._load(predict.model_name())
+        assert "falling back to gtfintechlab/FOMC-RoBERTa" in caplog.text
+        caplog.clear()
+        monkeypatch.setenv("CLASSIFIER_MODEL", "some-org/some-model")
+        with caplog.at_level("WARNING", logger="classifier.predict"):
+            predict._load(predict.model_name())
+        assert "falling back" not in caplog.text
+    finally:
+        predict._load.cache_clear()
+
+
 def test_tone_score_and_classify_format(monkeypatch):
     assert predict.tone_score(["hawkish", "hawkish", "dovish", "neutral"]) == 0.25
     assert predict.tone_score([]) == 0.0

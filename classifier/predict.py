@@ -12,6 +12,7 @@ shelf, so the demo works before our model is pushed.
 from __future__ import annotations
 
 import functools
+import logging
 import os
 from pathlib import Path
 
@@ -21,6 +22,8 @@ LOCAL_MODEL = Path(__file__).resolve().parent / "model"
 FALLBACK = "gtfintechlab/FOMC-RoBERTa"
 MAX_LENGTH = 128
 
+logger = logging.getLogger(__name__)
+
 
 def model_name() -> str:
     return os.environ.get("CLASSIFIER_MODEL") or (str(LOCAL_MODEL) if LOCAL_MODEL.exists() else FALLBACK)
@@ -28,6 +31,10 @@ def model_name() -> str:
 
 @functools.lru_cache(maxsize=2)
 def _load(name: str):
+    if name == FALLBACK:
+        logger.warning("CLASSIFIER_MODEL is not set and %s does not exist: falling back to %s, which is not "
+                       "the group's retained model (set CLASSIFIER_MODEL to the Hub id of model (b))",
+                       LOCAL_MODEL, FALLBACK)
     import torch
     from transformers import AutoModelForSequenceClassification, AutoTokenizer
     tokenizer = AutoTokenizer.from_pretrained(name)
