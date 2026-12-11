@@ -59,6 +59,7 @@ def test_stats():
     assert bench_latency.stats([1.0, 2.0, 3.0, 4.0]) == {"n": 4, "p50": 2.5, "p95": 3.85, "max": 4.0}
 
 
+@pytest.mark.network
 @pytest.mark.integration
 @pytest.mark.skipif(not INDEX_BUILT, reason="run `python -m rag.build_index` first")
 def test_real_reranker_scores_are_probabilities_and_find_the_dollar_roll_passage():
