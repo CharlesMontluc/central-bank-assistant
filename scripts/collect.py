@@ -57,13 +57,32 @@ session = requests.Session()
 session.headers["User-Agent"] = USER_AGENT
 
 
+RETRIES = 3          # attempts per page for transient errors (timeouts, 429, 5xx)
+RETRY_WAIT_SECONDS = 5
+
+
 def fetch(url: str, cache: Path | None = None) -> str:
-    """Download a page (or read it from the cache)."""
+    """Download a page (or read it from the cache), retrying transient errors."""
     if cache is not None and cache.exists():
         return cache.read_text(encoding="utf-8")
-    time.sleep(SLEEP_SECONDS)
-    response = session.get(url, timeout=30)
-    response.raise_for_status()
+    for attempt in range(1, RETRIES + 1):
+        time.sleep(SLEEP_SECONDS if attempt == 1 else RETRY_WAIT_SECONDS * attempt)
+        try:
+            response = session.get(url, timeout=30)
+            transient = response.status_code == 429 or response.status_code >= 500
+            if transient and attempt < RETRIES:
+                print(f"  HTTP {response.status_code} on {url}, retrying ({attempt}/{RETRIES})")
+                continue
+            response.raise_for_status()
+            break
+        except (requests.ConnectionError, requests.Timeout) as error:
+            if attempt == RETRIES:
+                raise
+            print(f"  {type(error).__name__} on {url}, retrying ({attempt}/{RETRIES})")
+    # The Fed sends "Content-Type: text/html" without a charset, so requests falls back to Latin-1
+    # while the pages are UTF-8 ("—" came out as "â€”"). Use the detected encoding in that case.
+    if "charset" not in response.headers.get("content-type", "").lower():
+        response.encoding = response.apparent_encoding
     html = response.text
     if cache is not None:
         cache.parent.mkdir(parents=True, exist_ok=True)
@@ -85,11 +104,15 @@ def list_fed(start: int, end: int) -> list[Document]:
         "minutes": r"/monetarypolicy/fomcminutes(\d{8})\.htm",
     }
     for doc_type, pattern in patterns.items():
+        found = 0
         for match in re.finditer(pattern, html):
             date = match.group(1)
             if start <= int(date[:4]) <= end:
                 doc_id = f"fed_{doc_type}_{date}"
                 docs[doc_id] = Document(doc_id, "fed", doc_type, iso(date), FED_BASE + match.group(0))
+                found += 1
+        if not found:  # same rule as the ECB lists: an empty listing stops the script
+            raise SystemExit(f"Fed {doc_type}: no document found for {start}-{end} at {FED_CALENDAR}")
     return sorted(docs.values(), key=lambda d: d.doc_id)
 
 
@@ -99,13 +122,14 @@ def list_ecb(start: int, end: int) -> list[Document]:
     for doc_type, list_url in ECB_LISTS.items():
         prefix = prefixes[doc_type]
         for year in range(start, end + 1):
-            try:
-                html = fetch(list_url.format(year=year))
-            except requests.HTTPError as error:
-                print(f"  skip ECB {doc_type} list {year}: {error}")
-                continue
+            # A failed listing used to be skipped, which silently dropped a whole year of ECB
+            # documents. fetch() already retries transient errors; anything left is fatal.
+            html = fetch(list_url.format(year=year))
             pattern = rf"/press/[\w\-/]+/{year}/html/ecb\.{prefix}(\d{{6}})~\w+\.en\.html"
-            for match in re.finditer(pattern, html):
+            matches = list(re.finditer(pattern, html))
+            if not matches:
+                raise SystemExit(f"ECB {doc_type} list {year}: no document found at {list_url.format(year=year)}")
+            for match in matches:
                 date = "20" + match.group(1)
                 doc_id = f"ecb_{doc_type}_{date}"
                 docs[doc_id] = Document(doc_id, "ecb", doc_type, iso(date), ECB_BASE + match.group(0))

@@ -33,6 +33,42 @@ Demo: Gradio app on a Hugging Face Space (link to come).
     Analysis*, CC BY-NC 4.0.
   - Fed and ECB documents: public publications of the Federal Reserve and the European Central Bank.
 
+## Tone classifier (part C)
+
+Hawkish / neutral / dovish tone of a sentence (handover, section 6). Inputs are lower-cased
+everywhere. Every reported number comes from one evaluation pass on `data/human_test.csv`.
+
+| model | what it is | where it runs |
+|---|---|---|
+| (a) `finetuned_llm` | roberta-base fine-tuned on 3,000 corpus sentences labelled by the LLM | GPU |
+| (b) `finetuned_human` | roberta-base fine-tuned on the human labels (WCB + TDW train): **retained, demo model** | GPU |
+| (c) `finetuned_both` | roberta-base fine-tuned on both | GPU |
+| `base_probe` | base model: frozen roberta-base embeddings + logistic regression, same data as (a) | GPU |
+| `zero_shot` | simple prompt with `LLM_BASELINE_PROVIDER` (not the labelling LLM) | API |
+| `fomc_roberta` | FOMC-RoBERTa off the shelf (Shah et al., 2023), trained on Fed text only | GPU |
+| `llm_labeller` | the labelling LLM itself on the test set: LLM / human agreement | API |
+
+```bash
+python -m classifier.llm_label            # 3,000 sentences -> data/llm_labels.csv (needs .env, resumable)
+python -m classifier.check_leakage        # no human_test sentence in any training data
+python -m classifier.baselines --check-fomc-mapping --system fomc_roberta base_probe zero_shot llm_labeller
+python -m classifier.finetune --variant llm        # also: human, both
+python -m classifier.eval_clf             # once, at the end -> classifier/results_test.md
+python -m classifier.build_decisions      # data/decisions.csv from the statements
+python -m classifier.tone_decisions       # statement tone vs decisions -> classifier/tone_decisions.png
+```
+
+The GPU steps are in `notebooks/train_classifier.ipynb` (free Colab T4, about 30 minutes).
+Predictions of every model are saved in `classifier/predictions_test.csv` and the LLM answers in
+`data/llm_labels.csv` and `classifier/llm_test_cache_*.csv`, so the tables can be rebuilt without
+calling the API.
+
+For the demo: `from classifier.predict import classify, document_tone`. The model comes from
+`CLASSIFIER_MODEL` (Hub id or folder), else `classifier/model/`, else FOMC-RoBERTa off the shelf.
+
+`data/decisions.csv` (bank, meeting_date, decision, change_bp) is parsed from the official statement
+text of each meeting, with the decision sentence kept in the `evidence` column.
+
 ## Repository layout
 
 ```
@@ -54,8 +90,11 @@ pip install -r requirements.txt
 python scripts/collect.py
 #    -> data/documents.jsonl, data/sentences.csv
 
-# 2. Check the corpus: documents per year, empty pages, repeated boilerplate, sample paragraphs
+# 2. Check the corpus: documents per year, empty pages, broken characters, repeated boilerplate
 python scripts/check_corpus.py
+#    For a refresh, also check that existing documents did not change (only new meetings added):
+#    git show HEAD:data/documents.jsonl > old_documents.jsonl
+#    python scripts/compare_corpus.py old_documents.jsonl data/documents.jsonl
 
 # 3. Human-labelled data (WCB + TDW) and leakage protection
 python scripts/load_human_labels.py
