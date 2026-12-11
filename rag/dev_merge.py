@@ -72,6 +72,8 @@ def dev_record(item: dict, decision: tuple[str, str] | None) -> dict:
 
 
 def judge_agreement(items: list[dict], relevance: pd.DataFrame) -> dict:
+    """Human grade vs judge grade on the same pairs. Binary = relevant (grade >= 1) or not. When the human gives
+    no 2 the scale is effectively binary: the judge's 2 vs 1 split (recall@10 counts only 2) is not checked."""
     judge = {(i["item_id"], p["passage_id"]): p["grade"] for i in items for p in i["pool"]}
     pairs = []
     for row in relevance.itertuples():
@@ -80,18 +82,27 @@ def judge_agreement(items: list[dict], relevance: pd.DataFrame) -> dict:
             raise ValueError(f"hand_check_relevance.csv {row.pair_id}: relevant must be 0, 1 or 2")
         pairs.append((int(human), judge[(row.item_id, row.passage_id)]))
     human, model = [h for h, _ in pairs], [m for _, m in pairs]
-    binary_h, binary_m = [h == 2 for h in human], [m == 2 for m in model]
-    said_two = [h for h, m in pairs if m == 2]
-    return {
+    relevant_h, relevant_m = [h >= 1 for h in human], [m >= 1 for m in model]
+    counts = Counter(pairs)
+    used = sorted(set(human))
+    out = {
         "pairs": len(pairs),
+        "human_grades_used": used,
+        "scale": "3 grades" if 2 in used else ("effectively binary: the human gave no 2, so only relevant (>= 1) "
+                                               "vs not is checked, not the judge's 2 vs 1 split"),
+        "binary_agreement": round(sum(h == m for h, m in zip(relevant_h, relevant_m)) / len(pairs), 3),
+        "kappa_binary": round(metrics.cohen_kappa(relevant_h, relevant_m), 3),
         "exact_agreement": round(sum(h == m for h, m in pairs) / len(pairs), 3),
         "kappa_3_grades": round(metrics.cohen_kappa(human, model), 3),
-        "binary_agreement": round(sum(h == m for h, m in zip(binary_h, binary_m)) / len(pairs), 3),
-        "kappa_binary": round(metrics.cohen_kappa(binary_h, binary_m), 3),
-        "judge_2_confirmed_by_human": f"{sum(h == 2 for h in said_two)}/{len(said_two)}",
-        "human_2_missed_by_judge": f"{sum(m != 2 for h, m in pairs if h == 2)}/{sum(h == 2 for h in human)}",
-        "confusion_human_by_judge": {f"human {h} / judge {m}": n for (h, m), n in sorted(Counter(pairs).items())},
+        "judge_2_rated_relevant_by_human": f"{sum(h >= 1 for h, m in pairs if m == 2)}/{model.count(2)}",
+        "confusion_human_by_judge": {f"human {h}": {f"judge {m}": counts[(h, m)] for m in (0, 1, 2)}
+                                     for h in (0, 1, 2)},
     }
+    if 2 in used:
+        said_two = [h for h, m in pairs if m == 2]
+        out |= {"judge_2_confirmed_by_human": f"{said_two.count(2)}/{len(said_two)}",
+                "human_2_missed_by_judge": f"{sum(m != 2 for h, m in pairs if h == 2)}/{human.count(2)}"}
+    return out
 
 
 def overlap_with_questions(records: list[dict], questions: list[dict]) -> set[str]:

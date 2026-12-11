@@ -55,11 +55,28 @@ def test_judge_agreement_counts():
                               "passage_id": ["ecb_account_20240704_p12_c1", "ecb_account_20240704_p12_c2",
                                              "fed_minutes_20240612_p3"],
                               "relevant": [2, 2.0, 0]})
-    out = dev_merge.judge_agreement(items, relevance)
+    out = dev_merge.judge_agreement(items, relevance)      # (human, judge): (2, 2), (2, 1), (0, 0)
     assert out["pairs"] == 3 and out["exact_agreement"] == pytest.approx(0.667, abs=1e-3)
+    assert out["binary_agreement"] == 1.0 and out["kappa_binary"] == 1.0 and out["scale"] == "3 grades"
     assert out["judge_2_confirmed_by_human"] == "1/1" and out["human_2_missed_by_judge"] == "1/2"
     with pytest.raises(ValueError, match="p1"):
         dev_merge.judge_agreement(items, relevance.assign(relevant=["", 2, 0]))
+
+
+def test_judge_agreement_without_any_human_2_is_effectively_binary():
+    relevance = pd.DataFrame({"pair_id": ["p1", "p2", "p3", "p4"], "item_id": ["dev-001"] * 4,
+                              "passage_id": ["ecb_account_20240704_p12_c1", "ecb_account_20240704_p12_c2",
+                                             "fed_minutes_20240612_p3", "ecb_statement_20240606_p7"],
+                              "relevant": ["1", "1", "0", "0"]})   # (human, judge): (1, 2), (1, 1), (0, 0), (0, 2)
+    out = dev_merge.judge_agreement([item("dev-001")], relevance)
+    assert out["human_grades_used"] == [0, 1] and out["scale"].startswith("effectively binary")
+    assert out["binary_agreement"] == 0.75 and out["exact_agreement"] == 0.5
+    # relevant: human T T F F, judge T T F T -> chance (0.5 * 0.75 + 0.5 * 0.25) = 0.5 -> kappa 0.5
+    assert out["kappa_binary"] == pytest.approx(0.5)
+    assert out["judge_2_rated_relevant_by_human"] == "1/2" and "judge_2_confirmed_by_human" not in out
+    assert out["confusion_human_by_judge"] == {"human 0": {"judge 0": 1, "judge 1": 0, "judge 2": 1},
+                                               "human 1": {"judge 0": 0, "judge 1": 1, "judge 2": 1},
+                                               "human 2": {"judge 0": 0, "judge 1": 0, "judge 2": 0}}
 
 
 def test_items_overlapping_the_test_set_are_removed():
