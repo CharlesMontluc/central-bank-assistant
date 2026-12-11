@@ -1,8 +1,8 @@
 # Data collection
 requests
-beautifulsoup4
+beautifulsoup4==4.15.0
 pdfplumber
-pysbd
+pysbd==0.3.4
 pandas
 pyarrow
 openpyxl

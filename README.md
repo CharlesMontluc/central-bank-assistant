@@ -90,8 +90,11 @@ pip install -r requirements.txt
 python scripts/collect.py
 #    -> data/documents.jsonl, data/sentences.csv
 
-# 2. Check the corpus: documents per year, empty pages, repeated boilerplate, sample paragraphs
+# 2. Check the corpus: documents per year, empty pages, broken characters, repeated boilerplate
 python scripts/check_corpus.py
+#    For a refresh, also check that existing documents did not change (only new meetings added):
+#    git show HEAD:data/documents.jsonl > old_documents.jsonl
+#    python scripts/compare_corpus.py old_documents.jsonl data/documents.jsonl
 
 # 3. Human-labelled data (WCB + TDW) and leakage protection
 python scripts/load_human_labels.py
