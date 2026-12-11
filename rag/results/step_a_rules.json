@@ -87,6 +87,13 @@
     "2026-02-05"
    ]
   },
+  "dev-016": {
+   "set": "dev",
+   "answerable": true,
+   "added": [
+    "2026-04-30"
+   ]
+  },
   "dev-022": {
    "set": "dev",
    "answerable": true,
@@ -141,6 +148,13 @@
    "answerable": true,
    "added": [
     "2025-05-07"
+   ]
+  },
+  "dev-054": {
+   "set": "dev",
+   "answerable": true,
+   "added": [
+    "2026-12-09"
    ]
   },
   "dev-057": {

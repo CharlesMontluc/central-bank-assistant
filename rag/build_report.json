@@ -1,30 +1,30 @@
 {
-  "built_at": "2026-12-09T00:15:06+00:00",
+  "built_at": "2026-12-11T10:30:34+00:00",
   "documents_path": "data/documents.jsonl",
-  "documents_sha256": "6a8434a494185ad94fbba8edac20587d2836cd40f020e3d3a9817e38040d38f3",
+  "documents_sha256": "25d174530309a34eaa41c8ad0dbd912c56337596bb6292e31b1895f48ad2891d",
   "embed_model": "BAAI/bge-small-en-v1.5",
-  "n_documents": 158,
-  "n_paragraphs": 6425,
-  "n_paragraphs_kept": 6193,
+  "n_documents": 159,
+  "n_paragraphs": 6428,
+  "n_paragraphs_kept": 6197,
   "n_paragraphs_chunked": 195,
-  "n_passages": 6396,
+  "n_passages": 6400,
   "dropped_per_rule": {
     "short": 50,
+    "boilerplate_older_copy": 49,
     "boilerplate": 128,
-    "duplicate_in_doc": 5,
-    "boilerplate_older_copy": 49
+    "duplicate_in_doc": 4
   },
   "boilerplate_procedural": [
-    {
-      "bank": "ecb",
-      "doc_type": "statement",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions.",
-      "copies_dropped": 35
-    },
     {
       "bank": "fed",
       "doc_type": "minutes",
       "text": "By unanimous vote, the Committee ratified the Desk's domestic transactions over the intermeeting period. There were no intervention operations in foreign currencies for the System's account during the intermeeting period.",
+      "copies_dropped": 35
+    },
+    {
+      "bank": "ecb",
+      "doc_type": "statement",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions.",
       "copies_dropped": 35
     },
     {
@@ -114,615 +114,15 @@
   ],
   "corpus_coverage": {
     "ecb": "2026-10-29",
-    "fed": "2026-10-28"
+    "fed": "2026-12-09"
   },
   "latest_meeting_per_type": {
     "ecb/account": "2026-10-29",
     "ecb/statement": "2026-10-29",
     "fed/minutes": "2026-10-28",
-    "fed/statement": "2026-10-28"
+    "fed/statement": "2026-12-09"
   },
   "dropped": [
-    {
-      "doc_id": "ecb_account_20220707",
-      "paragraph": 57,
-      "rule": "short",
-      "text": "The sequential plan had several attractive elements."
-    },
-    {
-      "doc_id": "ecb_account_20230420",
-      "paragraph": 75,
-      "rule": "boilerplate",
-      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
-    },
-    {
-      "doc_id": "ecb_account_20230601",
-      "paragraph": 74,
-      "rule": "boilerplate",
-      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
-    },
-    {
-      "doc_id": "ecb_account_20230713",
-      "paragraph": 82,
-      "rule": "boilerplate",
-      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
-    },
-    {
-      "doc_id": "ecb_account_20231012",
-      "paragraph": 90,
-      "rule": "boilerplate",
-      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
-    },
-    {
-      "doc_id": "ecb_account_20231123",
-      "paragraph": 81,
-      "rule": "boilerplate",
-      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
-    },
-    {
-      "doc_id": "ecb_account_20240118",
-      "paragraph": 86,
-      "rule": "boilerplate",
-      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
-    },
-    {
-      "doc_id": "ecb_account_20240222",
-      "paragraph": 78,
-      "rule": "boilerplate",
-      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
-    },
-    {
-      "doc_id": "ecb_account_20240404",
-      "paragraph": 56,
-      "rule": "duplicate_in_doc",
-      "text": "Upside risks to inflation included the heightened geopolitical tensions, especially in the Middle East, which could push energy prices and freight costs higher in the near term and disrupt global trade. Inflation could also turn out higher than anticipated if wages increased by more than expected or profit margins proved more resilient. By contrast, inflation could surprise on the downside if monetary policy dampened demand more than expected, or if the economic environment in the rest of the world worsened unexpectedly."
-    },
-    {
-      "doc_id": "ecb_account_20240404",
-      "paragraph": 71,
-      "rule": "boilerplate",
-      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
-    },
-    {
-      "doc_id": "ecb_account_20240510",
-      "paragraph": 65,
-      "rule": "boilerplate",
-      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
-    },
-    {
-      "doc_id": "ecb_account_20240704",
-      "paragraph": 85,
-      "rule": "boilerplate",
-      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
-    },
-    {
-      "doc_id": "ecb_account_20240822",
-      "paragraph": 60,
-      "rule": "boilerplate",
-      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
-    },
-    {
-      "doc_id": "ecb_account_20241010",
-      "paragraph": 79,
-      "rule": "boilerplate",
-      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
-    },
-    {
-      "doc_id": "ecb_account_20241114",
-      "paragraph": 69,
-      "rule": "boilerplate",
-      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
-    },
-    {
-      "doc_id": "ecb_account_20250116",
-      "paragraph": 79,
-      "rule": "boilerplate",
-      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
-    },
-    {
-      "doc_id": "ecb_account_20250227",
-      "paragraph": 72,
-      "rule": "boilerplate",
-      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
-    },
-    {
-      "doc_id": "ecb_account_20250403",
-      "paragraph": 74,
-      "rule": "boilerplate",
-      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
-    },
-    {
-      "doc_id": "ecb_account_20250522",
-      "paragraph": 71,
-      "rule": "boilerplate",
-      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
-    },
-    {
-      "doc_id": "ecb_account_20250703",
-      "paragraph": 77,
-      "rule": "boilerplate",
-      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
-    },
-    {
-      "doc_id": "ecb_account_20250828",
-      "paragraph": 66,
-      "rule": "boilerplate",
-      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
-    },
-    {
-      "doc_id": "ecb_account_20251009",
-      "paragraph": 68,
-      "rule": "boilerplate",
-      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
-    },
-    {
-      "doc_id": "ecb_account_20251127",
-      "paragraph": 74,
-      "rule": "boilerplate",
-      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
-    },
-    {
-      "doc_id": "ecb_account_20260122",
-      "paragraph": 79,
-      "rule": "boilerplate",
-      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
-    },
-    {
-      "doc_id": "ecb_account_20260305",
-      "paragraph": 79,
-      "rule": "boilerplate",
-      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
-    },
-    {
-      "doc_id": "ecb_account_20260416",
-      "paragraph": 75,
-      "rule": "boilerplate",
-      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
-    },
-    {
-      "doc_id": "ecb_account_20260528",
-      "paragraph": 81,
-      "rule": "boilerplate",
-      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
-    },
-    {
-      "doc_id": "ecb_account_20260709",
-      "paragraph": 77,
-      "rule": "boilerplate",
-      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
-    },
-    {
-      "doc_id": "ecb_account_20260827",
-      "paragraph": 76,
-      "rule": "boilerplate",
-      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
-    },
-    {
-      "doc_id": "ecb_account_20261008",
-      "paragraph": 68,
-      "rule": "boilerplate",
-      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
-    },
-    {
-      "doc_id": "ecb_account_20261126",
-      "paragraph": 98,
-      "rule": "boilerplate",
-      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
-    },
-    {
-      "doc_id": "ecb_statement_20220721",
-      "paragraph": 8,
-      "rule": "boilerplate",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
-    },
-    {
-      "doc_id": "ecb_statement_20220908",
-      "paragraph": 6,
-      "rule": "boilerplate",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
-    },
-    {
-      "doc_id": "ecb_statement_20221027",
-      "paragraph": 6,
-      "rule": "boilerplate",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
-    },
-    {
-      "doc_id": "ecb_statement_20221215",
-      "paragraph": 6,
-      "rule": "boilerplate",
-      "text": "The decisions taken today are set out in a press release available on our website."
-    },
-    {
-      "doc_id": "ecb_statement_20221215",
-      "paragraph": 7,
-      "rule": "boilerplate",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
-    },
-    {
-      "doc_id": "ecb_statement_20230202",
-      "paragraph": 5,
-      "rule": "boilerplate",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
-    },
-    {
-      "doc_id": "ecb_statement_20230316",
-      "paragraph": 5,
-      "rule": "boilerplate",
-      "text": "The decisions taken today are set out in a press release available on our website."
-    },
-    {
-      "doc_id": "ecb_statement_20230316",
-      "paragraph": 6,
-      "rule": "boilerplate",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
-    },
-    {
-      "doc_id": "ecb_statement_20230504",
-      "paragraph": 4,
-      "rule": "boilerplate",
-      "text": "The decisions taken today are set out in a press release available on our website."
-    },
-    {
-      "doc_id": "ecb_statement_20230504",
-      "paragraph": 5,
-      "rule": "boilerplate",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
-    },
-    {
-      "doc_id": "ecb_statement_20230504",
-      "paragraph": 17,
-      "rule": "duplicate_in_doc",
-      "text": "Our future decisions will ensure that the policy rates will be brought to levels sufficiently restrictive to achieve a timely return of inflation to our two per cent medium-term target and will be kept at those levels for as long as necessary. We will continue to follow a data-dependent approach to determining the appropriate level and duration of restriction. In particular, our policy rate decisions will continue to be based on our assessment of the inflation outlook in light of the incoming economic and financial data, the dynamics of underlying inflation, and the strength of monetary policy transmission."
-    },
-    {
-      "doc_id": "ecb_statement_20230615",
-      "paragraph": 6,
-      "rule": "boilerplate",
-      "text": "The decisions taken today are set out in a press release available on our website."
-    },
-    {
-      "doc_id": "ecb_statement_20230615",
-      "paragraph": 7,
-      "rule": "boilerplate",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
-    },
-    {
-      "doc_id": "ecb_statement_20230615",
-      "paragraph": 20,
-      "rule": "duplicate_in_doc",
-      "text": "Our future decisions will ensure that the key ECB interest rates will be brought to levels sufficiently restrictive to achieve a timely return of inflation to our two per cent medium-term target and will be kept at those levels for as long as necessary. We will continue to follow a data-dependent approach to determining the appropriate level and duration of restriction. In particular, our interest rate decisions will continue to be based on our assessment of the inflation outlook in light of the incoming economic and financial data, the dynamics of underlying inflation, and the strength of monetary policy transmission."
-    },
-    {
-      "doc_id": "ecb_statement_20230727",
-      "paragraph": 6,
-      "rule": "boilerplate",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
-    },
-    {
-      "doc_id": "ecb_statement_20230727",
-      "paragraph": 20,
-      "rule": "duplicate_in_doc",
-      "text": "Our future decisions will ensure that the key ECB interest rates will be set at sufficiently restrictive levels for as long as necessary to achieve a timely return of inflation to our two per cent medium-term target. We will continue to follow a data-dependent approach to determining the appropriate level and duration of restriction. In particular, our interest rate decisions will continue to be based on our assessment of the inflation outlook in light of the incoming economic and financial data, the dynamics of underlying inflation, and the strength of monetary policy transmission."
-    },
-    {
-      "doc_id": "ecb_statement_20230914",
-      "paragraph": 4,
-      "rule": "boilerplate",
-      "text": "The decisions taken today are set out in a press release available on our website."
-    },
-    {
-      "doc_id": "ecb_statement_20230914",
-      "paragraph": 5,
-      "rule": "boilerplate",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
-    },
-    {
-      "doc_id": "ecb_statement_20231026",
-      "paragraph": 4,
-      "rule": "boilerplate",
-      "text": "The decisions taken today are set out in a press release available on our website."
-    },
-    {
-      "doc_id": "ecb_statement_20231026",
-      "paragraph": 5,
-      "rule": "boilerplate",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
-    },
-    {
-      "doc_id": "ecb_statement_20231026",
-      "paragraph": 17,
-      "rule": "duplicate_in_doc",
-      "text": "The Governing Council today decided to keep the three key ECB interest rates unchanged. The incoming information has broadly confirmed our previous assessment of the medium-term inflation outlook. Inflation is still expected to stay too high for too long, and domestic price pressures remain strong. At the same time, inflation dropped markedly in September, including due to strong base effects, and most measures of underlying inflation have continued to ease. Our past interest rate increases continue to be transmitted forcefully into financing conditions. This is increasingly dampening demand and thereby helps push down inflation."
-    },
-    {
-      "doc_id": "ecb_statement_20231214",
-      "paragraph": 7,
-      "rule": "boilerplate",
-      "text": "The decisions taken today are set out in a press release available on our website."
-    },
-    {
-      "doc_id": "ecb_statement_20231214",
-      "paragraph": 8,
-      "rule": "boilerplate",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
-    },
-    {
-      "doc_id": "ecb_statement_20240125",
-      "paragraph": 4,
-      "rule": "boilerplate",
-      "text": "The decisions taken today are set out in a press release available on our website."
-    },
-    {
-      "doc_id": "ecb_statement_20240125",
-      "paragraph": 5,
-      "rule": "boilerplate",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
-    },
-    {
-      "doc_id": "ecb_statement_20240307",
-      "paragraph": 4,
-      "rule": "boilerplate",
-      "text": "The decisions taken today are set out in a press release available on our website."
-    },
-    {
-      "doc_id": "ecb_statement_20240307",
-      "paragraph": 5,
-      "rule": "boilerplate",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
-    },
-    {
-      "doc_id": "ecb_statement_20240411",
-      "paragraph": 3,
-      "rule": "boilerplate",
-      "text": "The decisions taken today are set out in a press release available on our website."
-    },
-    {
-      "doc_id": "ecb_statement_20240411",
-      "paragraph": 4,
-      "rule": "boilerplate",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
-    },
-    {
-      "doc_id": "ecb_statement_20240606",
-      "paragraph": 5,
-      "rule": "boilerplate",
-      "text": "The decisions taken today are set out in a press release available on our website."
-    },
-    {
-      "doc_id": "ecb_statement_20240606",
-      "paragraph": 6,
-      "rule": "boilerplate",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
-    },
-    {
-      "doc_id": "ecb_statement_20240718",
-      "paragraph": 3,
-      "rule": "boilerplate",
-      "text": "The decisions taken today are set out in a press release available on our website."
-    },
-    {
-      "doc_id": "ecb_statement_20240718",
-      "paragraph": 4,
-      "rule": "boilerplate",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
-    },
-    {
-      "doc_id": "ecb_statement_20240912",
-      "paragraph": 6,
-      "rule": "boilerplate",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
-    },
-    {
-      "doc_id": "ecb_statement_20241017",
-      "paragraph": 4,
-      "rule": "boilerplate",
-      "text": "The decisions taken today are set out in a press release available on our website."
-    },
-    {
-      "doc_id": "ecb_statement_20241017",
-      "paragraph": 5,
-      "rule": "boilerplate",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
-    },
-    {
-      "doc_id": "ecb_statement_20241212",
-      "paragraph": 7,
-      "rule": "boilerplate",
-      "text": "The decisions taken today are set out in a press release available on our website."
-    },
-    {
-      "doc_id": "ecb_statement_20241212",
-      "paragraph": 8,
-      "rule": "boilerplate",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
-    },
-    {
-      "doc_id": "ecb_statement_20250130",
-      "paragraph": 5,
-      "rule": "boilerplate",
-      "text": "The decisions taken today are set out in a press release available on our website."
-    },
-    {
-      "doc_id": "ecb_statement_20250130",
-      "paragraph": 6,
-      "rule": "boilerplate",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
-    },
-    {
-      "doc_id": "ecb_statement_20250306",
-      "paragraph": 6,
-      "rule": "boilerplate",
-      "text": "The decisions taken today are set out in a press release available on our website."
-    },
-    {
-      "doc_id": "ecb_statement_20250306",
-      "paragraph": 7,
-      "rule": "boilerplate",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
-    },
-    {
-      "doc_id": "ecb_statement_20250417",
-      "paragraph": 4,
-      "rule": "boilerplate",
-      "text": "The decisions taken today are set out in a press release available on our website."
-    },
-    {
-      "doc_id": "ecb_statement_20250417",
-      "paragraph": 5,
-      "rule": "boilerplate",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
-    },
-    {
-      "doc_id": "ecb_statement_20250605",
-      "paragraph": 7,
-      "rule": "boilerplate",
-      "text": "The decisions taken today are set out in a press release available on our website."
-    },
-    {
-      "doc_id": "ecb_statement_20250605",
-      "paragraph": 8,
-      "rule": "boilerplate",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
-    },
-    {
-      "doc_id": "ecb_statement_20250724",
-      "paragraph": 3,
-      "rule": "boilerplate",
-      "text": "The decisions taken today are set out in a press release available on our website."
-    },
-    {
-      "doc_id": "ecb_statement_20250724",
-      "paragraph": 4,
-      "rule": "boilerplate",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
-    },
-    {
-      "doc_id": "ecb_statement_20250911",
-      "paragraph": 4,
-      "rule": "boilerplate",
-      "text": "The decisions taken today are set out in a press release available on our website."
-    },
-    {
-      "doc_id": "ecb_statement_20250911",
-      "paragraph": 5,
-      "rule": "boilerplate",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
-    },
-    {
-      "doc_id": "ecb_statement_20251030",
-      "paragraph": 3,
-      "rule": "boilerplate",
-      "text": "The decisions taken today are set out in a press release available on our website."
-    },
-    {
-      "doc_id": "ecb_statement_20251030",
-      "paragraph": 4,
-      "rule": "boilerplate",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
-    },
-    {
-      "doc_id": "ecb_statement_20251218",
-      "paragraph": 4,
-      "rule": "boilerplate",
-      "text": "The decisions taken today are set out in a press release available on our website."
-    },
-    {
-      "doc_id": "ecb_statement_20251218",
-      "paragraph": 5,
-      "rule": "boilerplate",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
-    },
-    {
-      "doc_id": "ecb_statement_20260205",
-      "paragraph": 2,
-      "rule": "short",
-      "text": "We will now report on the outcome of today’s meeting."
-    },
-    {
-      "doc_id": "ecb_statement_20260205",
-      "paragraph": 5,
-      "rule": "boilerplate",
-      "text": "The decisions taken today are set out in a press release available on our website."
-    },
-    {
-      "doc_id": "ecb_statement_20260205",
-      "paragraph": 6,
-      "rule": "boilerplate",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
-    },
-    {
-      "doc_id": "ecb_statement_20260319",
-      "paragraph": 6,
-      "rule": "boilerplate",
-      "text": "The decisions taken today are set out in a press release available on our website."
-    },
-    {
-      "doc_id": "ecb_statement_20260319",
-      "paragraph": 7,
-      "rule": "boilerplate",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
-    },
-    {
-      "doc_id": "ecb_statement_20260430",
-      "paragraph": 5,
-      "rule": "boilerplate",
-      "text": "The decisions taken today are set out in a press release available on our website."
-    },
-    {
-      "doc_id": "ecb_statement_20260430",
-      "paragraph": 6,
-      "rule": "boilerplate",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
-    },
-    {
-      "doc_id": "ecb_statement_20260611",
-      "paragraph": 5,
-      "rule": "boilerplate",
-      "text": "The decisions taken today are set out in a press release available on our website."
-    },
-    {
-      "doc_id": "ecb_statement_20260611",
-      "paragraph": 6,
-      "rule": "boilerplate",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
-    },
-    {
-      "doc_id": "ecb_statement_20260723",
-      "paragraph": 3,
-      "rule": "boilerplate",
-      "text": "The decisions taken today are set out in a press release available on our website."
-    },
-    {
-      "doc_id": "ecb_statement_20260723",
-      "paragraph": 4,
-      "rule": "boilerplate",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
-    },
-    {
-      "doc_id": "ecb_statement_20260910",
-      "paragraph": 5,
-      "rule": "boilerplate",
-      "text": "The decisions taken today are set out in a press release available on our website."
-    },
-    {
-      "doc_id": "ecb_statement_20260910",
-      "paragraph": 6,
-      "rule": "boilerplate",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
-    },
-    {
-      "doc_id": "ecb_statement_20261029",
-      "paragraph": 3,
-      "rule": "boilerplate",
-      "text": "The decisions taken today are set out in a press release available on our website."
-    },
-    {
-      "doc_id": "ecb_statement_20261029",
-      "paragraph": 4,
-      "rule": "boilerplate",
-      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
-    },
     {
       "doc_id": "fed_minutes_20220126",
       "paragraph": 11,
@@ -1514,17 +914,611 @@
       "paragraph": 45,
       "rule": "short",
       "text": "Conduct standing overnight repurchase agreement operations at a rate of 4.0 percent."
+    },
+    {
+      "doc_id": "ecb_account_20220707",
+      "paragraph": 57,
+      "rule": "short",
+      "text": "The sequential plan had several attractive elements."
+    },
+    {
+      "doc_id": "ecb_account_20230420",
+      "paragraph": 75,
+      "rule": "boilerplate",
+      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
+    },
+    {
+      "doc_id": "ecb_account_20230601",
+      "paragraph": 74,
+      "rule": "boilerplate",
+      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
+    },
+    {
+      "doc_id": "ecb_account_20230713",
+      "paragraph": 82,
+      "rule": "boilerplate",
+      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
+    },
+    {
+      "doc_id": "ecb_account_20231012",
+      "paragraph": 90,
+      "rule": "boilerplate",
+      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
+    },
+    {
+      "doc_id": "ecb_account_20231123",
+      "paragraph": 81,
+      "rule": "boilerplate",
+      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
+    },
+    {
+      "doc_id": "ecb_account_20240118",
+      "paragraph": 86,
+      "rule": "boilerplate",
+      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
+    },
+    {
+      "doc_id": "ecb_account_20240222",
+      "paragraph": 78,
+      "rule": "boilerplate",
+      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
+    },
+    {
+      "doc_id": "ecb_account_20240404",
+      "paragraph": 56,
+      "rule": "duplicate_in_doc",
+      "text": "Upside risks to inflation included the heightened geopolitical tensions, especially in the Middle East, which could push energy prices and freight costs higher in the near term and disrupt global trade. Inflation could also turn out higher than anticipated if wages increased by more than expected or profit margins proved more resilient. By contrast, inflation could surprise on the downside if monetary policy dampened demand more than expected, or if the economic environment in the rest of the world worsened unexpectedly."
+    },
+    {
+      "doc_id": "ecb_account_20240404",
+      "paragraph": 71,
+      "rule": "boilerplate",
+      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
+    },
+    {
+      "doc_id": "ecb_account_20240510",
+      "paragraph": 65,
+      "rule": "boilerplate",
+      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
+    },
+    {
+      "doc_id": "ecb_account_20240704",
+      "paragraph": 85,
+      "rule": "boilerplate",
+      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
+    },
+    {
+      "doc_id": "ecb_account_20240822",
+      "paragraph": 60,
+      "rule": "boilerplate",
+      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
+    },
+    {
+      "doc_id": "ecb_account_20241010",
+      "paragraph": 79,
+      "rule": "boilerplate",
+      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
+    },
+    {
+      "doc_id": "ecb_account_20241114",
+      "paragraph": 69,
+      "rule": "boilerplate",
+      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
+    },
+    {
+      "doc_id": "ecb_account_20250116",
+      "paragraph": 79,
+      "rule": "boilerplate",
+      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
+    },
+    {
+      "doc_id": "ecb_account_20250227",
+      "paragraph": 72,
+      "rule": "boilerplate",
+      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
+    },
+    {
+      "doc_id": "ecb_account_20250403",
+      "paragraph": 74,
+      "rule": "boilerplate",
+      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
+    },
+    {
+      "doc_id": "ecb_account_20250522",
+      "paragraph": 71,
+      "rule": "boilerplate",
+      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
+    },
+    {
+      "doc_id": "ecb_account_20250703",
+      "paragraph": 77,
+      "rule": "boilerplate",
+      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
+    },
+    {
+      "doc_id": "ecb_account_20250828",
+      "paragraph": 66,
+      "rule": "boilerplate",
+      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
+    },
+    {
+      "doc_id": "ecb_account_20251009",
+      "paragraph": 68,
+      "rule": "boilerplate",
+      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
+    },
+    {
+      "doc_id": "ecb_account_20251127",
+      "paragraph": 74,
+      "rule": "boilerplate",
+      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
+    },
+    {
+      "doc_id": "ecb_account_20260122",
+      "paragraph": 79,
+      "rule": "boilerplate",
+      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
+    },
+    {
+      "doc_id": "ecb_account_20260305",
+      "paragraph": 79,
+      "rule": "boilerplate",
+      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
+    },
+    {
+      "doc_id": "ecb_account_20260416",
+      "paragraph": 75,
+      "rule": "boilerplate",
+      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
+    },
+    {
+      "doc_id": "ecb_account_20260528",
+      "paragraph": 81,
+      "rule": "boilerplate",
+      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
+    },
+    {
+      "doc_id": "ecb_account_20260709",
+      "paragraph": 77,
+      "rule": "boilerplate",
+      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
+    },
+    {
+      "doc_id": "ecb_account_20260827",
+      "paragraph": 76,
+      "rule": "boilerplate",
+      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
+    },
+    {
+      "doc_id": "ecb_account_20261008",
+      "paragraph": 68,
+      "rule": "boilerplate",
+      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
+    },
+    {
+      "doc_id": "ecb_account_20261126",
+      "paragraph": 98,
+      "rule": "boilerplate",
+      "text": "Taking into account the foregoing discussion among the members, upon a proposal by the President, the Governing Council took the monetary policy decisions as set out in the monetary policy press release. The members of the Governing Council subsequently finalised the monetary policy statement, which the President and the Vice-President would, as usual, deliver at the press conference following the Governing Council meeting."
+    },
+    {
+      "doc_id": "ecb_statement_20220721",
+      "paragraph": 8,
+      "rule": "boilerplate",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
+    },
+    {
+      "doc_id": "ecb_statement_20220908",
+      "paragraph": 6,
+      "rule": "boilerplate",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
+    },
+    {
+      "doc_id": "ecb_statement_20221027",
+      "paragraph": 6,
+      "rule": "boilerplate",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
+    },
+    {
+      "doc_id": "ecb_statement_20221215",
+      "paragraph": 6,
+      "rule": "boilerplate",
+      "text": "The decisions taken today are set out in a press release available on our website."
+    },
+    {
+      "doc_id": "ecb_statement_20221215",
+      "paragraph": 7,
+      "rule": "boilerplate",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
+    },
+    {
+      "doc_id": "ecb_statement_20230202",
+      "paragraph": 5,
+      "rule": "boilerplate",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
+    },
+    {
+      "doc_id": "ecb_statement_20230316",
+      "paragraph": 5,
+      "rule": "boilerplate",
+      "text": "The decisions taken today are set out in a press release available on our website."
+    },
+    {
+      "doc_id": "ecb_statement_20230316",
+      "paragraph": 6,
+      "rule": "boilerplate",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
+    },
+    {
+      "doc_id": "ecb_statement_20230504",
+      "paragraph": 4,
+      "rule": "boilerplate",
+      "text": "The decisions taken today are set out in a press release available on our website."
+    },
+    {
+      "doc_id": "ecb_statement_20230504",
+      "paragraph": 5,
+      "rule": "boilerplate",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
+    },
+    {
+      "doc_id": "ecb_statement_20230504",
+      "paragraph": 17,
+      "rule": "duplicate_in_doc",
+      "text": "Our future decisions will ensure that the policy rates will be brought to levels sufficiently restrictive to achieve a timely return of inflation to our two per cent medium-term target and will be kept at those levels for as long as necessary. We will continue to follow a data-dependent approach to determining the appropriate level and duration of restriction. In particular, our policy rate decisions will continue to be based on our assessment of the inflation outlook in light of the incoming economic and financial data, the dynamics of underlying inflation, and the strength of monetary policy transmission."
+    },
+    {
+      "doc_id": "ecb_statement_20230615",
+      "paragraph": 6,
+      "rule": "boilerplate",
+      "text": "The decisions taken today are set out in a press release available on our website."
+    },
+    {
+      "doc_id": "ecb_statement_20230615",
+      "paragraph": 7,
+      "rule": "boilerplate",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
+    },
+    {
+      "doc_id": "ecb_statement_20230615",
+      "paragraph": 20,
+      "rule": "duplicate_in_doc",
+      "text": "Our future decisions will ensure that the key ECB interest rates will be brought to levels sufficiently restrictive to achieve a timely return of inflation to our two per cent medium-term target and will be kept at those levels for as long as necessary. We will continue to follow a data-dependent approach to determining the appropriate level and duration of restriction. In particular, our interest rate decisions will continue to be based on our assessment of the inflation outlook in light of the incoming economic and financial data, the dynamics of underlying inflation, and the strength of monetary policy transmission."
+    },
+    {
+      "doc_id": "ecb_statement_20230727",
+      "paragraph": 6,
+      "rule": "boilerplate",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
+    },
+    {
+      "doc_id": "ecb_statement_20230727",
+      "paragraph": 20,
+      "rule": "duplicate_in_doc",
+      "text": "Our future decisions will ensure that the key ECB interest rates will be set at sufficiently restrictive levels for as long as necessary to achieve a timely return of inflation to our two per cent medium-term target. We will continue to follow a data-dependent approach to determining the appropriate level and duration of restriction. In particular, our interest rate decisions will continue to be based on our assessment of the inflation outlook in light of the incoming economic and financial data, the dynamics of underlying inflation, and the strength of monetary policy transmission."
+    },
+    {
+      "doc_id": "ecb_statement_20230914",
+      "paragraph": 4,
+      "rule": "boilerplate",
+      "text": "The decisions taken today are set out in a press release available on our website."
+    },
+    {
+      "doc_id": "ecb_statement_20230914",
+      "paragraph": 5,
+      "rule": "boilerplate",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
+    },
+    {
+      "doc_id": "ecb_statement_20231026",
+      "paragraph": 4,
+      "rule": "boilerplate",
+      "text": "The decisions taken today are set out in a press release available on our website."
+    },
+    {
+      "doc_id": "ecb_statement_20231026",
+      "paragraph": 5,
+      "rule": "boilerplate",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
+    },
+    {
+      "doc_id": "ecb_statement_20231214",
+      "paragraph": 7,
+      "rule": "boilerplate",
+      "text": "The decisions taken today are set out in a press release available on our website."
+    },
+    {
+      "doc_id": "ecb_statement_20231214",
+      "paragraph": 8,
+      "rule": "boilerplate",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
+    },
+    {
+      "doc_id": "ecb_statement_20240125",
+      "paragraph": 4,
+      "rule": "boilerplate",
+      "text": "The decisions taken today are set out in a press release available on our website."
+    },
+    {
+      "doc_id": "ecb_statement_20240125",
+      "paragraph": 5,
+      "rule": "boilerplate",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
+    },
+    {
+      "doc_id": "ecb_statement_20240307",
+      "paragraph": 4,
+      "rule": "boilerplate",
+      "text": "The decisions taken today are set out in a press release available on our website."
+    },
+    {
+      "doc_id": "ecb_statement_20240307",
+      "paragraph": 5,
+      "rule": "boilerplate",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
+    },
+    {
+      "doc_id": "ecb_statement_20240411",
+      "paragraph": 3,
+      "rule": "boilerplate",
+      "text": "The decisions taken today are set out in a press release available on our website."
+    },
+    {
+      "doc_id": "ecb_statement_20240411",
+      "paragraph": 4,
+      "rule": "boilerplate",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
+    },
+    {
+      "doc_id": "ecb_statement_20240606",
+      "paragraph": 5,
+      "rule": "boilerplate",
+      "text": "The decisions taken today are set out in a press release available on our website."
+    },
+    {
+      "doc_id": "ecb_statement_20240606",
+      "paragraph": 6,
+      "rule": "boilerplate",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
+    },
+    {
+      "doc_id": "ecb_statement_20240718",
+      "paragraph": 3,
+      "rule": "boilerplate",
+      "text": "The decisions taken today are set out in a press release available on our website."
+    },
+    {
+      "doc_id": "ecb_statement_20240718",
+      "paragraph": 4,
+      "rule": "boilerplate",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
+    },
+    {
+      "doc_id": "ecb_statement_20240912",
+      "paragraph": 6,
+      "rule": "boilerplate",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
+    },
+    {
+      "doc_id": "ecb_statement_20241017",
+      "paragraph": 4,
+      "rule": "boilerplate",
+      "text": "The decisions taken today are set out in a press release available on our website."
+    },
+    {
+      "doc_id": "ecb_statement_20241017",
+      "paragraph": 5,
+      "rule": "boilerplate",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
+    },
+    {
+      "doc_id": "ecb_statement_20241212",
+      "paragraph": 7,
+      "rule": "boilerplate",
+      "text": "The decisions taken today are set out in a press release available on our website."
+    },
+    {
+      "doc_id": "ecb_statement_20241212",
+      "paragraph": 8,
+      "rule": "boilerplate",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
+    },
+    {
+      "doc_id": "ecb_statement_20250130",
+      "paragraph": 5,
+      "rule": "boilerplate",
+      "text": "The decisions taken today are set out in a press release available on our website."
+    },
+    {
+      "doc_id": "ecb_statement_20250130",
+      "paragraph": 6,
+      "rule": "boilerplate",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
+    },
+    {
+      "doc_id": "ecb_statement_20250306",
+      "paragraph": 6,
+      "rule": "boilerplate",
+      "text": "The decisions taken today are set out in a press release available on our website."
+    },
+    {
+      "doc_id": "ecb_statement_20250306",
+      "paragraph": 7,
+      "rule": "boilerplate",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
+    },
+    {
+      "doc_id": "ecb_statement_20250417",
+      "paragraph": 4,
+      "rule": "boilerplate",
+      "text": "The decisions taken today are set out in a press release available on our website."
+    },
+    {
+      "doc_id": "ecb_statement_20250417",
+      "paragraph": 5,
+      "rule": "boilerplate",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
+    },
+    {
+      "doc_id": "ecb_statement_20250605",
+      "paragraph": 7,
+      "rule": "boilerplate",
+      "text": "The decisions taken today are set out in a press release available on our website."
+    },
+    {
+      "doc_id": "ecb_statement_20250605",
+      "paragraph": 8,
+      "rule": "boilerplate",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
+    },
+    {
+      "doc_id": "ecb_statement_20250724",
+      "paragraph": 3,
+      "rule": "boilerplate",
+      "text": "The decisions taken today are set out in a press release available on our website."
+    },
+    {
+      "doc_id": "ecb_statement_20250724",
+      "paragraph": 4,
+      "rule": "boilerplate",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
+    },
+    {
+      "doc_id": "ecb_statement_20250911",
+      "paragraph": 4,
+      "rule": "boilerplate",
+      "text": "The decisions taken today are set out in a press release available on our website."
+    },
+    {
+      "doc_id": "ecb_statement_20250911",
+      "paragraph": 5,
+      "rule": "boilerplate",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
+    },
+    {
+      "doc_id": "ecb_statement_20251030",
+      "paragraph": 3,
+      "rule": "boilerplate",
+      "text": "The decisions taken today are set out in a press release available on our website."
+    },
+    {
+      "doc_id": "ecb_statement_20251030",
+      "paragraph": 4,
+      "rule": "boilerplate",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
+    },
+    {
+      "doc_id": "ecb_statement_20251218",
+      "paragraph": 4,
+      "rule": "boilerplate",
+      "text": "The decisions taken today are set out in a press release available on our website."
+    },
+    {
+      "doc_id": "ecb_statement_20251218",
+      "paragraph": 5,
+      "rule": "boilerplate",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
+    },
+    {
+      "doc_id": "ecb_statement_20260205",
+      "paragraph": 2,
+      "rule": "short",
+      "text": "We will now report on the outcome of today’s meeting."
+    },
+    {
+      "doc_id": "ecb_statement_20260205",
+      "paragraph": 5,
+      "rule": "boilerplate",
+      "text": "The decisions taken today are set out in a press release available on our website."
+    },
+    {
+      "doc_id": "ecb_statement_20260205",
+      "paragraph": 6,
+      "rule": "boilerplate",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
+    },
+    {
+      "doc_id": "ecb_statement_20260319",
+      "paragraph": 6,
+      "rule": "boilerplate",
+      "text": "The decisions taken today are set out in a press release available on our website."
+    },
+    {
+      "doc_id": "ecb_statement_20260319",
+      "paragraph": 7,
+      "rule": "boilerplate",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
+    },
+    {
+      "doc_id": "ecb_statement_20260430",
+      "paragraph": 5,
+      "rule": "boilerplate",
+      "text": "The decisions taken today are set out in a press release available on our website."
+    },
+    {
+      "doc_id": "ecb_statement_20260430",
+      "paragraph": 6,
+      "rule": "boilerplate",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
+    },
+    {
+      "doc_id": "ecb_statement_20260611",
+      "paragraph": 5,
+      "rule": "boilerplate",
+      "text": "The decisions taken today are set out in a press release available on our website."
+    },
+    {
+      "doc_id": "ecb_statement_20260611",
+      "paragraph": 6,
+      "rule": "boilerplate",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
+    },
+    {
+      "doc_id": "ecb_statement_20260723",
+      "paragraph": 3,
+      "rule": "boilerplate",
+      "text": "The decisions taken today are set out in a press release available on our website."
+    },
+    {
+      "doc_id": "ecb_statement_20260723",
+      "paragraph": 4,
+      "rule": "boilerplate",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
+    },
+    {
+      "doc_id": "ecb_statement_20260910",
+      "paragraph": 5,
+      "rule": "boilerplate",
+      "text": "The decisions taken today are set out in a press release available on our website."
+    },
+    {
+      "doc_id": "ecb_statement_20260910",
+      "paragraph": 6,
+      "rule": "boilerplate",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
+    },
+    {
+      "doc_id": "ecb_statement_20261029",
+      "paragraph": 3,
+      "rule": "boilerplate",
+      "text": "The decisions taken today are set out in a press release available on our website."
+    },
+    {
+      "doc_id": "ecb_statement_20261029",
+      "paragraph": 4,
+      "rule": "boilerplate",
+      "text": "I will now outline in more detail how we see the economy and inflation developing and will then explain our assessment of financial and monetary conditions."
     }
   ],
-  "threads": 2,
+  "threads": "all",
   "timings_s": {
-    "clean_s": 0.07,
-    "embed_s": 95.43,
-    "write_s": 0.16,
-    "total_s": 95.66
+    "clean_s": 0.05,
+    "embed_s": 82.32,
+    "write_s": 0.26,
+    "total_s": 82.63
   },
   "file_sizes_mb": {
-    "index.faiss": 9.82,
+    "index.faiss": 9.83,
     "passages.parquet": 1.22
   }
 }
