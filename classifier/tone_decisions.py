@@ -19,6 +19,7 @@ Usage:
 """
 from __future__ import annotations
 
+import argparse
 from pathlib import Path
 
 import pandas as pd
@@ -82,6 +83,7 @@ def plot(table: pd.DataFrame, path: Path) -> None:
 
 
 def main() -> None:
+    argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
     sentences = pd.read_csv(DATA / "sentences.csv")
     decisions = pd.read_csv(DATA / "decisions.csv")
     model = model_name()

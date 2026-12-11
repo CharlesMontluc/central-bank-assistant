@@ -20,6 +20,7 @@ Usage:
 """
 from __future__ import annotations
 
+import argparse
 import json
 import re
 from fractions import Fraction
@@ -88,6 +89,7 @@ def build(data: Path = DATA) -> pd.DataFrame:
 
 
 def main() -> None:
+    argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
     table = build()
     table.to_csv(DATA / "decisions.csv", index=False)
     print(table.groupby(["bank", "decision"]).size().unstack(fill_value=0).to_string())
