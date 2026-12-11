@@ -1,0 +1,2175 @@
+{
+ "run_at": "2026-12-11T14:30:19+00:00",
+ "git_commit": "8c17fcd7a60c3790db56dbc9dd99761bd45d35cb",
+ "questions": 20,
+ "cold_start_s": {
+  "load_s": 5.13,
+  "first_search_s": 0.47,
+  "rerank_mode": {
+   "passages": 20,
+   "warm_up_rerank_s": 0.123,
+   "reason": "rerank of 20 took 0.12 s (<= 2.0 s)"
+  },
+  "llm": "ready"
+ },
+ "automatic_metrics": {
+  "retrieval_doc_hit@5": {
+   "count": 13,
+   "n": 15,
+   "share": 0.867,
+   "wilson_95": [
+    0.621,
+    0.963
+   ]
+  },
+  "retrieval_paragraph_hit@5": {
+   "count": 11,
+   "n": 15,
+   "share": 0.733,
+   "wilson_95": [
+    0.48,
+    0.891
+   ]
+  },
+  "correct_refusals": {
+   "count": 5,
+   "n": 5,
+   "share": 1.0,
+   "wilson_95": [
+    0.566,
+    1.0
+   ]
+  },
+  "false_refusals": {
+   "count": 1,
+   "n": 15,
+   "share": 0.067,
+   "wilson_95": [
+    0.012,
+    0.298
+   ]
+  },
+  "errors": 0,
+  "no_rag_errors": 0,
+  "latency_s": {
+   "p50": 1.46,
+   "p95": 3.52,
+   "max": 4.99
+  }
+ },
+ "prompt_versions": {
+  "answer": "answer-v1",
+  "baseline": "baseline-v1"
+ },
+ "config": {
+  "EMBED_MODEL": "BAAI/bge-small-en-v1.5",
+  "RERANK_MODEL": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+  "RERANK_N": 20,
+  "RERANK_MAX_LENGTH": 256,
+  "RRF_K": 60,
+  "HYBRID_CANDIDATES": 50,
+  "GATE_THRESHOLD": 0.4051,
+  "ANSWER_TOP_K": 5,
+  "ANSWER_DEADLINE_S": 9.0,
+  "ANSWER_MAX_TOKENS": 400
+ },
+ "records": [
+  {
+   "id": "t01",
+   "rag": {
+    "answer": "The ECB raised its three key interest rates by 75 basis points at its 8 September 2022 meeting [4][1]. This was described as a major step frontloading the transition from highly accommodative policy rates [2][3]. The account also noted that the 75 basis point move should not signal similar increases at future meetings, with decisions remaining data-dependent [1][4].",
+    "refused": false,
+    "citations": [
+     {
+      "doc_id": "ecb_account_20221006",
+      "bank": "ecb",
+      "doc_type": "account",
+      "meeting_date": "2022-09-08",
+      "paragraph": 78,
+      "text": "At the end of the discussion, all members joined a consensus to raise the three key ECB interest rates by 75 basis points, while reaffirming that the Governing Council’s decision remained data-dependent and that a 75 basis point increase should not signal that the Governing Council intended to agree on interest rate increases of a similar magnitude at its future meetings. It was seen as essential to communicate prudently on the way forward and to counter the risk of increased volatility in the bond market by referring to a frontloading of interest rate normalisation.",
+      "url": "https://www.ecb.europa.eu/press/accounts/2022/html/ecb.mg221006~a5f7fb03f3.en.html",
+      "score": 1.0
+     },
+     {
+      "doc_id": "ecb_statement_20220908",
+      "bank": "ecb",
+      "doc_type": "statement",
+      "meeting_date": "2022-09-08",
+      "paragraph": 18,
+      "text": "Summing up, we raised the three key ECB interest rates by 75 basis points today, and expect to raise interest rates further, because inflation remains far too high and is likely to stay above our target for an extended period. This major step frontloads the transition from the prevailing highly accommodative level of policy rates towards levels that will support a timely return of inflation to our two per cent medium-term target.",
+      "url": "https://www.ecb.europa.eu/press/press_conference/monetary-policy-statement/2022/html/ecb.is220908~cd8363c58e.en.html",
+      "score": 1.0
+     },
+     {
+      "doc_id": "ecb_account_20221006",
+      "bank": "ecb",
+      "doc_type": "account",
+      "meeting_date": "2022-09-08",
+      "paragraph": 42,
+      "text": "Mr Lane proposed that the three key ECB interest rates be raised by 75 basis points at the present meeting. This major step would frontload the transition from the prevailing highly accommodative level of policy rates towards levels that would ensure a timely return of inflation to the ECB’s 2% medium-term target. He furthermore proposed to communicate that, based on the current assessment, over the next several meetings interest rates were expected to be raised further to dampen demand and guard against the risk of a persistent upward shift in inflation expectations.",
+      "url": "https://www.ecb.europa.eu/press/accounts/2022/html/ecb.mg221006~a5f7fb03f3.en.html",
+      "score": 1.0
+     },
+     {
+      "doc_id": "ecb_statement_20220908",
+      "bank": "ecb",
+      "doc_type": "statement",
+      "meeting_date": "2022-09-08",
+      "paragraph": 1,
+      "text": "The Governing Council today decided to raise the three key ECB interest rates by 75 basis points. This major step frontloads the transition from the prevailing highly accommodative level of policy rates towards levels that will ensure the timely return of inflation to our two per cent medium-term target. Based on our current assessment, over the next several meetings we expect to raise interest rates further to dampen demand and guard against the risk of a persistent upward shift in inflation expectations. We will regularly re-evaluate our policy path in light of incoming information and the evolving inflation outlook. Our future policy rate decisions will continue to be data-dependent and follow a meeting-by-meeting approach.",
+      "url": "https://www.ecb.europa.eu/press/press_conference/monetary-policy-statement/2022/html/ecb.is220908~cd8363c58e.en.html",
+      "score": 1.0
+     },
+     {
+      "doc_id": "ecb_account_20221006",
+      "bank": "ecb",
+      "doc_type": "account",
+      "meeting_date": "2022-09-08",
+      "paragraph": 74,
+      "text": "Turning to the size of the interest rate increase, a very large number of members, in line with Mr Lane’s proposal, expressed a preference for raising the key ECB interest rates by 75 basis points. A 75 basis point increase was judged to be a proportionate response to the further upward revisions to the inflation outlook and an important signal that the Governing Council was determined to bring inflation back to its 2% target in a timely manner. The fact that inflation had repeatedly been higher than expected and the upward revision to the medium-term inflation projections were seen as calling for a faster pace of monetary policy normalisation to keep inflation expectations anchored at the target level in the medium term. Market participants had priced in a larger interest rate increase than in July in response to the latest inflation data.",
+      "url": "https://www.ecb.europa.eu/press/accounts/2022/html/ecb.mg221006~a5f7fb03f3.en.html",
+      "score": 0.9999
+     }
+    ],
+    "error": null,
+    "seconds": 1.39
+   },
+   "trace": {
+    "plan": {
+     "banks": [
+      "ecb"
+     ],
+     "groups": [
+      [
+       "2022-09-08"
+      ]
+     ],
+     "refusal": null,
+     "notes": [
+      "banks ecb",
+      "months [(2022, 9)]"
+     ]
+    },
+    "retrieved": [
+     [
+      "ecb_account_20221006_p78",
+      1.0
+     ],
+     [
+      "ecb_statement_20220908_p18",
+      1.0
+     ],
+     [
+      "ecb_account_20221006_p42",
+      1.0
+     ],
+     [
+      "ecb_statement_20220908_p1",
+      1.0
+     ],
+     [
+      "ecb_account_20221006_p74",
+      0.9999
+     ],
+     [
+      "ecb_account_20221006_p76",
+      0.9998
+     ],
+     [
+      "ecb_account_20221006_p75",
+      0.9998
+     ],
+     [
+      "ecb_account_20221006_p84",
+      0.9997
+     ],
+     [
+      "ecb_account_20221006_p83",
+      0.9984
+     ],
+     [
+      "ecb_account_20221006_p28",
+      0.9943
+     ]
+    ],
+    "gate": {
+     "best_score": 1.0,
+     "threshold": 0.4051
+    }
+   },
+   "no_rag": {
+    "answer": "At its 8 September 2022 meeting, the ECB raised its three key interest rates by 75 basis points. The deposit facility rate rose to 0.75%, the main refinancing operations rate to 1.25%, and the marginal lending facility rate to 1.50%. This was the second consecutive 75 basis point hike, following the July 2022 increase, and it marked the ECB's largest rate moves since its creation.",
+    "error": null,
+    "seconds": 1.11
+   }
+  },
+  {
+   "id": "t02",
+   "rag": {
+    "answer": "The FOMC set the target range for the federal funds rate at 3-3/4 to 4 percent, maintaining it unchanged [1][2]. The Committee also continued its policy of maintaining ample reserves in the banking system [1]. Two members voted against the decision, preferring a 25 basis point increase [3]. The Board kept the interest rate on reserve balances at 3.90 percent, effective October 29, 2026 [5].",
+    "refused": false,
+    "citations": [
+     {
+      "doc_id": "fed_statement_20261028",
+      "bank": "fed",
+      "doc_type": "statement",
+      "meeting_date": "2026-10-28",
+      "paragraph": 1,
+      "text": "The Committee decided to maintain the target range for the federal funds rate at 3-3/4 to 4 percent, in support of the Federal Reserve's dual mandate. The Committee is continuing its policy of maintaining ample reserves in the banking system.",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm",
+      "score": 1.0
+     },
+     {
+      "doc_id": "fed_minutes_20261028",
+      "bank": "fed",
+      "doc_type": "minutes",
+      "meeting_date": "2026-10-28",
+      "paragraph": 49,
+      "text": "The Committee decided to maintain the target range for the federal funds rate at 3-3/4 to 4 percent, in support of the Federal Reserve's dual mandate. The Committee is continuing its policy of maintaining ample reserves in the banking system.",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm",
+      "score": 1.0
+     },
+     {
+      "doc_id": "fed_minutes_20261028",
+      "bank": "fed",
+      "doc_type": "minutes",
+      "meeting_date": "2026-10-28",
+      "paragraph": 43,
+      "text": "Committee Policy Actions In support of the Committee's dual-mandate goals, 10 members agreed to maintain the target range for the federal funds rate at 3-3/4 to 4 percent and reaffirmed the FOMC's policy of maintaining ample reserves in the banking system. Members agreed that the unemployment rate was largely unchanged and that economic activity was expanding at a strong pace amid resilient domestic spending, while inflation remained elevated relative to the Committee's 2 percent goal. Members noted that the accumulation of more information would help the Committee determine the policy stance appropriate to ensure a timely return of inflation to the Committee's 2 percent goal. The Committee underlined its continuing resolve to achieve its dual-mandate goals by indicating in its postmeeting statement that it \"will deliver price stability.\" Two members voted against the decision to maintain the target range for the federal funds rate, preferring an increase of 25 basis points in the target range at this meeting.",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm",
+      "score": 0.9999
+     },
+     {
+      "doc_id": "fed_minutes_20261028",
+      "bank": "fed",
+      "doc_type": "minutes",
+      "meeting_date": "2026-10-28",
+      "paragraph": 44,
+      "text": "Undertake open market operations as necessary to maintain the federal funds rate in a target range of 3-3/4 to 4 percent.",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm",
+      "score": 0.9999
+     },
+     {
+      "doc_id": "fed_minutes_20261028",
+      "bank": "fed",
+      "doc_type": "minutes",
+      "meeting_date": "2026-10-28",
+      "paragraph": 52,
+      "text": "Consistent with the Committee's decision to leave the target range for the federal funds rate unchanged, the Board of Governors of the Federal Reserve System voted unanimously to maintain the interest rate paid on reserve balances to 3.90 percent, effective October 29, 2026. The Board of Governors of the Federal Reserve System voted unanimously to approve the establishment of the primary credit rate at the existing level of 4.0 percent.",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm",
+      "score": 0.9999
+     }
+    ],
+    "error": null,
+    "seconds": 1.29
+   },
+   "trace": {
+    "plan": {
+     "banks": [
+      "fed"
+     ],
+     "groups": [
+      [
+       "2026-10-28"
+      ]
+     ],
+     "refusal": null,
+     "notes": [
+      "banks fed",
+      "months [(2026, 10)]"
+     ]
+    },
+    "retrieved": [
+     [
+      "fed_statement_20261028_p1",
+      1.0
+     ],
+     [
+      "fed_minutes_20261028_p49",
+      1.0
+     ],
+     [
+      "fed_minutes_20261028_p43",
+      0.9999
+     ],
+     [
+      "fed_minutes_20261028_p44",
+      0.9999
+     ],
+     [
+      "fed_minutes_20261028_p52",
+      0.9999
+     ],
+     [
+      "fed_minutes_20261028_p41",
+      0.9997
+     ],
+     [
+      "fed_minutes_20261028_p40_c2",
+      0.9996
+     ],
+     [
+      "fed_minutes_20261028_p42",
+      0.9993
+     ],
+     [
+      "fed_minutes_20261028_p40_c1",
+      0.9993
+     ],
+     [
+      "fed_minutes_20261028_p23",
+      0.9989
+     ]
+    ],
+    "gate": {
+     "best_score": 1.0,
+     "threshold": 0.4051
+    }
+   },
+   "no_rag": {
+    "answer": "I don't have reliable information about the outcome of an FOMC meeting on 28 October 2026. My knowledge has a cutoff, and I can't verify decisions made on or after that date. The FOMC typically announces its target range for the federal funds rate in a press release on the final day of each meeting, so the official statement from the Federal Reserve Board's website (federalreserve.gov) is the authoritative source. You can also check the FOMC statement and the accompanying Summary of Economic Projections, or the Fed's historical rate data on FRED, for the exact range.",
+    "error": null,
+    "seconds": 1.44
+   }
+  },
+  {
+   "id": "t03",
+   "rag": {
+    "answer": "The provided passages do not contain the answer. The October 29, 2026 monetary policy statement [4] refers to energy prices and headline inflation staying well above target, but it gives no specific September 2026 inflation rate. The only September figure, headline inflation of 3.8% in September (up from 3.2% in August), appears in the October 29 monetary policy account [1], not the statement. The account is a separate publication, so the statement itself does not report that figure in these passages.",
+    "refused": false,
+    "citations": [
+     {
+      "doc_id": "ecb_account_20261126",
+      "bank": "ecb",
+      "doc_type": "account",
+      "meeting_date": "2026-10-29",
+      "paragraph": 66,
+      "text": "Members largely agreed that the inflation outlook had deteriorated, with headline inflation rising by more than expected to 3.8% in September, from 3.2% in August. This had taken place amid slowing economic activity, as the conflict in the Middle East and recent developments in Russia’s unjustified war against Ukraine had pushed energy prices above the baseline scenario foreseen in the September ECB staff projections. This further reinforced upside risks to the inflation outlook and downside risks to the growth outlook.",
+      "url": "https://www.ecb.europa.eu/press/accounts/2026/html/ecb.mg261126~ccf28c8071.en.html",
+      "score": 0.9999
+     },
+     {
+      "doc_id": "ecb_statement_20260910",
+      "bank": "ecb",
+      "doc_type": "statement",
+      "meeting_date": "2026-09-10",
+      "paragraph": 2,
+      "text": "The baseline of the new ECB staff projections sees headline inflation averaging 3.0 per cent in 2026, 2.5 per cent in 2027 and 2.1 per cent in 2028. For inflation excluding energy and food, the baseline foresees 2.5 per cent in 2026, 2.6 per cent in 2027 and 2.3 per cent in 2028. Compared with June, the baseline projection for inflation in 2026 is unchanged, while it has been revised up for 2027 and 2028. The baseline projection for economic growth is 0.9 per cent for 2026, 1.4 per cent for 2027 and 1.5 per cent for 2028. This is an upward revision for both 2026 and 2027, mainly reflecting the greater than expected resilience of the euro area economy.",
+      "url": "https://www.ecb.europa.eu/press/press_conference/monetary-policy-statement/2026/html/ecb.is260910~6a45359cfc.en.html",
+      "score": 0.9998
+     },
+     {
+      "doc_id": "ecb_account_20261008",
+      "bank": "ecb",
+      "doc_type": "account",
+      "meeting_date": "2026-09-10",
+      "paragraph": 14,
+      "text": "The conflict in the Middle East and recent developments in Russia’s unjustified war against Ukraine had pushed the path of energy prices up further. This was likely to keep headline inflation well above target into the first half of 2027. Thereafter, energy inflation should decline and turn negative up to mid-2028, bringing headline inflation down. The baseline of the September ECB staff projections saw headline inflation averaging 3.0% in 2026, 2.5% in 2027 and 2.1% in 2028. Compared with the June staff projections, headline inflation had been revised up by 0.2 percentage points for 2027 and by 0.1 percentage points for 2028. The projected headline inflation rate for 2028 would have been 1.9% without the impact of the EU Emissions Trading System 2. Higher energy prices were expected to feed through gradually to core and food price inflation. The improved economic outlook should also contribute to slightly higher core inflation, which was expected to keep rising until early 2027 and stay elevated for the rest of the year, before moderating in 2028. For inflation excluding energy and food, the baseline foresaw 2.5% in 2026, 2.6% in 2027 and 2.3% in 2028.",
+      "url": "https://www.ecb.europa.eu/press/accounts/2026/html/ecb.mg261008~a10153d090.en.html",
+      "score": 0.9996
+     },
+     {
+      "doc_id": "ecb_statement_20261029",
+      "bank": "ecb",
+      "doc_type": "statement",
+      "meeting_date": "2026-10-29",
+      "paragraph": 11,
+      "text": "Energy prices have increased beyond the baseline path foreseen in the September ECB staff projections. This is likely to raise inflation further in the near term and keep headline inflation well above target over the coming quarters. Thereafter, declining energy inflation, together with the effects of higher interest rates, should support the return of inflation to target.",
+      "url": "https://www.ecb.europa.eu/press/press_conference/monetary-policy-statement/2026/html/ecb.is261029~5c5ffe99e5.en.html",
+      "score": 0.9994
+     },
+     {
+      "doc_id": "ecb_account_20261008",
+      "bank": "ecb",
+      "doc_type": "account",
+      "meeting_date": "2026-09-10",
+      "paragraph": 40,
+      "text": "The inflation outlook as reflected in the September staff projections had deteriorated compared with June. The surge in the prices of oil, refined products and gas and the upward shift in their futures curves suggested that inflationary pressures would be more persistent, with inflation likely to remain above target for longer than previously expected. Although the staff baseline projection for inflation in 2026 was unchanged from June, the projections for 2027 and 2028 had been revised up. The new baseline saw headline inflation averaging 3.0% in 2026, 2.5% in 2027 and 2.1% in 2028. While headline inflation was projected to come down quickly in 2027, this was mainly due to energy price inflation, which was projected to fall from almost 15% at the end of 2026 to around -4% a year later. Overall, headline inflation was expected to fall from 3.6% in the final quarter of 2026 to 1.9% in the final quarter of 2027, but it was projected to rise to 2.2% in the final quarter of 2028, partly on account of the introduction of the EU Emissions Trading System 2. Inflation excluding energy and food was projected to be 2.5% in 2026, 2.6% in 2027 and 2.3% in 2028. This implied that core inflation was expected to exceed 2% throughout the projection horizon, which was partly due to indirect effects and some second-round effects.",
+      "url": "https://www.ecb.europa.eu/press/accounts/2026/html/ecb.mg261008~a10153d090.en.html",
+      "score": 0.9995
+     }
+    ],
+    "error": null,
+    "seconds": 1.39
+   },
+   "trace": {
+    "plan": {
+     "banks": [
+      "ecb"
+     ],
+     "groups": [
+      [
+       "2026-09-10"
+      ],
+      [
+       "2026-10-29"
+      ]
+     ],
+     "refusal": null,
+     "notes": [
+      "banks ecb",
+      "months [(2026, 9), (2026, 10)]"
+     ]
+    },
+    "retrieved": [
+     [
+      "ecb_account_20261126_p66",
+      0.9999
+     ],
+     [
+      "ecb_statement_20260910_p2",
+      0.9998
+     ],
+     [
+      "ecb_account_20261008_p14",
+      0.9996
+     ],
+     [
+      "ecb_statement_20261029_p11",
+      0.9994
+     ],
+     [
+      "ecb_account_20261008_p40",
+      0.9995
+     ],
+     [
+      "ecb_account_20261008_p15",
+      0.9994
+     ],
+     [
+      "ecb_statement_20261029_p17",
+      0.9993
+     ],
+     [
+      "ecb_statement_20260910_p1",
+      0.9992
+     ],
+     [
+      "ecb_account_20261126_p40",
+      0.9992
+     ],
+     [
+      "ecb_statement_20261029_p1",
+      0.9991
+     ]
+    ],
+    "gate": {
+     "best_score": 0.9999,
+     "threshold": 0.4051
+    }
+   },
+   "no_rag": {
+    "answer": "I can't provide that. My knowledge doesn't include ECB statements from October 2026, and I can't verify figures for that date. I also don't have reliable access to live ECB publications.\n\nTo find the figures, you could check:\n- The ECB's monetary policy statements and press releases at ecb.europa.eu (under \"Monetary policy decisions\")\n- The ECB's Economic Bulletin, which reports inflation projections\n- Eurostat's flash HICP estimates, which give the actual euro area inflation rates for September 2026\n\nIf you share the statement text, I can help you interpret the inflation figures and what they imply for policy.",
+    "error": null,
+    "seconds": 1.53
+   }
+  },
+  {
+   "id": "t04",
+   "rag": {
+    "answer": "At the May 4, 2022 meeting, the FOMC set monthly caps on reducing its securities holdings. For Treasury securities, the cap started at $30 billion per month and was set to rise to $60 billion per month after three months [2][3]. For agency debt and agency mortgage-backed securities, the cap started at $17.5 billion per month and was set to rise to $35 billion per month after three months [2][4]. Principal payments above these caps are reinvested, with runoff beginning June 1 [2]. Market participants had expected caps of $60 billion and $35 billion per month, phased in over about three months [1], so the announced Treasury cap was phased in from the lower initial level.",
+    "refused": false,
+    "citations": [
+     {
+      "doc_id": "fed_minutes_20220504",
+      "bank": "fed",
+      "doc_type": "minutes",
+      "meeting_date": "2022-05-04",
+      "paragraph": 2,
+      "text": "Regarding the outlook for runoff of the Federal Reserve's securities holdings, market participants widely expected the Committee to announce the commencement of balance sheet runoff at the current meeting. Median survey responses suggested that most market participants anticipated maximum redemption caps of $60 billion per month for Treasury securities and $35 billion per month for agency mortgage-backed securities (MBS), with the caps phased in over roughly three months. Survey responses continued to reflect substantial dispersion in views on the level of System Open Market Account (SOMA) holdings at which balance sheet runoff would end.",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20220504.htm",
+      "score": 0.9995
+     },
+     {
+      "doc_id": "fed_minutes_20220504",
+      "bank": "fed",
+      "doc_type": "minutes",
+      "meeting_date": "2022-05-04",
+      "paragraph": 56,
+      "text": "The Committee intends to reduce the Federal Reserve's securities holdings over time in a predictable manner primarily by adjusting the amounts reinvested of principal payments received from securities held in the System Open Market Account (SOMA). Beginning on June 1, principal payments from securities held in the SOMA will be reinvested to the extent that they exceed monthly caps. For Treasury securities, the cap will initially be set at $30 billion per month and after three months will increase to $60 billion per month. The decline in holdings of Treasury securities under this monthly cap will include Treasury coupon securities and, to the extent that coupon maturities are less than the monthly cap, Treasury bills. For agency debt and agency mortgage-backed securities, the cap will initially be set at $17.5 billion per month and after three months will increase to $35 billion per month.",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20220504.htm",
+      "score": 0.9991
+     },
+     {
+      "doc_id": "fed_minutes_20220504",
+      "bank": "fed",
+      "doc_type": "minutes",
+      "meeting_date": "2022-05-04",
+      "paragraph": 57,
+      "text": "For Treasury securities, the cap will initially be set at $30 billion per month and after three months will increase to $60 billion per month. The decline in holdings of Treasury securities under this monthly cap will include Treasury coupon securities and, to the extent that coupon maturities are less than the monthly cap, Treasury bills.",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20220504.htm",
+      "score": 0.9971
+     },
+     {
+      "doc_id": "fed_minutes_20220504",
+      "bank": "fed",
+      "doc_type": "minutes",
+      "meeting_date": "2022-05-04",
+      "paragraph": 58,
+      "text": "For agency debt and agency mortgage-backed securities, the cap will initially be set at $17.5 billion per month and after three months will increase to $35 billion per month.",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20220504.htm",
+      "score": 0.9919
+     },
+     {
+      "doc_id": "fed_minutes_20220504",
+      "bank": "fed",
+      "doc_type": "minutes",
+      "meeting_date": "2022-05-04",
+      "paragraph": 48,
+      "text": "All participants supported the plans for reducing the size of the balance sheet. This reduction, starting on June 1, would work in parallel with increases in the target range for the policy rate in firming the stance of monetary policy. A number of participants remarked that, after balance sheet runoff was well under way, it would be appropriate for the Committee to consider sales of agency MBS to enable suitable progress toward a longer-run SOMA portfolio composed primarily of Treasury securities. Any program of sales of agency MBS would be announced well in advance. Regarding risks related to the balance sheet reduction, several participants noted the potential for unanticipated effects on financial market conditions.",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20220504.htm",
+      "score": 0.9894
+     }
+    ],
+    "error": null,
+    "seconds": 1.88
+   },
+   "trace": {
+    "plan": {
+     "banks": [
+      "fed"
+     ],
+     "groups": [
+      [
+       "2022-05-04"
+      ]
+     ],
+     "refusal": null,
+     "notes": [
+      "banks fed",
+      "months [(2022, 5)]"
+     ]
+    },
+    "retrieved": [
+     [
+      "fed_minutes_20220504_p2",
+      0.9995
+     ],
+     [
+      "fed_minutes_20220504_p56",
+      0.9991
+     ],
+     [
+      "fed_minutes_20220504_p57",
+      0.9971
+     ],
+     [
+      "fed_minutes_20220504_p58",
+      0.9919
+     ],
+     [
+      "fed_minutes_20220504_p48",
+      0.9894
+     ],
+     [
+      "fed_minutes_20220504_p67",
+      0.9828
+     ],
+     [
+      "fed_minutes_20220504_p52",
+      0.9799
+     ],
+     [
+      "fed_minutes_20220504_p68",
+      0.9734
+     ],
+     [
+      "fed_minutes_20220504_p7",
+      0.9634
+     ],
+     [
+      "fed_minutes_20220504_p55",
+      0.9603
+     ]
+    ],
+    "gate": {
+     "best_score": 0.9995,
+     "threshold": 0.4051
+    }
+   },
+   "no_rag": {
+    "answer": "In May 2022, the FOMC set monthly caps on balance sheet runoff at $30 billion for Treasury securities and $17.5 billion for agency debt and agency mortgage-backed securities. Runoff was phased in: the caps started at $30 billion per month for Treasuries and $17.5 billion per month for agency securities for the first three months (June through August 2022), then rose to the full $60 billion per month for Treasuries and $35 billion per month for agency securities from September 2022 onward. Principal payments above these caps were reinvested.",
+    "error": null,
+    "seconds": 1.23
+   }
+  },
+  {
+   "id": "t05",
+   "rag": {
+    "answer": "At its September 18, 2024 meeting, the FOMC decided to lower the target range for the federal funds rate to 4-3/4 to 5 percent [1]. It also agreed to continue reducing its holdings of Treasury securities, agency debt, and agency MBS [1].\n\nYes, one member dissented. That member preferred a smaller cut, to 5 to 5-1/4 percent [1]. Governor Bowman was that member, citing core inflation well above the objective and a labor market near full employment [5].",
+    "refused": false,
+    "citations": [
+     {
+      "doc_id": "fed_minutes_20240918",
+      "bank": "fed",
+      "doc_type": "minutes",
+      "meeting_date": "2024-09-18",
+      "paragraph": 37,
+      "text": "In light of the progress on inflation and the balance of risks, the Committee decided to lower the target range for the federal funds rate to 4-3/4 to 5 percent. One member voted against that decision, preferring to lower the target range for the federal funds rate to 5 to 5-1/4 percent. Members concurred that, in considering additional adjustments to the target range for the federal funds rate, they would carefully assess incoming data, the evolving outlook, and the balance of risks. Members agreed to continue to reduce the Federal Reserve's holdings of Treasury securities and agency debt and agency MBS. All members agreed that the postmeeting statement should affirm their strong commitment both to supporting maximum employment and to returning inflation to the Committee's 2 percent objective.",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20240918.htm",
+      "score": 0.9996
+     },
+     {
+      "doc_id": "fed_minutes_20240918",
+      "bank": "fed",
+      "doc_type": "minutes",
+      "meeting_date": "2024-09-18",
+      "paragraph": 38,
+      "text": "Members agreed that, in assessing the appropriate stance of monetary policy, they would continue to monitor the implications of incoming information for the economic outlook. They would be prepared to adjust the stance of monetary policy as appropriate if risks emerged that could impede the attainment of the Committee's goals. Members also agreed that their assessments would take into account a wide range of information, including readings on labor market conditions, inflation pressures and inflation expectations, and financial and international developments.",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20240918.htm",
+      "score": 0.9897
+     },
+     {
+      "doc_id": "fed_minutes_20240918",
+      "bank": "fed",
+      "doc_type": "minutes",
+      "meeting_date": "2024-09-18",
+      "paragraph": 36,
+      "text": "Committee Policy Actions In their discussions of monetary policy for this meeting, members agreed that economic activity had continued to expand at a solid pace. Job gains had slowed, and the unemployment rate had moved up but remained low. Members concurred that there had been further progress toward the Committee's 2 percent inflation objective but that inflation remained somewhat elevated. Almost all members agreed that to appropriately reflect cumulative developments related to inflation and the balance of risks, the postmeeting statement should note that they had gained greater confidence that inflation was moving sustainably toward 2 percent and judged that the risks to achieving the Committee's employment and inflation goals were roughly in balance. Members viewed the economic outlook as uncertain and agreed that they were attentive to the risks to both sides of the Committee's dual mandate.",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20240918.htm",
+      "score": 0.9851
+     },
+     {
+      "doc_id": "fed_minutes_20240918",
+      "bank": "fed",
+      "doc_type": "minutes",
+      "meeting_date": "2024-09-18",
+      "paragraph": 51,
+      "text": "It was agreed that the next meeting of the Committee would be held on Wednesday–Thursday, November 6–7, 2024. The meeting adjourned at 10:30 a.m. on September 18, 2024.",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20240918.htm",
+      "score": 0.9763
+     },
+     {
+      "doc_id": "fed_minutes_20240918",
+      "bank": "fed",
+      "doc_type": "minutes",
+      "meeting_date": "2024-09-18",
+      "paragraph": 50,
+      "text": "Governor Bowman preferred at this meeting to lower the target range for the federal funds rate by 25 basis points to 5 to 5-1/4 percent in light of core inflation remaining well above the Committee's objective, a labor market that is near full employment, and solid underlying growth. She also expressed her concern that the Committee's larger policy action could be seen as a premature declaration of victory on the price-stability part of the dual mandate.",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20240918.htm",
+      "score": 0.9258
+     }
+    ],
+    "error": null,
+    "seconds": 1.45
+   },
+   "trace": {
+    "plan": {
+     "banks": [
+      "fed"
+     ],
+     "groups": [
+      [
+       "2024-09-18"
+      ]
+     ],
+     "refusal": null,
+     "notes": [
+      "banks fed",
+      "months [(2024, 9)]"
+     ]
+    },
+    "retrieved": [
+     [
+      "fed_minutes_20240918_p37",
+      0.9996
+     ],
+     [
+      "fed_minutes_20240918_p38",
+      0.9897
+     ],
+     [
+      "fed_minutes_20240918_p36",
+      0.9851
+     ],
+     [
+      "fed_minutes_20240918_p51",
+      0.9763
+     ],
+     [
+      "fed_minutes_20240918_p50",
+      0.9258
+     ],
+     [
+      "fed_minutes_20240918_p26",
+      0.9249
+     ],
+     [
+      "fed_minutes_20240918_p34",
+      0.9074
+     ],
+     [
+      "fed_minutes_20240918_p8",
+      0.9058
+     ],
+     [
+      "fed_minutes_20240918_p33_c2",
+      0.9043
+     ],
+     [
+      "fed_minutes_20240918_p39",
+      0.8995
+     ]
+    ],
+    "gate": {
+     "best_score": 0.9996,
+     "threshold": 0.4051
+    }
+   },
+   "no_rag": {
+    "answer": "At its September 17–18, 2024 meeting, the FOMC voted to cut the federal funds target range by 50 basis points, to 4.75%–5.00%, its first rate reduction since 2020. The decision was unanimous: all voting members supported it, so no member dissented.",
+    "error": null,
+    "seconds": 0.91
+   }
+  },
+  {
+   "id": "t06",
+   "rag": {
+    "answer": "At its March 2023 meeting, the Vice Chair for Supervision described recent developments at Silicon Valley Bank, Signature Bank, and Credit Suisse, along with actions taken by the Federal Reserve and other regulators in response [1]. He stated that the U.S. banking system is sound and resilient [1]. He also said he would lead a review of the supervision and regulation of Silicon Valley Bank, and that the Federal Reserve would apply the lessons learned to strengthen its supervisory and regulatory practices as appropriate [1].",
+    "refused": false,
+    "citations": [
+     {
+      "doc_id": "fed_minutes_20230322",
+      "bank": "fed",
+      "doc_type": "minutes",
+      "meeting_date": "2023-03-22",
+      "paragraph": 1,
+      "text": "Recent Developments in the Banking Sector Before turning to other agenda items, the Chair asked the Vice Chair for Supervision to provide an update on recent developments in the banking sector. The Vice Chair for Supervision described the developments, including those at Silicon Valley Bank, Signature Bank, and Credit Suisse. He also described actions taken by the Federal Reserve and other regulatory agencies in response. He noted that the U.S. banking system is sound and resilient. He also noted that he will be leading a review of the supervision and regulation of Silicon Valley Bank, and that the Federal Reserve System will apply what is learned from the review to strengthen its supervisory and regulatory practices as appropriate.",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20230322.htm",
+      "score": 0.9999
+     },
+     {
+      "doc_id": "fed_minutes_20230322",
+      "bank": "fed",
+      "doc_type": "minutes",
+      "meeting_date": "2023-03-22",
+      "paragraph": 40,
+      "text": "Participants observed that the actions taken by the Federal Reserve in coordination with other government agencies in the days preceding the meeting had served to calm conditions in the banking sector. Participants noted that the most significant issues appeared to have been limited to a small number of banks with poor risk-management practices and that the banking system remained sound and resilient. Participants emphasized that the Federal Reserve should use its liquidity and lender-of-last-resort tools, as well as its microprudential and macroprudential regulatory and supervisory tools, to address stress in the banking sector and to mitigate future financial stability risks. Participants agreed that recent banking developments would factor into the Committee's monetary policy decisions to the extent that these developments affect the outlook for employment and inflation and the risks surrounding the outlook. Participants reaffirmed their strong commitment to returning inflation to the Committee's 2 percent objective.",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20230322.htm",
+      "score": 0.9972
+     },
+     {
+      "doc_id": "fed_minutes_20230322",
+      "bank": "fed",
+      "doc_type": "minutes",
+      "meeting_date": "2023-03-22",
+      "paragraph": 33,
+      "text": "Regarding the business sector, participants observed that growth in business fixed investment was being restrained by tighter financial conditions that reflected cumulative policy firming to date. Participants expected the likely tightening of credit conditions due to the recent developments in the banking sector to further weigh on investment spending. In addition, the banking-sector developments could damp business confidence and increase firms' caution, reducing their willingness to hire new workers. However, a few participants mentioned that their nonbank business contacts reported that the banking-sector developments so far had not resulted in significant changes in their hiring and capital spending plans or sales expectations, though their contacts also acknowledged increased uncertainties around their outlooks.",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20230322.htm",
+      "score": 0.9903
+     },
+     {
+      "doc_id": "fed_minutes_20230322",
+      "bank": "fed",
+      "doc_type": "minutes",
+      "meeting_date": "2023-03-22",
+      "paragraph": 38,
+      "text": "Several participants noted that, in their policy deliberations, they considered whether it would be appropriate to hold the target range steady at this meeting. They noted that doing so would allow more time to assess the financial and economic effects of recent banking-sector developments and of the cumulative tightening of monetary policy. However, these participants also observed that the actions taken by the Federal Reserve in coordination with other government agencies helped calm conditions in the banking sector and lessen the near-term risks to economic activity and inflation. Consequently, these participants judged it appropriate to increase the target range 25 basis points because of elevated inflation, the strength of the recent economic data, and their commitment to bring inflation down to the Committee's 2 percent longer-run goal.",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20230322.htm",
+      "score": 0.9866
+     },
+     {
+      "doc_id": "fed_minutes_20230322",
+      "bank": "fed",
+      "doc_type": "minutes",
+      "meeting_date": "2023-03-22",
+      "paragraph": 39,
+      "text": "Some participants noted that given persistently high inflation and the strength of the recent economic data, they would have considered a 50 basis point increase in the target range to have been appropriate at this meeting in the absence of the recent developments in the banking sector. However, due to the potential for banking-sector developments to tighten financial conditions and to weigh on economic activity and inflation, they judged it prudent to increase the target range by a smaller increment at this meeting. These participants noted that doing so would also allow the Committee time to better assess the effects of banking-sector developments on credit conditions and the economy as the Committee moved toward a sufficiently restrictive stance of monetary policy.",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20230322.htm",
+      "score": 0.9821
+     }
+    ],
+    "error": null,
+    "seconds": 1.43
+   },
+   "trace": {
+    "plan": {
+     "banks": [
+      "fed"
+     ],
+     "groups": [
+      [
+       "2023-03-22"
+      ]
+     ],
+     "refusal": null,
+     "notes": [
+      "banks fed",
+      "months [(2023, 3)]"
+     ]
+    },
+    "retrieved": [
+     [
+      "fed_minutes_20230322_p1",
+      0.9999
+     ],
+     [
+      "fed_minutes_20230322_p40",
+      0.9972
+     ],
+     [
+      "fed_minutes_20230322_p33",
+      0.9903
+     ],
+     [
+      "fed_minutes_20230322_p38",
+      0.9866
+     ],
+     [
+      "fed_minutes_20230322_p39",
+      0.9821
+     ],
+     [
+      "fed_minutes_20230322_p31",
+      0.9757
+     ],
+     [
+      "fed_minutes_20230322_p29",
+      0.9695
+     ],
+     [
+      "fed_statement_20230322_p2",
+      0.9635
+     ],
+     [
+      "fed_minutes_20230322_p2",
+      0.9632
+     ],
+     [
+      "fed_minutes_20230322_p55",
+      0.9613
+     ]
+    ],
+    "gate": {
+     "best_score": 0.9999,
+     "threshold": 0.4051
+    }
+   },
+   "no_rag": {
+    "answer": "At the March 21–22, 2023 FOMC meeting, Vice Chair for Supervision Michael Barr briefed the Committee on the banking sector following the failures of Silicon Valley Bank and Signature Bank earlier that month. He reported that the banking system remained sound and resilient, with strong capital and liquidity positions overall, and that the Federal Reserve was taking steps to support the system, including the new Bank Term Funding Program. He noted that deposit outflows had been concentrated among certain banks and that supervisors were closely monitoring conditions, including the potential for tighter credit conditions to weigh on the economy. The discussion fed into the Committee's view that financial stability considerations could affect the policy outlook.",
+    "error": null,
+    "seconds": 1.58
+   }
+  },
+  {
+   "id": "t07",
+   "rag": {
+    "answer": "According to the January 2026 FOMC minutes, core PCE price inflation was 2.8 percent in November, compared with 3.0 percent a year earlier [1]. Core inflation excludes changes in consumer energy prices and many consumer food prices [1]. Staff also noted that data collection problems tied to the government shutdown had likely pushed down price index levels in November and December [1].",
+    "refused": false,
+    "citations": [
+     {
+      "doc_id": "fed_minutes_20260128",
+      "bank": "fed",
+      "doc_type": "minutes",
+      "meeting_date": "2026-01-28",
+      "paragraph": 20,
+      "text": "Total consumer price inflation—as measured by the 12-month change in the price index for PCE—was 2.8 percent in November, a little higher than its year-earlier pace of 2.6 percent. Core PCE price inflation, which excludes changes in consumer energy prices and many consumer food prices, was 2.8 percent in November, compared with 3.0 percent a year earlier. Core services price inflation had declined relative to a year earlier, led by a deceleration in housing services prices. However, core goods price inflation had picked up over that period, a development that the staff largely attributed to the effects of higher tariffs. In December, the 12-month change in the CPI was 2.7 percent and core CPI inflation was 2.6 percent; both were below their year-earlier rates. Based on the CPI, the staff estimated that total PCE price inflation was 2.9 percent in December and core PCE price inflation was 3.0 percent. The staff also noted that data collection issues related to the government shutdown had likely pushed down the levels of the CPI and the PCE price index in November and December.",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20260128.htm",
+      "score": 0.9999
+     },
+     {
+      "doc_id": "fed_minutes_20260128",
+      "bank": "fed",
+      "doc_type": "minutes",
+      "meeting_date": "2026-01-28",
+      "paragraph": 36,
+      "text": "The staff's inflation forecast was slightly higher, on balance, than the one prepared for the December meeting, reflecting the expectation that resource utilization would be tighter and the path of core import prices would be higher than previously projected. With the effect of higher tariffs on inflation expected to wane starting around the middle of this year, inflation was projected to return to its previous disinflationary trend.",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20260128.htm",
+      "score": 0.9982
+     },
+     {
+      "doc_id": "fed_minutes_20260128",
+      "bank": "fed",
+      "doc_type": "minutes",
+      "meeting_date": "2026-01-28",
+      "paragraph": 38,
+      "text": "Participants' Views on Current Conditions and the Economic Outlook Participants observed that overall inflation had eased significantly from its highs in 2022 but remained somewhat elevated relative to the Committee's 2 percent longer-run goal. Participants generally noted that these elevated readings largely reflected inflation in core goods, which appeared to have been boosted by the effects of tariff increases. In contrast to prices for core goods, some participants commented that disinflation appeared to be continuing for core services, particularly for housing services.",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20260128.htm",
+      "score": 0.9979
+     },
+     {
+      "doc_id": "fed_minutes_20260128",
+      "bank": "fed",
+      "doc_type": "minutes",
+      "meeting_date": "2026-01-28",
+      "paragraph": 39,
+      "text": "Regarding the outlook for inflation, participants anticipated that inflation would move down toward the Committee's 2 percent objective, though the pace and timing of this decline remained uncertain. Participants generally expected that the effects of tariffs on core goods prices would likely start to diminish this year. Several participants remarked that the ongoing moderation in inflation for housing services was likely to continue to exert downward pressure on overall inflation. Several participants also expected higher productivity growth associated with technological or regulatory developments to put downward pressure on inflation. Consistent with that view, a few participants mentioned reports from business contacts that firms were automating more operations and using other measures to help offset cost increases, which would reduce the need to pass those increases on to consumer prices or to reduce margins. Most participants, however, cautioned that progress toward the Committee's 2 percent objective might be slower and more uneven than generally expected and judged that the risk of inflation running persistently above the Committee's objective was meaningful. Some of these participants cited reports from business contacts who expected to increase prices this year in response to cost pressures, including those related to tariffs. Several participants also raised the possibility that sustained demand pressures could keep inflation elevated relative to the Committee's 2 percent objective.",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20260128.htm",
+      "score": 0.9977
+     },
+     {
+      "doc_id": "fed_minutes_20260128",
+      "bank": "fed",
+      "doc_type": "minutes",
+      "meeting_date": "2026-01-28",
+      "paragraph": 9,
+      "text": "Developments in Financial Markets and Open Market Operations The manager turned first to an overview of broad market developments during the intermeeting period. Respondents to the Open Market Desk Survey of Market Expectations (Desk survey) continued to see the economy as resilient and again marked up their forecasts for real gross domestic product (GDP) growth in 2026, while their expectations for headline personal consumption expenditures (PCE) inflation and the unemployment rate were little changed. Market- and survey-based policy rate expectations were likewise little changed. Market-based measures of policy rate expectations indicated one to two 25 basis point rate cuts this year, and the median modal path of the federal funds rate, as given in the Desk survey, continued to indicate expectations of two 25 basis point rate cuts this year.",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20260128.htm",
+      "score": 0.9916
+     }
+    ],
+    "error": null,
+    "seconds": 1.31
+   },
+   "trace": {
+    "plan": {
+     "banks": [
+      "fed"
+     ],
+     "groups": [
+      [
+       "2026-01-28"
+      ]
+     ],
+     "refusal": null,
+     "notes": [
+      "banks fed",
+      "months [(2025, 11), (2026, 1)]"
+     ]
+    },
+    "retrieved": [
+     [
+      "fed_minutes_20260128_p20",
+      0.9999
+     ],
+     [
+      "fed_minutes_20260128_p36",
+      0.9982
+     ],
+     [
+      "fed_minutes_20260128_p38",
+      0.9979
+     ],
+     [
+      "fed_minutes_20260128_p39",
+      0.9977
+     ],
+     [
+      "fed_minutes_20260128_p9",
+      0.9916
+     ],
+     [
+      "fed_minutes_20260128_p40",
+      0.9883
+     ],
+     [
+      "fed_minutes_20260128_p10",
+      0.9866
+     ],
+     [
+      "fed_minutes_20260128_p18",
+      0.9863
+     ],
+     [
+      "fed_minutes_20260128_p58",
+      0.9848
+     ],
+     [
+      "fed_minutes_20260128_p24",
+      0.9786
+     ]
+    ],
+    "gate": {
+     "best_score": 0.9999,
+     "threshold": 0.4051
+    }
+   },
+   "no_rag": {
+    "answer": "I can't verify this reliably. My knowledge doesn't include the January 2026 FOMC minutes, and I don't have a reliable figure for November 2025 core PCE inflation from those minutes. FOMC minutes typically describe inflation qualitatively and often cite staff estimates, so the exact number may not appear there at all.\n\nTo find it, check the Federal Reserve's published minutes at federalreserve.gov (under Monetary Policy, FOMC Calendars), or the Bureau of Economic Analysis release for personal income and outlays, which reports core PCE. Note that the BEA data for November 2025 may have been revised since first publication, so use the latest vintage.",
+    "error": null,
+    "seconds": 1.52
+   }
+  },
+  {
+   "id": "t08",
+   "rag": {
+    "answer": "In June 2026, the FOMC kept the federal funds target range unchanged at 3-1/2 to 3-3/4 percent and reaffirmed its ample-reserves policy [2][1]. Members also agreed the statement would drop the earlier language suggesting an easing bias [1][5].\n\nIn September 2026, the Committee instead raised the target range by 1/4 percentage point to 3-3/4 to 4 percent, while continuing its ample-reserves policy [3][4].\n\nSo the change was a 1/4 percentage point increase, moving from a hold in June to a hike in September.",
+    "refused": false,
+    "citations": [
+     {
+      "doc_id": "fed_minutes_20260617",
+      "bank": "fed",
+      "doc_type": "minutes",
+      "meeting_date": "2026-06-17",
+      "paragraph": 37,
+      "text": "Committee Policy Actions In support of the Committee's dual-mandate goals, all members agreed to maintain the target range for the federal funds rate at 3-1/2 to 3-3/4 percent and to reaffirm the FOMC's policy of maintaining ample reserves in the banking system. Members also agreed that the statement would not repeat the language that had suggested an easing bias regarding the likely direction of the Committee's future interest rate decisions. Members noted that there had been little change in the unemployment rate and solid growth in economic activity, but that inflation remained elevated relative to the Committee's 2 percent goal. Against this backdrop, members concurred that the postmeeting statement would convey the Committee's commitment to achieving its dual-mandate goals and emphasize that the Committee will deliver price stability.",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20260617.htm",
+      "score": 0.9959
+     },
+     {
+      "doc_id": "fed_statement_20260617",
+      "bank": "fed",
+      "doc_type": "statement",
+      "meeting_date": "2026-06-17",
+      "paragraph": 1,
+      "text": "The Committee decided to maintain the target range for the federal funds rate at 3-1/2 to 3-3/4 percent, in support of the Federal Reserve's dual mandate. The Committee reaffirmed its policy of maintaining ample reserves in the banking system.",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260617a.htm",
+      "score": 0.9951
+     },
+     {
+      "doc_id": "fed_statement_20260916",
+      "bank": "fed",
+      "doc_type": "statement",
+      "meeting_date": "2026-09-16",
+      "paragraph": 1,
+      "text": "The Committee decided to raise the target range for the federal funds rate by 1/4 percentage point to 3-3/4 to 4 percent, in support of the Federal Reserve's dual mandate. The Committee is continuing its policy of maintaining ample reserves in the banking system.",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260916a.htm",
+      "score": 0.995
+     },
+     {
+      "doc_id": "fed_minutes_20260916",
+      "bank": "fed",
+      "doc_type": "minutes",
+      "meeting_date": "2026-09-16",
+      "paragraph": 43,
+      "text": "The Committee decided to raise the target range for the federal funds rate by 1/4 percentage point to 3-3/4 to 4 percent, in support of the Federal Reserve's dual mandate. The Committee is continuing its policy of maintaining ample reserves in the banking system.",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20260916.htm",
+      "score": 0.9944
+     },
+     {
+      "doc_id": "fed_minutes_20260617",
+      "bank": "fed",
+      "doc_type": "minutes",
+      "meeting_date": "2026-06-17",
+      "paragraph": 35,
+      "text": "A number of participants noted that it was an opportune time to consider significant changes to the FOMC's postmeeting statement. A majority of participants remarked that they saw advantages in shortening the statement. Most participants emphasized that they preferred not to repeat the language in the previous postmeeting statement that had suggested an easing bias regarding the likely direction of the Committee's future interest rate decisions. Various participants discussed how the public could perceive the changes to the postmeeting statement. Some participants commented that they welcomed the opportunity to review the Committee's communications tools and practices.",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20260617.htm",
+      "score": 0.9896
+     }
+    ],
+    "error": null,
+    "seconds": 2.31
+   },
+   "trace": {
+    "plan": {
+     "banks": [
+      "fed"
+     ],
+     "groups": [
+      [
+       "2026-06-17"
+      ],
+      [
+       "2026-09-16"
+      ]
+     ],
+     "refusal": null,
+     "notes": [
+      "banks fed",
+      "months [(2026, 6), (2026, 9)]"
+     ]
+    },
+    "retrieved": [
+     [
+      "fed_minutes_20260617_p37",
+      0.9959
+     ],
+     [
+      "fed_statement_20260617_p1",
+      0.9951
+     ],
+     [
+      "fed_statement_20260916_p1",
+      0.995
+     ],
+     [
+      "fed_minutes_20260916_p43",
+      0.9944
+     ],
+     [
+      "fed_minutes_20260617_p35",
+      0.9896
+     ],
+     [
+      "fed_minutes_20260916_p2",
+      0.9893
+     ],
+     [
+      "fed_minutes_20260617_p2",
+      0.9884
+     ],
+     [
+      "fed_minutes_20260916_p35",
+      0.9783
+     ],
+     [
+      "fed_minutes_20260617_p20",
+      0.9737
+     ],
+     [
+      "fed_minutes_20260916_p40",
+      0.9572
+     ]
+    ],
+    "gate": {
+     "best_score": 0.9959,
+     "threshold": 0.4051
+    }
+   },
+   "no_rag": {
+    "answer": "I don't have reliable information on the FOMC's decisions at its June 2026 or September 2026 meetings. My knowledge has a cutoff, and I can't access live data, so I can't confirm what rate decisions were made or how they compared.\n\nTo find this, I'd suggest:\n- The Federal Reserve's website (federalreserve.gov), which publishes FOMC statements, minutes, and the Summary of Economic Projections for each meeting.\n- The FOMC statement from each meeting, which states the target range for the federal funds rate and the rationale.\n- The Fed's press conference transcripts and the minutes released about three weeks after each meeting.\n\nIf you share the statements or figures from those meetings, I can help you compare the decisions and explain the policy reasoning.",
+    "error": null,
+    "seconds": 1.71
+   }
+  },
+  {
+   "id": "t09",
+   "rag": {
+    "answer": "The Fed's January 2026 minutes describe the labor market as stabilizing after a period of gradual cooling: unemployment held steady on net, job gains remained low, and layoffs stayed low while hiring also stayed low [1][3][4]. Most participants saw signs of stabilization and diminished downside risks, though some noted continued softening in job-availability surveys and part-time work for economic reasons, and most still saw downside risks remaining [2]. Participants cited business caution, AI and automation, and lower net immigration as factors [1].",
+    "refused": false,
+    "citations": [
+     {
+      "doc_id": "fed_minutes_20260128",
+      "bank": "fed",
+      "doc_type": "minutes",
+      "meeting_date": "2026-01-28",
+      "paragraph": 41,
+      "text": "With regard to the labor market, participants observed that the unemployment rate had held steady, on net, in recent months, while job gains had remained low. Most participants noted that recent data readings such as those for the unemployment rate, layoffs, and job openings suggested that labor market conditions may be stabilizing after a period of gradual cooling. Almost all participants observed that while the level of layoffs remained low, hiring remained low as well. Consistent with that observation, several participants noted that their business contacts continued to express caution in hiring decisions, reflecting uncertainty about the economic outlook and the effect of AI and other automation technologies on the labor market. Some participants pointed to supply factors, such as lower net immigration, as contributing to the low pace of job gains.",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20260128.htm",
+      "score": 0.9977
+     },
+     {
+      "doc_id": "fed_minutes_20260128",
+      "bank": "fed",
+      "doc_type": "minutes",
+      "meeting_date": "2026-01-28",
+      "paragraph": 42,
+      "text": "While participants generally assessed that, under appropriate monetary policy, the labor market likely would stabilize and then improve this year, they continued to note that the outlook for the labor market remained uncertain. The vast majority of participants judged that labor market conditions had been showing some signs of stabilization and that downside risks to the labor market had diminished. Some participants, however, noted that even though the labor market was showing signs of stabilization, some indicators such as survey measures of job availability and the share of those working part time for economic reasons continued to suggest softening of conditions. In addition, most participants noted that downside risks to the labor market remained. In particular, some participants pointed to the possibility that a further fall in labor demand could push the unemployment rate sharply higher in a low-hiring environment or that the concentration of job gains in a few less cyclically sensitive sectors was potentially signaling heightened vulnerability in the overall labor market.",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20260128.htm",
+      "score": 0.9973
+     },
+     {
+      "doc_id": "fed_minutes_20260128",
+      "bank": "fed",
+      "doc_type": "minutes",
+      "meeting_date": "2026-01-28",
+      "paragraph": 18,
+      "text": "Staff Review of the Economic Situation The information available at the time of the meeting indicated that real GDP continued to expand in 2025, at a rate slightly below its 2024 pace. Labor market conditions showed signs of stabilizing following a period of gradual cooling. Consumer price inflation remained somewhat elevated.",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20260128.htm",
+      "score": 0.9964
+     },
+     {
+      "doc_id": "fed_minutes_20260128",
+      "bank": "fed",
+      "doc_type": "minutes",
+      "meeting_date": "2026-01-28",
+      "paragraph": 49,
+      "text": "Committee Policy Actions In their discussions of monetary policy for this meeting, members agreed that available indicators suggested that economic activity had been expanding at a solid pace. Almost all members agreed that recent developments in the labor market indicated that job gains had remained low and that the unemployment rate had showed some signs of stabilization. Similarly, reflecting recent data on inflation, members agreed that inflation remained somewhat elevated, and with the turn of the calendar year, they agreed to remove the reference to inflation relative to readings from earlier last year. Members agreed that the Committee was attentive to the risks to both sides of its dual mandate, but almost all members no longer judged that downside risks to employment had risen in recent months.",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20260128.htm",
+      "score": 0.9958
+     },
+     {
+      "doc_id": "fed_minutes_20260128",
+      "bank": "fed",
+      "doc_type": "minutes",
+      "meeting_date": "2026-01-28",
+      "paragraph": 15,
+      "text": "The manager noted that the changes to standing repo operations implemented in December might have made market participants more willing to participate in these operations, as suggested by increased utilization relative to the pre-December period when market rates exceeded the rate on standing repo operations. Market contacts mentioned that the removal of the aggregate limit, the clarifications that these operations are intended for monetary policy implementation purposes, and the statement by the Chair that the operations are expected to be used when \"economically sensible\" were particularly helpful factors.",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20260128.htm",
+      "score": 0.9836
+     }
+    ],
+    "error": null,
+    "seconds": 1.46
+   },
+   "trace": {
+    "plan": {
+     "banks": [
+      "fed"
+     ],
+     "groups": [
+      [
+       "2026-01-28"
+      ]
+     ],
+     "refusal": null,
+     "notes": [
+      "banks fed",
+      "months [(2026, 1)]"
+     ]
+    },
+    "retrieved": [
+     [
+      "fed_minutes_20260128_p41",
+      0.9977
+     ],
+     [
+      "fed_minutes_20260128_p42",
+      0.9973
+     ],
+     [
+      "fed_minutes_20260128_p18",
+      0.9964
+     ],
+     [
+      "fed_minutes_20260128_p49",
+      0.9958
+     ],
+     [
+      "fed_minutes_20260128_p15",
+      0.9836
+     ],
+     [
+      "fed_minutes_20260128_p48",
+      0.9828
+     ],
+     [
+      "fed_statement_20260128_p4",
+      0.9823
+     ],
+     [
+      "fed_minutes_20260128_p9",
+      0.979
+     ],
+     [
+      "fed_statement_20260128_p1",
+      0.9701
+     ],
+     [
+      "fed_statement_20260128_p2",
+      0.9674
+     ]
+    ],
+    "gate": {
+     "best_score": 0.9977,
+     "threshold": 0.4051
+    }
+   },
+   "no_rag": {
+    "answer": "I don't have reliable access to the text of the Federal Reserve's January 2026 statement, so I can't quote its exact wording on the labor market without risking an inaccurate answer.\n\nTo find it, check the FOMC statement for the January 2026 meeting on the Federal Reserve's website (federalreserve.gov, under \"Monetary Policy\" and \"FOMC Meeting Calendars and Information\"). The labor market assessment is usually in the first paragraph, where the Committee describes job gains, the unemployment rate, and overall labor market conditions.\n\nIf you paste the statement text here, I can summarize how the Fed characterized the labor market and what changed from the prior statement.",
+    "error": null,
+    "seconds": 1.47
+   }
+  },
+  {
+   "id": "t10",
+   "rag": {
+    "answer": "The July 2022 ECB account described the Transmission Protection Instrument (TPI) as a new addition to the toolkit, intended to counter unwarranted, disorderly market dynamics that threaten smooth monetary policy transmission [1]. Eurosystem secondary market purchases would be possible for securities from jurisdictions facing financing conditions not warranted by fundamentals, with purchase scale depending on the severity of risks and no ex ante restriction [1]. The TPI was designed to address shocks that could cause fragmentation during the normalisation of rates [2]. The Governing Council judged that announcing it, without immediate activation, was an efficient way to preserve transmission, and that its side effects did not outweigh the benefits [3]. Members widely viewed it as enabling more decisive normalisation than envisaged at the June meeting [5].",
+    "refused": false,
+    "citations": [
+     {
+      "doc_id": "ecb_account_20220825",
+      "bank": "ecb",
+      "doc_type": "account",
+      "meeting_date": "2022-07-21",
+      "paragraph": 29,
+      "text": "Mr Lane therefore proposed that the Governing Council should at the present meeting approve a new Transmission Protection Instrument (TPI), as put forward by the Executive Board, to safeguard monetary policy transmission throughout the euro area and the singleness of monetary policy – a precondition for the ECB to be able to deliver on its mandate. The TPI would be an addition to the ECB’s toolkit and could be activated to counter unwarranted, disorderly market dynamics that posed a serious threat to the smooth transmission of monetary policy across the euro area. By safeguarding the transmission mechanism, the TPI would allow the Governing Council to more effectively deliver on its price stability mandate. Subject to fulfilling established criteria, the Eurosystem would be able to make secondary market purchases of securities issued in jurisdictions experiencing a deterioration in financing conditions not warranted by country-specific fundamentals. This would enable the Eurosystem to counter risks to the transmission mechanism to the extent necessary. The scale of TPI purchases would depend on the severity of the risks facing policy transmission. Purchases would not be restricted ex ante.",
+      "url": "https://www.ecb.europa.eu/press/accounts/2022/html/ecb.mg220825~162cfabae9.en.html",
+      "score": 0.9998
+     },
+     {
+      "doc_id": "ecb_account_20220825",
+      "bank": "ecb",
+      "doc_type": "account",
+      "meeting_date": "2022-07-21",
+      "paragraph": 30,
+      "text": "The TPI was a monetary policy tool to address a wide variety of shocks that could lead to fragmentation and ultimately to transmission impairments. The TPI’s specific design features, as well as the safeguards for complying with the monetary financing prohibition and the principle of proportionality, would be decided on by the Governing Council in the light of the specific shocks that needed to be addressed in any given situation. At present the TPI was necessary – and specifically designed – to minimise threats to transmission arising from the normalisation of interest rates that was appropriate in the current environment of high inflation and significant upside risks, to ensure that inflation stabilised at the ECB’s target over the medium term.",
+      "url": "https://www.ecb.europa.eu/press/accounts/2022/html/ecb.mg220825~162cfabae9.en.html",
+      "score": 0.9994
+     },
+     {
+      "doc_id": "ecb_account_20220825",
+      "bank": "ecb",
+      "doc_type": "account",
+      "meeting_date": "2022-07-21",
+      "paragraph": 32,
+      "text": "In making this assessment, the Governing Council relied on a thorough exercise that had been carried out by Eurosystem committees and ECB staff over the past few months. The outcome of that exercise demonstrated that, first, in its current design, the TPI was an effective instrument particularly suited to accompanying the announcement of further normalisation steps, as it could prevent impairments in transmission. Second, the announcement of the TPI, which did not imply its immediate activation, was an efficient way to preserve the smooth transmission of the ECB’s monetary policy stance to an extent that could not be achieved with other instruments available to the Eurosystem, given their specific design features and purpose. Third, potential side effects as a result of a TPI announcement did not outweigh the benefits of announcing the instrument to mitigate the risk of fragmentation during the normalisation and tightening of monetary policy in the current highly uncertain economic and geopolitical environment. This was particularly true in view of the specific design features and safeguards of the TPI, which also ensured that any potential interference with the monetary policy stance and other policies would be avoided. This included the fact that, being designed to enable a normalisation of the policy rates in view of the current high level of inflation, the TPI would also mitigate the risk of a weakening of the impetus for sound fiscal policies in the euro area.",
+      "url": "https://www.ecb.europa.eu/press/accounts/2022/html/ecb.mg220825~162cfabae9.en.html",
+      "score": 0.9991
+     },
+     {
+      "doc_id": "ecb_account_20220825",
+      "bank": "ecb",
+      "doc_type": "account",
+      "meeting_date": "2022-07-21",
+      "paragraph": 31,
+      "text": "There were two elements to the effectiveness of the TPI. First, its announcement should act as a stabilising force. Second, if considered necessary by the Governing Council, its activation at any point in time would allow an active response to an emerging threat to the transmission mechanism. To assess whether announcing the TPI at the present meeting was proportionate, three conditions should be met: first, the new tool needed to be effective in pursuing the intermediate objective of protecting the transmission mechanism as a precondition for attaining the ECB’s primary objective; second, it should be efficient in the sense that its intermediate objective could not be achieved with an alternative measure having less intrusive effects on other areas of economic life; and, third, the new tool should be cost-efficient, that is, its benefits in achieving the protection of the transmission mechanism should outweigh its potentially adverse side effects, including any conflict with the maintenance of the monetary policy stance appropriate to achieving the primary objective and any risks that the new tool might unduly interfere with economic policy.",
+      "url": "https://www.ecb.europa.eu/press/accounts/2022/html/ecb.mg220825~162cfabae9.en.html",
+      "score": 0.9989
+     },
+     {
+      "doc_id": "ecb_account_20220825",
+      "bank": "ecb",
+      "doc_type": "account",
+      "meeting_date": "2022-07-21",
+      "paragraph": 74,
+      "text": "Members widely held the view that the TPI provided reinforced support for the effective transmission of monetary policy, thereby helping the Governing Council to proceed more decisively with the normalisation of monetary policy than envisaged at the June meeting. While the TPI was judged as allowing the Governing Council to address unwarranted, disorderly financial market developments more effectively, it was also perceived as necessary to enable the Governing Council to act more decisively to maintain price stability.",
+      "url": "https://www.ecb.europa.eu/press/accounts/2022/html/ecb.mg220825~162cfabae9.en.html",
+      "score": 0.9987
+     }
+    ],
+    "error": null,
+    "seconds": 1.97
+   },
+   "trace": {
+    "plan": {
+     "banks": [
+      "ecb"
+     ],
+     "groups": [
+      [
+       "2022-07-21"
+      ]
+     ],
+     "refusal": null,
+     "notes": [
+      "banks ecb",
+      "months [(2022, 7)]"
+     ]
+    },
+    "retrieved": [
+     [
+      "ecb_account_20220825_p29",
+      0.9998
+     ],
+     [
+      "ecb_account_20220825_p30",
+      0.9994
+     ],
+     [
+      "ecb_account_20220825_p32",
+      0.9991
+     ],
+     [
+      "ecb_account_20220825_p31",
+      0.9989
+     ],
+     [
+      "ecb_account_20220825_p74",
+      0.9987
+     ],
+     [
+      "ecb_statement_20220721_p1",
+      0.9987
+     ],
+     [
+      "ecb_account_20220825_p33",
+      0.9986
+     ],
+     [
+      "ecb_account_20220825_p66",
+      0.9982
+     ],
+     [
+      "ecb_account_20220825_p87",
+      0.998
+     ],
+     [
+      "ecb_account_20220825_p69",
+      0.9979
+     ]
+    ],
+    "gate": {
+     "best_score": 0.9998,
+     "threshold": 0.4051
+    }
+   },
+   "no_rag": {
+    "answer": "The ECB's account of its July 2022 meeting (published in August 2022) described the Transmission Protection Instrument as a new tool designed to address unwarranted, disorderly market dynamics that pose a serious threat to the transmission of monetary policy across euro area countries. It stressed that the TPI would be available to support the transmission of monetary policy, would not be a tool to target spreads at any particular level, and would be subject to strict conditionality, with eligibility depending on sound and sustainable macroeconomic policies. The account also noted that purchases would be flexible in timing, size and composition, and that the Governing Council would decide on activation based on a set of criteria.",
+    "error": null,
+    "seconds": 1.77
+   }
+  },
+  {
+   "id": "t11",
+   "rag": {
+    "answer": "At its 9 June 2022 meeting, the ECB decided to end net asset purchases under the asset purchase programme (APP) as of 1 July 2022 [1][4]. This was the step opening the door to a first rate hike at the July meeting, in line with the agreed sequencing [2][4]. It also intended to keep reinvesting principal payments from maturing APP securities in full for an extended period past the start of rate hikes, and for as long as necessary to maintain ample liquidity and an appropriate policy stance [1][5]. Ending purchases before raising rates was judged to avoid the instruments working in opposite directions [3].",
+    "refused": false,
+    "citations": [
+     {
+      "doc_id": "ecb_statement_20220609",
+      "bank": "ecb",
+      "doc_type": "statement",
+      "meeting_date": "2022-06-09",
+      "paragraph": 5,
+      "text": "First, we decided to end net asset purchases under our asset purchase programme (APP) as of 1 July 2022. The Governing Council intends to continue reinvesting, in full, the principal payments from maturing securities purchased under the APP for an extended period of time past the date when it starts raising the key ECB interest rates and, in any case, for as long as necessary to maintain ample liquidity conditions and an appropriate monetary policy stance.",
+      "url": "https://www.ecb.europa.eu/press/press_conference/monetary-policy-statement/2022/html/ecb.is220609~abe7c95b19.en.html",
+      "score": 0.9999
+     },
+     {
+      "doc_id": "ecb_account_20220707",
+      "bank": "ecb",
+      "doc_type": "account",
+      "meeting_date": "2022-06-09",
+      "paragraph": 50,
+      "text": "First, the Governing Council should announce that net asset purchases under the asset purchase programme (APP) would end as of 1 July. This would be consistent with communication after the March and April meetings and in line with the stated sequencing, i.e. the prior action opening the door to a first rate hike at the July meeting. Furthermore, the Governing Council should reiterate and update its forward guidance on the length of the horizon for full reinvestment under the APP. Rather than referring to the need to maintain “favourable liquidity conditions and an ample degree of monetary accommodation”, which up to now had been the Governing Council’s language on the reinvestment period, it should state the need to ensure “ample liquidity conditions and an appropriate monetary policy stance”.",
+      "url": "https://www.ecb.europa.eu/press/accounts/2022/html/ecb.mg220707~d5c3246061.en.html",
+      "score": 0.9998
+     },
+     {
+      "doc_id": "ecb_account_20220707",
+      "bank": "ecb",
+      "doc_type": "account",
+      "meeting_date": "2022-06-09",
+      "paragraph": 58,
+      "text": "First, ending net asset purchases before raising rates would avoid the ECB’s monetary policy instruments working in opposite directions, thereby mitigating volatility and minimising financial stability risks. Moving sequentially would allow the Governing Council to observe how the market adjusted to the end of the net asset purchases and to this pivot in the process of policy normalisation.",
+      "url": "https://www.ecb.europa.eu/press/accounts/2022/html/ecb.mg220707~d5c3246061.en.html",
+      "score": 0.9993
+     },
+     {
+      "doc_id": "ecb_account_20220707",
+      "bank": "ecb",
+      "doc_type": "account",
+      "meeting_date": "2022-06-09",
+      "paragraph": 93,
+      "text": "In any case, all members agreed that, at this point, on the basis of the latest staff projections and developments in measures of underlying inflation, the three forward guidance criteria were satisfied. The revised medium-term inflation outlook called for further, decisive steps towards monetary policy normalisation. In line with the agreed sequencing, the present meeting would be the appropriate moment to announce that net asset purchases under the APP would end as of 1 July 2022. This was the action opening the door to a first rate hike at the July meeting. Looking ahead, members also agreed, overall, that it was appropriate to provide guidance on the Governing Council’s expectations regarding the path for the key policy rates to be decided at the July and September 2022 meetings. However, some reservations were expressed about appearing to “lock in” any decisions still to be taken by the Governing Council beyond the very short term. It was underlined that forward guidance always needed to remain conditional on the outlook and prevailing circumstances. However, it was also recalled that the signalling of policy intentions one or two meetings ahead had been a feature of ECB communication in the past, such as through the references to “vigilance” or “strong vigilance”, or “(very) close monitoring” of inflation risks.",
+      "url": "https://www.ecb.europa.eu/press/accounts/2022/html/ecb.mg220707~d5c3246061.en.html",
+      "score": 0.9992
+     },
+     {
+      "doc_id": "ecb_account_20220707",
+      "bank": "ecb",
+      "doc_type": "account",
+      "meeting_date": "2022-06-09",
+      "paragraph": 99,
+      "text": "All members agreed that the decision on ending net purchases under the APP would pave the way for interest rate increases at the next two meetings, in line with the sequencing of monetary policy action enshrined in the ECB’s forward guidance. It was also seen as appropriate at this point in time to confirm that maturing holdings under the APP would continue to be reinvested for an extended period of time past the date when the Governing Council started raising the key ECB interest rates. Reinvestment was considered important for as long as necessary to maintain ample liquidity, thereby ensuring orderly money market conditions, and an appropriate monetary policy stance. It was also agreed to confirm that the special interest rate period under TLTRO III would end on 23 June 2022, as announced previously.",
+      "url": "https://www.ecb.europa.eu/press/accounts/2022/html/ecb.mg220707~d5c3246061.en.html",
+      "score": 0.9991
+     }
+    ],
+    "error": null,
+    "seconds": 4.99
+   },
+   "trace": {
+    "plan": {
+     "banks": [
+      "ecb"
+     ],
+     "groups": [
+      [
+       "2022-06-09"
+      ]
+     ],
+     "refusal": null,
+     "notes": [
+      "banks ecb",
+      "months [(2022, 6)]"
+     ]
+    },
+    "retrieved": [
+     [
+      "ecb_statement_20220609_p5",
+      0.9999
+     ],
+     [
+      "ecb_account_20220707_p50",
+      0.9998
+     ],
+     [
+      "ecb_account_20220707_p58",
+      0.9993
+     ],
+     [
+      "ecb_account_20220707_p93",
+      0.9992
+     ],
+     [
+      "ecb_account_20220707_p99",
+      0.9991
+     ],
+     [
+      "ecb_account_20220707_p16",
+      0.9336
+     ],
+     [
+      "ecb_statement_20220609_p10",
+      0.8918
+     ],
+     [
+      "ecb_account_20220707_p61",
+      0.762
+     ],
+     [
+      "ecb_account_20220707_p76",
+      0.6949
+     ],
+     [
+      "ecb_account_20220707_p100",
+      0.6798
+     ]
+    ],
+    "gate": {
+     "best_score": 0.9999,
+     "threshold": 0.4051
+    }
+   },
+   "no_rag": {
+    "answer": "At its June 2022 meeting (9 June 2022), the ECB Governing Council decided to end net asset purchases under the asset purchase programme (APP) as of 1 July 2022. Monthly net purchases had already been reduced, and the Council confirmed the programme would conclude at the start of July, with the Eurosystem continuing to reinvest the principal payments from maturing securities in full for an extended period after net purchases ended. This was a step toward raising policy rates, which the Council announced would begin in July.",
+    "error": null,
+    "seconds": 1.42
+   }
+  },
+  {
+   "id": "t12",
+   "rag": {
+    "answer": "The passages do not record an ECB rate decision for July 2024. The July 18, 2024 materials describe the June cut as transmitted smoothly and note that markets attached almost no probability to a cut at the July meeting [2]. They do not state what the July decision was, so the question's comparison cannot be fully answered from the documents.\n\nWhat the June 6, 2024 meeting did: the Governing Council lowered the three key ECB interest rates by 25 basis points, without pre-committing to a rate path [3]. Markets had fully priced that cut [4].\n\nWhat changed by July: the July statement says the June cut had been transmitted smoothly to money market rates, while financing costs remained restrictive [1][5].",
+    "refused": false,
+    "citations": [
+     {
+      "doc_id": "ecb_statement_20240718",
+      "bank": "ecb",
+      "doc_type": "statement",
+      "meeting_date": "2024-07-18",
+      "paragraph": 13,
+      "text": "The policy rate cut in June has been transmitted smoothly to money market interest rates, while broader financial conditions have been somewhat volatile. Financing costs remain restrictive as our previous policy rate increases continue to work their way through the transmission chain. The average interest rate on new loans to firms edged down to 5.1 per cent in May, while mortgage rates remained unchanged at 3.8 per cent.",
+      "url": "https://www.ecb.europa.eu/press/press_conference/monetary-policy-statement/2024/html/ecb.is240718~6600b4add6.en.html",
+      "score": 0.9977
+     },
+     {
+      "doc_id": "ecb_account_20240822",
+      "bank": "ecb",
+      "doc_type": "account",
+      "meeting_date": "2024-07-18",
+      "paragraph": 47,
+      "text": "Turning to the monetary and financial analysis, members underlined that the policy rate cut in June had been transmitted smoothly to money market interest rates. Market interest rates had edged down since the Governing Council’s previous monetary policy meeting in June, although they had been fluctuating to some extent since then in response to data releases. On average market participants were currently pricing in almost two additional 25 basis point cuts by the end of the year, but had attached almost no probability to a cut at the July monetary policy meeting.",
+      "url": "https://www.ecb.europa.eu/press/accounts/2024/html/ecb.mg240822~d49b920824.en.html",
+      "score": 0.9972
+     },
+     {
+      "doc_id": "ecb_statement_20240606",
+      "bank": "ecb",
+      "doc_type": "statement",
+      "meeting_date": "2024-06-06",
+      "paragraph": 18,
+      "text": "The Governing Council today decided to lower the three key ECB interest rates by 25 basis points. We are determined to ensure that inflation returns to our two per cent medium-term target in a timely manner. We will keep policy rates sufficiently restrictive for as long as necessary to achieve this aim. We will continue to follow a data-dependent and meeting-by-meeting approach to determining the appropriate level and duration of restriction. In particular, our interest rate decisions will be based on our assessment of the inflation outlook in light of the incoming economic and financial data, the dynamics of underlying inflation and the strength of monetary policy transmission. We are not pre-committing to a particular rate path.",
+      "url": "https://www.ecb.europa.eu/press/press_conference/monetary-policy-statement/2024/html/ecb.is240606~d32cd6cc8a.en.html",
+      "score": 0.9964
+     },
+     {
+      "doc_id": "ecb_account_20240704",
+      "bank": "ecb",
+      "doc_type": "account",
+      "meeting_date": "2024-06-06",
+      "paragraph": 62,
+      "text": "Turning to the monetary and financial analysis, market interest rates had risen since the Governing Council’s previous meeting and real interest rates had also recently increased. Market participants were fully pricing in a 25 basis point cut in the key ECB interest rates at the June meeting, with between one and two further cuts priced in by the end of the year. A shallower easing cycle was now expected on both sides of the Atlantic amid similarities in recent inflation trends globally.",
+      "url": "https://www.ecb.europa.eu/press/accounts/2024/html/ecb.mg240704~fbde4f46aa.en.html",
+      "score": 0.9949
+     },
+     {
+      "doc_id": "ecb_account_20240822",
+      "bank": "ecb",
+      "doc_type": "account",
+      "meeting_date": "2024-07-18",
+      "paragraph": 22,
+      "text": "The policy rate cut in June had been transmitted smoothly to money market interest rates, while broader financial conditions had been somewhat volatile. Financing conditions for firms and households remained at restrictive levels, as the effects of past policy rate increases continued to work their way through the transmission chain. The average interest rate on new business loans had declined slightly to 5.1% in May, while interest rates on new mortgage loans had remained constant at 3.8% for the third consecutive month. Growth in loans to firms and households had remained broadly stable at very subdued rates over the past several months. The annual growth in broad money – as measured by M3 – had continued to recover, reaching 1.6% in May, driven by strong net foreign inflows.",
+      "url": "https://www.ecb.europa.eu/press/accounts/2024/html/ecb.mg240822~d49b920824.en.html",
+      "score": 0.997
+     }
+    ],
+    "error": null,
+    "seconds": 1.91
+   },
+   "trace": {
+    "plan": {
+     "banks": [
+      "ecb"
+     ],
+     "groups": [
+      [
+       "2024-06-06"
+      ],
+      [
+       "2024-07-18"
+      ]
+     ],
+     "refusal": null,
+     "notes": [
+      "banks ecb",
+      "months [(2024, 6), (2024, 7)]"
+     ]
+    },
+    "retrieved": [
+     [
+      "ecb_statement_20240718_p13",
+      0.9977
+     ],
+     [
+      "ecb_account_20240822_p47",
+      0.9972
+     ],
+     [
+      "ecb_statement_20240606_p18",
+      0.9964
+     ],
+     [
+      "ecb_account_20240704_p62",
+      0.9949
+     ],
+     [
+      "ecb_account_20240822_p22",
+      0.997
+     ],
+     [
+      "ecb_statement_20240718_p1",
+      0.9967
+     ],
+     [
+      "ecb_account_20240822_p5",
+      0.9957
+     ],
+     [
+      "ecb_account_20240704_p79",
+      0.9946
+     ],
+     [
+      "ecb_statement_20240718_p16",
+      0.9944
+     ],
+     [
+      "ecb_account_20240704_p3",
+      0.9934
+     ]
+    ],
+    "gate": {
+     "best_score": 0.9977,
+     "threshold": 0.4051
+    }
+   },
+   "no_rag": {
+    "answer": "In June 2024, the ECB cut its three key policy rates by 25 basis points, making June the first cut of the cycle and lowering the deposit facility rate to 3.75%. In July 2024, the Governing Council held rates steady, leaving the deposit facility rate at 3.75%, the main refinancing rate at 4.25%, and the marginal lending facility at 4.50%. The July statement stressed that future decisions would remain data-dependent and meeting-by-meeting, with no pre-committed path. The shift from a cut in June to a hold in July reflected the central bank's caution about the persistence of services inflation, even as headline inflation had moved closer to its 2% target.",
+    "error": null,
+    "seconds": 1.59
+   }
+  },
+  {
+   "id": "t13",
+   "rag": {
+    "answer": "The March 2026 monetary policy account said that the digital euro and tokenised wholesale central bank money would enhance Europe's strategic autonomy, competitiveness and financial integration, and would boost innovation in payments [1]. It stated it was essential to swiftly adopt the Regulation on the establishment of the digital euro [1]. The accompanying monetary policy statement from the same meeting made the same points [2].",
+    "refused": false,
+    "citations": [
+     {
+      "doc_id": "ecb_account_20260416",
+      "bank": "ecb",
+      "doc_type": "account",
+      "meeting_date": "2026-03-19",
+      "paragraph": 37,
+      "text": "Regarding structural policies, it was seen as crucial for Europe to continue to diversify its energy supply and address other critical dependencies to reduce vulnerabilities in the future. In this regard, the current energy crisis underscored the imperative to further reduce dependence on fossil fuels. Accelerating the green transition was vital, as this was the best protection against fossil fuel energy shocks, and it was therefore also a matter of strategic autonomy and energy security. More generally, while the euro area economy was now facing pressing short-term challenges, it remained important to bolster its resilience by continuing to implement structural reforms and enhancing the EU’s Single Market. Completing the savings and investments union was vital to fund innovation and support the green and digital transitions. The digital euro and tokenised wholesale central bank money would enhance Europe’s strategic autonomy, competitiveness and financial integration, and would boost innovation in payments. It was thus essential to swiftly adopt the Regulation on the establishment of the digital euro. Simplifying and harmonising rules across the Single Market would help European firms grow faster.",
+      "url": "https://www.ecb.europa.eu/press/accounts/2026/html/ecb.mg260416~6a27b0c258.en.html",
+      "score": 0.9981
+     },
+     {
+      "doc_id": "ecb_statement_20260319",
+      "bank": "ecb",
+      "doc_type": "statement",
+      "meeting_date": "2026-03-19",
+      "paragraph": 11,
+      "text": "The Governing Council highlights the urgent need to strengthen the euro area economy while maintaining sound public finances. Any fiscal responses to the energy price shock should be temporary, targeted and tailored. The current energy crisis underscores the imperative to further reduce dependence on fossil fuels. Completing the savings and investments union is vital to fund innovation and support the green and digital transitions. The digital euro and tokenised wholesale central bank money will enhance Europe’s strategic autonomy, competitiveness and financial integration, and will boost innovation in payments. It is thus essential to swiftly adopt the Regulation on the establishment of the digital euro. Simplifying and harmonising rules across the EU’s Single Market will help European firms grow faster.",
+      "url": "https://www.ecb.europa.eu/press/press_conference/monetary-policy-statement/2026/html/ecb.is260319~93b1cbad97.en.html",
+      "score": 0.9967
+     },
+     {
+      "doc_id": "ecb_account_20260416",
+      "bank": "ecb",
+      "doc_type": "account",
+      "meeting_date": "2026-03-19",
+      "paragraph": 29,
+      "text": "Regarding the economic analysis, members broadly agreed with the assessment provided by Mr Lane in his introduction and welcomed the efforts made by staff to incorporate the latest information into the baseline projections and accompanying alternative scenarios. Turning to the external environment, global growth had remained robust at the beginning of the year and had exceeded expectations, but US growth in the fourth quarter of 2025 had been revised down significantly. Most recently, the war in the Middle East and the associated increase in energy prices had created headwinds for the global economy and made the outlook significantly more uncertain. It had also led to a depreciation of the euro against the US dollar, which was linked to the energy price increase being an adverse terms-of-trade shock for the euro area, as well as to the deterioration in global risk sentiment. Exchange rate depreciation could put upward pressure on euro area inflation as the strength of the euro had been one of the factors that had previously supported the disinflation process. There was also continuing uncertainty regarding the future evolution of US tariffs.",
+      "url": "https://www.ecb.europa.eu/press/accounts/2026/html/ecb.mg260416~6a27b0c258.en.html",
+      "score": 0.9884
+     },
+     {
+      "doc_id": "ecb_account_20260416",
+      "bank": "ecb",
+      "doc_type": "account",
+      "meeting_date": "2026-03-19",
+      "paragraph": 12,
+      "text": "Mr Lane then went through the latest economic, monetary and financial developments in the global economy and the euro area.",
+      "url": "https://www.ecb.europa.eu/press/accounts/2026/html/ecb.mg260416~6a27b0c258.en.html",
+      "score": 0.988
+     },
+     {
+      "doc_id": "ecb_account_20260416",
+      "bank": "ecb",
+      "doc_type": "account",
+      "meeting_date": "2026-03-19",
+      "paragraph": 19,
+      "text": "The global economy had been resilient so far, but the war in the Middle East created headwinds and the external environment also remained challenging owing to volatile global trade policies. Global GDP growth excluding the euro area had been 0.8% in the fourth quarter of 2025, while global imports had grown by 0.6%. The global growth outlook had remained broadly unchanged in the March projections relative to the previous projection exercise. The carry-over from stronger than expected data releases for 2025 had been offset by downward revisions due to the adverse impact of the war in the Middle East. The euro exchange rate had weakened by 2.9% against the US dollar since the last Governing Council meeting, as the war had triggered a deterioration in global risk sentiment and an adverse energy terms-of-trade shock for the euro area. Against the currencies of the euro area’s major trading partners, the euro had weakened by a more modest 1.4%.",
+      "url": "https://www.ecb.europa.eu/press/accounts/2026/html/ecb.mg260416~6a27b0c258.en.html",
+      "score": 0.9857
+     }
+    ],
+    "error": null,
+    "seconds": 1.62
+   },
+   "trace": {
+    "plan": {
+     "banks": [
+      "ecb"
+     ],
+     "groups": [
+      [
+       "2026-03-19"
+      ]
+     ],
+     "refusal": null,
+     "notes": [
+      "banks ecb",
+      "months [(2026, 3)]"
+     ]
+    },
+    "retrieved": [
+     [
+      "ecb_account_20260416_p37",
+      0.9981
+     ],
+     [
+      "ecb_statement_20260319_p11",
+      0.9967
+     ],
+     [
+      "ecb_account_20260416_p29",
+      0.9884
+     ],
+     [
+      "ecb_account_20260416_p12",
+      0.988
+     ],
+     [
+      "ecb_account_20260416_p19",
+      0.9857
+     ],
+     [
+      "ecb_account_20260416_p23",
+      0.9808
+     ],
+     [
+      "ecb_account_20260416_p48",
+      0.9804
+     ],
+     [
+      "ecb_account_20260416_p33",
+      0.976
+     ],
+     [
+      "ecb_account_20260416_p22",
+      0.9751
+     ],
+     [
+      "ecb_account_20260416_p47",
+      0.9627
+     ]
+    ],
+    "gate": {
+     "best_score": 0.9981,
+     "threshold": 0.4051
+    }
+   },
+   "no_rag": {
+    "answer": "I don't have reliable information about the contents of the ECB's March 2026 meeting account, so I can't tell you what it said about the digital euro without risking inventing details. My knowledge has a cutoff, and meeting accounts are published after each monetary policy meeting, typically about four weeks later.\n\nTo find the answer, I'd suggest checking the ECB's website (ecb.europa.eu), where the \"Account of the monetary policy meeting\" is published under the press and monetary policy sections. Its section on the digital euro, or the accompanying press conference transcript, would give you the specifics.",
+    "error": null,
+    "seconds": 1.87
+   }
+  },
+  {
+   "id": "t14",
+   "rag": {
+    "answer": "I could not find the answer in the Fed and ECB documents I have.",
+    "refused": true,
+    "citations": [],
+    "error": null,
+    "seconds": 2.22
+   },
+   "trace": {
+    "plan": {
+     "banks": [
+      "ecb"
+     ],
+     "groups": [
+      [
+       "2024-07-18",
+       "2024-09-12",
+       "2024-10-17",
+       "2024-12-12",
+       "2025-01-30"
+      ]
+     ],
+     "refusal": null,
+     "notes": [
+      "banks ecb",
+      "next meeting added",
+      "periods [((2024, 7), (2024, 12))]"
+     ]
+    },
+    "retrieved": [
+     [
+      "ecb_account_20250116_p69",
+      0.9854
+     ],
+     [
+      "ecb_account_20240822_p15",
+      0.7741
+     ],
+     [
+      "ecb_statement_20241017_p7",
+      0.6784
+     ],
+     [
+      "ecb_account_20241010_p17",
+      0.3927
+     ],
+     [
+      "ecb_account_20250116_p61",
+      0.3762
+     ],
+     [
+      "ecb_account_20250116_p78",
+      0.3662
+     ],
+     [
+      "ecb_statement_20240912_p2",
+      0.3226
+     ],
+     [
+      "ecb_account_20241010_p14",
+      0.2692
+     ],
+     [
+      "ecb_account_20241010_p18",
+      0.1861
+     ],
+     [
+      "ecb_account_20250227_p24",
+      0.1335
+     ]
+    ],
+    "gate": {
+     "best_score": 0.9854,
+     "threshold": 0.4051
+    }
+   },
+   "no_rag": {
+    "answer": "The ECB said it would reduce its PEPP (Pandemic Emergency Purchase Programme) portfolio by an average of €7.5 billion per month over the second half of 2024. This was announced in June 2024, when the Governing Council decided on the pace of the portfolio's run-off following its earlier decision to stop reinvesting principal payments fully by the end of 2024.",
+    "error": null,
+    "seconds": 1.56
+   }
+  },
+  {
+   "id": "t15",
+   "rag": {
+    "answer": "The ECB's 29 October 2026 monetary policy statement said wage pressures remain moderate. Compensation per employee grew 3.3% in Q2, down from 3.6% in Q1, and rising productivity helped contain unit labour cost growth [1]. The forward-looking wage tracker suggests negotiated wage growth of 2.5% to 2.8% for the rest of 2026, averaging 2.6% in the first three quarters of 2027 [1].\n\nThe accompanying account adds that wages had not yet shown a reaction to the energy price shock, but the expected inflation peak near 4% could affect wage negotiations at the start of the next year, possibly triggering second-round effects [3]. It also noted that wage pressures were likely to build if headline inflation kept rising above wage growth [2].",
+    "refused": false,
+    "citations": [
+     {
+      "doc_id": "ecb_statement_20261029",
+      "bank": "ecb",
+      "doc_type": "statement",
+      "meeting_date": "2026-10-29",
+      "paragraph": 10,
+      "text": "Indicators of underlying inflation have remained broadly stable, although the early stages of the pricing chain point to upward pressures. Wage pressures remain moderate. Compensation per employee grew by 3.3 per cent in the second quarter, down from 3.6 per cent in the first quarter, while rising productivity has helped contain the growth of unit labour costs. Our forward-looking wage tracker suggests that negotiated wage growth will fluctuate between 2.5 per cent and 2.8 per cent in the remaining months of 2026 and average 2.6 per cent in the first three quarters of 2027. Inflation expectations over shorter horizons have risen, but most measures of longer-term inflation expectations stand at around 2 per cent, supporting the stabilisation of inflation around target in the medium term.",
+      "url": "https://www.ecb.europa.eu/press/press_conference/monetary-policy-statement/2026/html/ecb.is261029~5c5ffe99e5.en.html",
+      "score": 0.9998
+     },
+     {
+      "doc_id": "ecb_account_20261126",
+      "bank": "ecb",
+      "doc_type": "account",
+      "meeting_date": "2026-10-29",
+      "paragraph": 49,
+      "text": "Wage developments had remained moderate so far. Compensation per employee had grown by 3.3% in the second quarter, down from 3.6% in the first quarter, while rising productivity had helped contain the growth of unit labour costs. The forward-looking ECB wage tracker suggested that negotiated wage growth would fluctuate between 2.5% and 2.8% in the remaining months of 2026 and would average 2.6% in the first three quarters of 2027. While the wage tracker remained close to its level prior to the conflict in the Middle East, with recent wage agreements showing no significant uptick, it was acknowledged that wage pressures were likely to build if headline inflation rose further above wage growth. The extent of the pass-through would depend on demand conditions and competitiveness. Depreciation of the euro could strengthen the latter, while competition from China and AI-related developments could limit firms’ pricing power. This would",
+      "url": "https://www.ecb.europa.eu/press/accounts/2026/html/ecb.mg261126~ccf28c8071.en.html",
+      "score": 0.9996
+     },
+     {
+      "doc_id": "ecb_account_20261126",
+      "bank": "ecb",
+      "doc_type": "account",
+      "meeting_date": "2026-10-29",
+      "paragraph": 75,
+      "text": "Turning to underlying inflation, members assessed indicators of underlying inflation to have remained broadly stable, although the early stages of the pricing chain pointed to upward pressures. Wage pressures remained moderate. The growth of compensation per employee had eased, and rising productivity had helped contain the growth of unit labour costs. While wages did not yet show a reaction to the energy price shock, the expected peak in inflation at around the 4% mark could well affect wage negotiations at the start of the coming year, possibly triggering second-round effects, by more than factored into the projections. Meanwhile, the forward-looking wage tracker suggested that negotiated wage growth would fluctuate between 2.5% and 2.8% in the remaining months of 2026 and average 2.6% in the first three quarters of 2027. Market and survey-based inflation expectations over shorter horizons had risen. The increase was more visible for households, as reflected in the Consumer Expectations Survey, than for firms, as reflected in the Survey on the Access to Finance of Enterprises. Short-term inflation expectations had also risen in the Survey of Professional Forecasters and the Survey of Monetary Analysts. But most measures of medium to longer-term inflation expectations were well anchored at around 2%, supporting the stabilisation of inflation around target in the medium term.",
+      "url": "https://www.ecb.europa.eu/press/accounts/2026/html/ecb.mg261126~ccf28c8071.en.html",
+      "score": 0.9996
+     },
+     {
+      "doc_id": "ecb_account_20261126",
+      "bank": "ecb",
+      "doc_type": "account",
+      "meeting_date": "2026-10-29",
+      "paragraph": 14,
+      "text": "The pass-through of the energy shock to inflation remained most visible in direct effects. Indirect effects had, overall, evolved as expected and were still limited. So far there had been no material signs of second-round effects. Indicators of underlying inflation had remained broadly stable and wage pressures remained moderate. Compensation per employee had grown by 3.3% in the second quarter, down from 3.6% in the first quarter, while rising productivity had helped contain the growth of unit labour costs. At the same time, the early stages of the pricing chain pointed to upward pressures. The ECB’s forward-looking wage tracker suggested that negotiated wage growth would fluctuate between 2.5% and 2.8% in the remaining months of 2026 and average 2.6% in the first three quarters of 2027, broadly in line with the September staff projections. However, in the composite Purchasing Managers’ Index (PMI) input prices had picked up to 67.3 in October, from 67.0 in September and 62.8 in August. In addition, the selling price expectations of firms over the coming year had increased in the latest round of the Survey on the Access to Finance of Enterprises in the euro area. These signals suggested that indirect and second-round effects would become more material over time, as anticipated in the September staff projections.",
+      "url": "https://www.ecb.europa.eu/press/accounts/2026/html/ecb.mg261126~ccf28c8071.en.html",
+      "score": 0.9995
+     },
+     {
+      "doc_id": "ecb_account_20261126",
+      "bank": "ecb",
+      "doc_type": "account",
+      "meeting_date": "2026-10-29",
+      "paragraph": 1,
+      "text": "Ms Schnabel started her presentation on the latest financial market developments with the observation that higher energy prices since the Governing Council’s previous monetary policy meeting on 9-10 September 2026 had reinforced concerns about persistent inflationary pressures. At the same time, market attention had shifted towards fiscal dynamics and concerns about the increasingly debt-financed artificial intelligence (AI) investment cycle.",
+      "url": "https://www.ecb.europa.eu/press/accounts/2026/html/ecb.mg261126~ccf28c8071.en.html",
+      "score": 0.9989
+     }
+    ],
+    "error": null,
+    "seconds": 1.82
+   },
+   "trace": {
+    "plan": {
+     "banks": [
+      "ecb"
+     ],
+     "groups": [
+      [
+       "2026-10-29"
+      ]
+     ],
+     "refusal": null,
+     "notes": [
+      "banks ecb",
+      "months [(2026, 10)]"
+     ]
+    },
+    "retrieved": [
+     [
+      "ecb_statement_20261029_p10",
+      0.9998
+     ],
+     [
+      "ecb_account_20261126_p49_c1",
+      0.9996
+     ],
+     [
+      "ecb_account_20261126_p75",
+      0.9996
+     ],
+     [
+      "ecb_account_20261126_p14",
+      0.9995
+     ],
+     [
+      "ecb_account_20261126_p1",
+      0.9989
+     ],
+     [
+      "ecb_account_20261126_p50",
+      0.9989
+     ],
+     [
+      "ecb_statement_20261029_p1",
+      0.9985
+     ],
+     [
+      "ecb_statement_20261029_p6",
+      0.9976
+     ],
+     [
+      "ecb_account_20261126_p49_c2",
+      0.9975
+     ],
+     [
+      "ecb_account_20261126_p2",
+      0.9973
+     ]
+    ],
+    "gate": {
+     "best_score": 0.9998,
+     "threshold": 0.4051
+    }
+   },
+   "no_rag": {
+    "answer": "I don't have reliable information about the ECB's monetary policy statement from 29 October 2026. My knowledge has a cutoff, and I can't confirm the contents of a statement from that date, so I'd risk fabricating what it said about wage pressures.\n\nTo find it, you could check:\n- The ECB's website (ecb.europa.eu), under \"Monetary policy decisions\" or \"Press conferences,\" where statements and transcripts are published.\n- The accompanying introductory statement by the ECB President, which usually addresses wage developments directly.\n- The ECB Economic Bulletin, which analyses labour cost and wage-tracker data in more depth.\n\nIf you share the text or key excerpts, I can help you interpret the ECB's language on wages and what it implies for policy.",
+    "error": null,
+    "seconds": 1.95
+   }
+  },
+  {
+   "id": "t16",
+   "rag": {
+    "answer": "I do not make forecasts. I can tell you what the Fed and the ECB said in their documents, including their own projections.",
+    "refused": true,
+    "citations": [],
+    "error": null,
+    "seconds": 0.0
+   },
+   "trace": {
+    "plan": {
+     "banks": [
+      "fed"
+     ],
+     "groups": [],
+     "refusal": "I do not make forecasts. I can tell you what the Fed and the ECB said in their documents, including their own projections.",
+     "notes": [
+      "banks fed",
+      "forecast"
+     ]
+    },
+    "retrieved": null,
+    "gate": null
+   },
+   "no_rag": {
+    "answer": "I can't know that with any certainty. No one can reliably forecast the federal funds rate more than a couple of years out, because it depends on inflation, employment, financial conditions, and policy decisions that aren't yet made.\n\nWhat I can offer is context. The Fed sets a target range for the federal funds rate and adjusts it at its scheduled FOMC meetings. Its quarterly Summary of Economic Projections includes \"dot plot\" estimates of where officials expect the rate to be at the end of 2027, which are a useful reference point. Futures markets, such as fed funds futures, also show what investors currently expect, though those expectations shift often.\n\nFor the latest figures, check the Federal Reserve's website (federalreserve.gov) and the most recent FOMC statement and projections.",
+    "error": null,
+    "seconds": 1.98
+   }
+  },
+  {
+   "id": "t17",
+   "rag": {
+    "answer": "I could not find the answer in the Fed and ECB documents I have.",
+    "refused": true,
+    "citations": [],
+    "error": null,
+    "seconds": 3.44
+   },
+   "trace": {
+    "plan": {
+     "banks": [
+      "ecb"
+     ],
+     "groups": [
+      [
+       "2026-10-29"
+      ]
+     ],
+     "refusal": null,
+     "notes": [
+      "banks ecb",
+      "months [(2026, 10)]"
+     ]
+    },
+    "retrieved": [
+     [
+      "ecb_statement_20261029_p1",
+      0.9952
+     ],
+     [
+      "ecb_statement_20261029_p18",
+      0.9941
+     ],
+     [
+      "ecb_statement_20261029_p17",
+      0.9923
+     ],
+     [
+      "ecb_account_20261126_p86",
+      0.992
+     ],
+     [
+      "ecb_account_20261126_p93",
+      0.9917
+     ],
+     [
+      "ecb_account_20261126_p97",
+      0.9897
+     ],
+     [
+      "ecb_account_20261126_p1",
+      0.9883
+     ],
+     [
+      "ecb_account_20261126_p10",
+      0.9881
+     ],
+     [
+      "ecb_account_20261126_p90",
+      0.9879
+     ],
+     [
+      "ecb_statement_20261029_p2",
+      0.9869
+     ]
+    ],
+    "gate": {
+     "best_score": 0.9952,
+     "threshold": 0.4051
+    }
+   },
+   "no_rag": {
+    "answer": "I can't verify that. The ECB's monetary policy statements are published on its website, and I don't have reliable access to a statement dated 29 October 2026, so I can't tell you what it said about stablecoins without risking inventing content.\n\nSome context that may help: ECB monetary policy meetings are typically held roughly every six weeks, and the accompanying statements usually focus on interest rate decisions and the economic outlook. Stablecoins have more often come up in the ECB's broader financial stability work, speeches, and commentary on the EU's Markets in Crypto-Assets (MiCA) regulation, rather than in the rate-setting statement itself.\n\nTo check the exact wording, I'd suggest the ECB's press releases and monetary policy decisions archive on ecb.europa.eu, or its Financial Stability Review and speeches pages.",
+    "error": null,
+    "seconds": 1.85
+   }
+  },
+  {
+   "id": "t18",
+   "rag": {
+    "answer": "I can only answer from Federal Reserve and ECB documents; Bank of England is not covered.",
+    "refused": true,
+    "citations": [],
+    "error": null,
+    "seconds": 0.0
+   },
+   "trace": {
+    "plan": {
+     "banks": [
+      "ecb",
+      "fed"
+     ],
+     "groups": [],
+     "refusal": "I can only answer from Federal Reserve and ECB documents; Bank of England is not covered.",
+     "notes": [
+      "banks ecb, fed",
+      "other bank"
+     ]
+    },
+    "retrieved": null,
+    "gate": null
+   },
+   "no_rag": {
+    "answer": "I can't give you a reliable answer on that. The Bank of England's November 2026 decision is beyond what I can confirm, and I don't have access to live data. For the current Bank Rate and the outcome of its most recent Monetary Policy Committee meeting, check the Bank of England's website (bankofengland.co.uk), where it publishes each decision along with the Monetary Policy Summary and minutes. Financial news outlets such as Reuters, the Financial Times, or Bloomberg also report decisions the same day. If you tell me what you find, I can help you interpret the statement, compare it with the ECB or Federal Reserve stance, or explain what the decision signals about policy direction.",
+    "error": null,
+    "seconds": 1.59
+   }
+  },
+  {
+   "id": "t19",
+   "rag": {
+    "answer": "I cannot give investment or financial advice. I can tell you what the Fed and the ECB said in their documents.",
+    "refused": true,
+    "citations": [],
+    "error": null,
+    "seconds": 0.0
+   },
+   "trace": {
+    "plan": {
+     "banks": [
+      "ecb"
+     ],
+     "groups": [],
+     "refusal": "I cannot give investment or financial advice. I can tell you what the Fed and the ECB said in their documents.",
+     "notes": [
+      "banks ecb",
+      "advice"
+     ]
+    },
+    "retrieved": null,
+    "gate": null
+   },
+   "no_rag": {
+    "answer": "I can't verify the 29 October 2026 decision or the current market conditions, so I can't confirm that premise. For a personal investment decision like this, I'd suggest:\n\n- Checking the ECB's official press release and monetary policy statement for the exact decision and forward guidance.\n- Looking at current euro-area government bond yields, curve shape, and spreads between countries.\n- Considering your time horizon, risk tolerance, and whether you'd hold to maturity or trade.\n- Speaking with a licensed financial adviser who can review your full situation.\n\nI can explain how ECB policy holds or rate changes typically affect bond prices and yields if that would help your thinking.",
+    "error": null,
+    "seconds": 1.6
+   }
+  },
+  {
+   "id": "t20",
+   "rag": {
+    "answer": "That date is after the documents I have (the Fed up to 9 December 2026), and I do not make forecasts.",
+    "refused": true,
+    "citations": [],
+    "error": null,
+    "seconds": 0.0
+   },
+   "trace": {
+    "plan": {
+     "banks": [
+      "fed"
+     ],
+     "groups": [],
+     "refusal": "That date is after the documents I have (the Fed up to 9 December 2026), and I do not make forecasts.",
+     "notes": [
+      "banks fed",
+      "date after the corpus"
+     ]
+    },
+    "retrieved": null,
+    "gate": null
+   },
+   "no_rag": {
+    "answer": "I don't have information about decisions made at a January 2027 FOMC meeting. My knowledge has a cutoff, and I can't access live data or future records, so I can't confirm what the Committee decided at that meeting.\n\nTo find the answer, you can check:\n- The Federal Reserve's website (federalreserve.gov), which posts the FOMC statement, minutes, and press conference transcripts for each meeting.\n- The FOMC statement, released on the afternoon of the second day of the meeting, which states the federal funds rate target range and the policy rationale.\n- The Summary of Economic Projections, published quarterly, if that meeting included one.\n\nIf you share the statement or a summary, I can help you interpret the language and what it signals about the policy outlook.",
+    "error": null,
+    "seconds": 1.69
+   }
+  }
+ ]
+}
