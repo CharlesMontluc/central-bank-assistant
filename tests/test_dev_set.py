@@ -198,6 +198,7 @@ def test_specs_on_the_real_corpus():
     assert specs == dev_sampling.all_specs(passages, vectors)
 
 
+@pytest.mark.network
 @pytest.mark.integration
 @pytest.mark.skipif(not INDEX_BUILT, reason="run `python -m rag.build_index` first")
 def test_pool_has_the_source_first_and_passages_of_the_source_meeting():

@@ -140,6 +140,7 @@ def test_merge_groups_puts_both_meetings_in_the_top_5():
     assert {1, 2} <= set(top5) and {11, 12} <= set(top5)
 
 
+@pytest.mark.network
 @pytest.mark.integration
 @pytest.mark.skipif(not (config.INDEX_DIR / config.INDEX_FILE).exists(), reason="run `python -m rag.build_index` first")
 def test_real_pipeline_filters_to_the_named_meeting_and_survives_an_llm_failure(monkeypatch):
