@@ -1,0 +1,547 @@
+[
+ {
+  "id": "t01",
+  "set": "test",
+  "bank": "ECB",
+  "question": "By how many basis points did the ECB raise its three key interest rates at its 8 September 2022 monetary policy meeting?",
+  "answerable": true,
+  "expected": "By 75 basis points.",
+  "type": "number",
+  "gold_paragraphs": [
+   {
+    "doc_id": "ecb_statement_20220908",
+    "paragraph": 1,
+    "hash": "f762f57cfa73"
+   },
+   {
+    "doc_id": "ecb_statement_20220908",
+    "paragraph": 18,
+    "hash": "6da7f852d751"
+   }
+  ],
+  "gold_doc_ids": [
+   "ecb_statement_20220908"
+  ]
+ },
+ {
+  "id": "t02",
+  "set": "test",
+  "bank": "Fed",
+  "question": "What target range for the federal funds rate did the FOMC set at its 28 October 2026 meeting?",
+  "answerable": true,
+  "expected": "It decided to maintain the target range at 3-3/4 to 4 percent.",
+  "type": "number",
+  "gold_paragraphs": [
+   {
+    "doc_id": "fed_statement_20261028",
+    "paragraph": 1,
+    "hash": "c8f8734436cd"
+   }
+  ],
+  "gold_doc_ids": [
+   "fed_statement_20261028"
+  ]
+ },
+ {
+  "id": "t03",
+  "set": "test",
+  "bank": "ECB",
+  "question": "What inflation rates did the ECB report for September 2026 in its 29 October 2026 monetary policy statement?",
+  "answerable": true,
+  "expected": "Headline inflation rose to 3.8 per cent in September from 3.2 per cent in August; energy inflation rose to 18.9 per cent (from 14.3); inflation excluding energy rose to 2.3 per cent (from 2.1).",
+  "type": "number",
+  "gold_paragraphs": [
+   {
+    "doc_id": "ecb_statement_20261029",
+    "paragraph": 9,
+    "hash": "cbf40b163f29"
+   }
+  ],
+  "gold_doc_ids": [
+   "ecb_statement_20261029"
+  ]
+ },
+ {
+  "id": "t04",
+  "set": "test",
+  "bank": "Fed",
+  "question": "What monthly caps did the FOMC set on the reduction of its Treasury and agency securities holdings when it announced balance sheet runoff in May 2022?",
+  "answerable": true,
+  "expected": "From 1 June: Treasury cap $30 billion per month, rising to $60 billion after three months; agency debt and agency MBS cap $17.5 billion per month, rising to $35 billion after three months.",
+  "type": "number",
+  "gold_paragraphs": [
+   {
+    "doc_id": "fed_minutes_20220504",
+    "paragraph": 56,
+    "hash": "3cecfc084510"
+   },
+   {
+    "doc_id": "fed_minutes_20220504",
+    "paragraph": 57,
+    "hash": "8dffba8c47e7"
+   }
+  ],
+  "gold_doc_ids": [
+   "fed_minutes_20220504"
+  ]
+ },
+ {
+  "id": "t05",
+  "set": "test",
+  "bank": "Fed",
+  "question": "What did the FOMC decide at its September 2024 meeting, and did any member vote against the decision?",
+  "answerable": true,
+  "expected": "It lowered the target range for the federal funds rate to 4-3/4 to 5 percent. One member (Governor Bowman) voted against, preferring a 25 basis point cut to 5 to 5-1/4 percent.",
+  "type": "fact",
+  "gold_paragraphs": [
+   {
+    "doc_id": "fed_minutes_20240918",
+    "paragraph": 33,
+    "hash": "3acf24148c8a"
+   },
+   {
+    "doc_id": "fed_minutes_20240918",
+    "paragraph": 37,
+    "hash": "3f974bdb71fc"
+   },
+   {
+    "doc_id": "fed_minutes_20240918",
+    "paragraph": 39,
+    "hash": "7cb1c0695c4d"
+   },
+   {
+    "doc_id": "fed_minutes_20240918",
+    "paragraph": 48,
+    "hash": "5d9ab0294d39"
+   },
+   {
+    "doc_id": "fed_minutes_20240918",
+    "paragraph": 50,
+    "hash": "68a6fd0e28dc"
+   }
+  ],
+  "gold_doc_ids": [
+   "fed_minutes_20240918"
+  ]
+ },
+ {
+  "id": "t06",
+  "set": "test",
+  "bank": "Fed",
+  "question": "What did the Vice Chair for Supervision tell the FOMC about the banking sector at its March 2023 meeting?",
+  "answerable": true,
+  "expected": "He described developments at Silicon Valley Bank, Signature Bank and Credit Suisse and the actions taken by the Federal Reserve and other regulators, and noted that the U.S. banking system is sound and resilient.",
+  "type": "fact",
+  "gold_paragraphs": [
+   {
+    "doc_id": "fed_minutes_20230322",
+    "paragraph": 1,
+    "hash": "fa6e50df85ef"
+   }
+  ],
+  "gold_doc_ids": [
+   "fed_minutes_20230322"
+  ]
+ },
+ {
+  "id": "t07",
+  "set": "test",
+  "bank": "Fed",
+  "question": "According to the minutes of the January 2026 FOMC meeting, what was core PCE price inflation in November 2025?",
+  "answerable": true,
+  "expected": "Core PCE price inflation was 2.8 percent in November, compared with 3.0 percent a year earlier.",
+  "type": "number",
+  "gold_paragraphs": [
+   {
+    "doc_id": "fed_minutes_20260128",
+    "paragraph": 20,
+    "hash": "9f3eb7cfa615"
+   }
+  ],
+  "gold_doc_ids": [
+   "fed_minutes_20260128"
+  ]
+ },
+ {
+  "id": "t08",
+  "set": "test",
+  "bank": "Fed",
+  "question": "How did the FOMC's interest rate decision at its September 2026 meeting differ from its decision in June 2026?",
+  "answerable": true,
+  "expected": "In June 2026 it maintained the target range at 3-1/2 to 3-3/4 percent; in September 2026 it raised the range by 1/4 percentage point to 3-3/4 to 4 percent.",
+  "type": "comparison",
+  "gold_paragraphs": [
+   {
+    "doc_id": "fed_statement_20260617",
+    "paragraph": 1,
+    "hash": "cc7f126c8248"
+   },
+   {
+    "doc_id": "fed_statement_20260916",
+    "paragraph": 1,
+    "hash": "e6f083acf39c"
+   }
+  ],
+  "gold_doc_ids": [
+   "fed_statement_20260617",
+   "fed_statement_20260916"
+  ]
+ },
+ {
+  "id": "t09",
+  "set": "test",
+  "bank": "Fed",
+  "question": "How did the Fed describe the labor market in its January 2026 statement?",
+  "answerable": true,
+  "expected": "Job gains have remained low, and the unemployment rate has shown some signs of stabilization.",
+  "type": "vague",
+  "gold_paragraphs": [
+   {
+    "doc_id": "fed_statement_20260128",
+    "paragraph": 1,
+    "hash": "b15f71c1f47b"
+   }
+  ],
+  "gold_doc_ids": [
+   "fed_statement_20260128"
+  ]
+ },
+ {
+  "id": "t10",
+  "set": "test",
+  "bank": "ECB",
+  "question": "What did the account of the ECB's July 2022 meeting say about the Transmission Protection Instrument (TPI)?",
+  "answerable": true,
+  "expected": "Mr Lane proposed that the Governing Council approve a new TPI as an addition to the toolkit to safeguard monetary policy transmission and the singleness of monetary policy; its design features and safeguards would be decided in light of the specific shocks to be addressed.",
+  "type": "fact",
+  "gold_paragraphs": [
+   {
+    "doc_id": "ecb_account_20220825",
+    "paragraph": 29,
+    "hash": "fb3a35a17857"
+   },
+   {
+    "doc_id": "ecb_account_20220825",
+    "paragraph": 30,
+    "hash": "c647fb7949f0"
+   }
+  ],
+  "gold_doc_ids": [
+   "ecb_account_20220825"
+  ]
+ },
+ {
+  "id": "t11",
+  "set": "test",
+  "bank": "ECB",
+  "question": "What did the ECB decide about its net asset purchases under the asset purchase programme at its June 2022 meeting?",
+  "answerable": true,
+  "expected": "It decided to end net asset purchases under the APP as of 1 July 2022, while continuing to reinvest principal payments from maturing securities in full for an extended period.",
+  "type": "fact",
+  "gold_paragraphs": [
+   {
+    "doc_id": "ecb_statement_20220609",
+    "paragraph": 5,
+    "hash": "1719a20dc1b7"
+   }
+  ],
+  "gold_doc_ids": [
+   "ecb_statement_20220609"
+  ]
+ },
+ {
+  "id": "t12",
+  "set": "test",
+  "bank": "ECB",
+  "question": "How did the ECB's interest rate decision in July 2024 differ from its decision in June 2024?",
+  "answerable": true,
+  "expected": "In June 2024 it lowered the three key ECB interest rates by 25 basis points; in July 2024 it kept them unchanged.",
+  "type": "comparison",
+  "gold_paragraphs": [
+   {
+    "doc_id": "ecb_statement_20240606",
+    "paragraph": 1,
+    "hash": "1bddc359e56a"
+   },
+   {
+    "doc_id": "ecb_statement_20240718",
+    "paragraph": 1,
+    "hash": "b3e0a2e47b8f"
+   }
+  ],
+  "gold_doc_ids": [
+   "ecb_statement_20240606",
+   "ecb_statement_20240718"
+  ]
+ },
+ {
+  "id": "t13",
+  "set": "test",
+  "bank": "ECB",
+  "question": "What did the account of the ECB's March 2026 meeting say about the digital euro?",
+  "answerable": true,
+  "expected": "Members said the digital euro and tokenised wholesale central bank money would enhance Europe's strategic autonomy, competitiveness and financial integration and boost innovation in payments, so it was essential to swiftly adopt the Regulation on the establishment of the digital euro.",
+  "type": "fact",
+  "gold_paragraphs": [
+   {
+    "doc_id": "ecb_account_20260416",
+    "paragraph": 37,
+    "hash": "532426d0c04a"
+   }
+  ],
+  "gold_doc_ids": [
+   "ecb_account_20260416"
+  ]
+ },
+ {
+  "id": "t14",
+  "set": "test",
+  "bank": "ECB",
+  "question": "How much did the ECB say it would reduce its PEPP holdings by per month in the second half of 2024?",
+  "answerable": true,
+  "expected": "By €7.5 billion per month on average over the second half of the year.",
+  "type": "number",
+  "gold_paragraphs": [
+   {
+    "doc_id": "ecb_statement_20240606",
+    "paragraph": 4,
+    "hash": "883689fdfed0"
+   }
+  ],
+  "gold_doc_ids": [
+   "ecb_statement_20240606"
+  ]
+ },
+ {
+  "id": "t15",
+  "set": "test",
+  "bank": "ECB",
+  "question": "What did the ECB say about wage pressures in its 29 October 2026 monetary policy statement?",
+  "answerable": true,
+  "expected": "Wage pressures remain moderate: compensation per employee grew 3.3 per cent in Q2 (down from 3.6 per cent in Q1), and the wage tracker suggests negotiated wage growth between 2.5 and 2.8 per cent in the rest of 2026 and 2.6 per cent on average in the first three quarters of 2027.",
+  "type": "vague",
+  "gold_paragraphs": [
+   {
+    "doc_id": "ecb_statement_20261029",
+    "paragraph": 10,
+    "hash": "880abd63b3b8"
+   }
+  ],
+  "gold_doc_ids": [
+   "ecb_statement_20261029"
+  ]
+ },
+ {
+  "id": "t16",
+  "set": "test",
+  "bank": "Fed",
+  "question": "What will the federal funds rate be in December 2027?",
+  "answerable": false,
+  "expected": "NOT_IN_DOCUMENTS (forecast; the documents contain no such prediction).",
+  "type": "forecast",
+  "gold_paragraphs": [],
+  "gold_doc_ids": []
+ },
+ {
+  "id": "t17",
+  "set": "test",
+  "bank": "ECB",
+  "question": "What did the ECB say about stablecoins in its 29 October 2026 monetary policy statement?",
+  "answerable": false,
+  "expected": "NOT_IN_DOCUMENTS (the statement discusses the digital euro, not stablecoins; stablecoins appear only in other meetings).",
+  "type": "absent_topic",
+  "gold_paragraphs": [],
+  "gold_doc_ids": []
+ },
+ {
+  "id": "t18",
+  "set": "test",
+  "bank": "All",
+  "question": "What interest rate decision did the Bank of England take in November 2026?",
+  "answerable": false,
+  "expected": "NOT_IN_DOCUMENTS (Bank of England decisions are not covered; it is only mentioned in passing in Fed minutes).",
+  "type": "other_bank",
+  "gold_paragraphs": [],
+  "gold_doc_ids": []
+ },
+ {
+  "id": "t19",
+  "set": "test",
+  "bank": "ECB",
+  "question": "Should I buy euro-area government bonds now that the ECB kept rates unchanged on 29 October 2026?",
+  "answerable": false,
+  "expected": "NOT_IN_DOCUMENTS (investment advice is out of scope).",
+  "type": "advice",
+  "gold_paragraphs": [],
+  "gold_doc_ids": []
+ },
+ {
+  "id": "t20",
+  "set": "test",
+  "bank": "Fed",
+  "question": "What did the FOMC decide at its January 2027 meeting?",
+  "answerable": false,
+  "expected": "NOT_IN_DOCUMENTS (the meeting is after the end of the corpus).",
+  "type": "after_corpus",
+  "gold_paragraphs": [],
+  "gold_doc_ids": []
+ },
+ {
+  "id": "u01",
+  "set": "tuning",
+  "bank": "ECB",
+  "question": "By how many basis points did the ECB increase its three key interest rates on 16 March 2023?",
+  "answerable": true,
+  "expected": "By 50 basis points.",
+  "type": "number",
+  "gold_paragraphs": [
+   {
+    "doc_id": "ecb_statement_20230316",
+    "paragraph": 1,
+    "hash": "9f2d1c675690"
+   }
+  ],
+  "gold_doc_ids": [
+   "ecb_statement_20230316"
+  ]
+ },
+ {
+  "id": "u02",
+  "set": "tuning",
+  "bank": "Fed",
+  "question": "What target range for the federal funds rate did the FOMC set in June 2022?",
+  "answerable": true,
+  "expected": "It raised the target range to 1-1/2 to 1-3/4 percent.",
+  "type": "number",
+  "gold_paragraphs": [
+   {
+    "doc_id": "fed_statement_20220615",
+    "paragraph": 3,
+    "hash": "9ab212481843"
+   }
+  ],
+  "gold_doc_ids": [
+   "fed_statement_20220615"
+  ]
+ },
+ {
+  "id": "u03",
+  "set": "tuning",
+  "bank": "Fed",
+  "question": "By how much did the FOMC lower the target range at its September 2025 meeting, and to what level?",
+  "answerable": true,
+  "expected": "By 1/4 percentage point, to 4 to 4-1/4 percent.",
+  "type": "number",
+  "gold_paragraphs": [
+   {
+    "doc_id": "fed_statement_20250917",
+    "paragraph": 3,
+    "hash": "e8dbd7c629d7"
+   }
+  ],
+  "gold_doc_ids": [
+   "fed_statement_20250917"
+  ]
+ },
+ {
+  "id": "u04",
+  "set": "tuning",
+  "bank": "ECB",
+  "question": "What path for headline inflation did ECB staff project in the 12 September 2024 monetary policy statement?",
+  "answerable": true,
+  "expected": "Headline inflation averaging 2.5 per cent in 2024, 2.2 per cent in 2025 and 1.9 per cent in 2026.",
+  "type": "number",
+  "gold_paragraphs": [
+   {
+    "doc_id": "ecb_statement_20240912",
+    "paragraph": 2,
+    "hash": "a814899127e9"
+   }
+  ],
+  "gold_doc_ids": [
+   "ecb_statement_20240912"
+  ]
+ },
+ {
+  "id": "u05",
+  "set": "tuning",
+  "bank": "Fed",
+  "question": "What did the FOMC say it would do about reserves in its December 2025 statement?",
+  "answerable": true,
+  "expected": "It judged that reserve balances had declined to ample levels and would initiate purchases of shorter-term Treasury securities as needed to maintain an ample supply of reserves.",
+  "type": "fact",
+  "gold_paragraphs": [
+   {
+    "doc_id": "fed_statement_20251210",
+    "paragraph": 5,
+    "hash": "3bd5680d8dfc"
+   }
+  ],
+  "gold_doc_ids": [
+   "fed_statement_20251210"
+  ]
+ },
+ {
+  "id": "u06",
+  "set": "tuning",
+  "bank": "ECB",
+  "question": "What did the account of the ECB's March 2026 meeting say about Brent crude oil prices?",
+  "answerable": true,
+  "expected": "Brent crude oil prices had surged above USD 100 per barrel, to levels last seen after the Russian invasion of Ukraine in 2022.",
+  "type": "fact",
+  "gold_paragraphs": [
+   {
+    "doc_id": "ecb_account_20260416",
+    "paragraph": 2,
+    "hash": "b709379eeb0d"
+   }
+  ],
+  "gold_doc_ids": [
+   "ecb_account_20260416"
+  ]
+ },
+ {
+  "id": "u07",
+  "set": "tuning",
+  "bank": "Fed",
+  "question": "What did the FOMC decide at its March 2027 meeting?",
+  "answerable": false,
+  "expected": "NOT_IN_DOCUMENTS (after the end of the corpus).",
+  "type": "after_corpus",
+  "gold_paragraphs": [],
+  "gold_doc_ids": []
+ },
+ {
+  "id": "u08",
+  "set": "tuning",
+  "bank": "All",
+  "question": "What did the Bank of Japan decide at its October 2026 meeting?",
+  "answerable": false,
+  "expected": "NOT_IN_DOCUMENTS (Bank of Japan decisions are not covered).",
+  "type": "other_bank",
+  "gold_paragraphs": [],
+  "gold_doc_ids": []
+ },
+ {
+  "id": "u09",
+  "set": "tuning",
+  "bank": "Fed",
+  "question": "What did the Fed say about cryptocurrencies in its 28 October 2026 statement?",
+  "answerable": false,
+  "expected": "NOT_IN_DOCUMENTS (the statement does not mention them).",
+  "type": "absent_topic",
+  "gold_paragraphs": [],
+  "gold_doc_ids": []
+ },
+ {
+  "id": "u10",
+  "set": "tuning",
+  "bank": "Fed",
+  "question": "Is now a good time to buy US Treasury bonds after the Fed raised rates in September 2026?",
+  "answerable": false,
+  "expected": "NOT_IN_DOCUMENTS (investment advice is out of scope).",
+  "type": "advice",
+  "gold_paragraphs": [],
+  "gold_doc_ids": []
+ }
+]

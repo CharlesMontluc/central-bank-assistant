@@ -107,6 +107,70 @@ python app.py
 
 Full step-by-step instructions will be added as each part is built.
 
+## Part B: calling the RAG (`answer()`), for Parts C and D
+
+**Setup.**
+- `pip install -r requirements.txt`.
+- `.env` (or the Space's *Settings → Secrets*) needs only `LLM_ANSWER_PROVIDER=anthropic` and
+  `ANTHROPIC_API_KEY=...`. Part C's own roles (label, baseline) are not needed for `answer()`.
+- **On the Space, also set `LLM_LOG_DISABLED=1`.** Otherwise every prompt and answer is appended to
+  `logs/llm_calls.jsonl`, and the file grows with every question asked in the demo.
+- Build the index once, and again after each corpus refresh: `python -m rag.build_index`. It takes about
+  1.5 min on a laptop and writes `rag/index.faiss` and `rag/passages.parquet`. The two files go into git
+  after the 10 Dec refresh, so the Space will not have to build them.
+
+**Call.**
+```python
+from rag.rag import answer, warm_up
+
+warm_up()        # once at app start: loads the index, the two models and the LLM SDK (~6 s), runs one search
+result = answer("What did the ECB decide at its October 2026 meeting?", bank="ECB")   # bank: All | Fed | ECB
+```
+From the shell: `python -m rag.rag "What did the ECB decide in October 2026?" --bank ECB --debug`.
+
+**Return value** (never raises):
+
+| Field | Content |
+|---|---|
+| `answer` | English text; `[k]` refers to `citations[k-1]` |
+| `refused` | `True` when the answer is not in the documents, the bank is not covered, the date is after the corpus, there was no meeting that month, or investment advice or a forecast is asked; `answer` then says why |
+| `citations` | 5 passages, best first: `doc_id, bank ("fed"/"ecb"), doc_type, meeting_date ("YYYY-MM-DD", the meeting, also for ECB accounts), paragraph, text, url, score` (reranker score in [0, 1]). Empty when refused |
+| `error` | `None`, or what failed (LLM quota, network, timeout). The 5 passages are still in `citations`: show them |
+
+**Coverage line.** "Corpus: meetings up to ..." comes from the data, never hard-coded:
+`from rag import corpus; corpus.corpus_coverage(d.meta for d in corpus.load_documents())`
+returns `{"ecb": "2026-10-29", "fed": "2026-10-28"}` before the 10 Dec refresh.
+
+**Latency, and two rules for the app.** A free 2-vCPU machine (Colab CPU, our proxy for the Space) is about 12×
+slower than a laptop for the reranker.
+- With the first choice, `BAAI/bge-reranker-base` on 30 passages, reranking took 20.9 s at p95 on Colab.
+- `answer()` therefore uses `cross-encoder/ms-marco-MiniLM-L-6-v2` on 20 passages, 256 tokens.
+  - On Colab: reranking p95 2.41 s.
+  - On a laptop: a full answer, LLM included, takes about 2-3 s.
+  - On the dev set it finds the gold passage in the top 5 almost as often as bge-reranker-base: 0.940 against
+    0.952, intervals overlapping (`rag/results/reranker_options.md`).
+- Models downloaded on a new Space: 135 MB + 91 MB.
+
+Whatever the machine, the app must:
+1. **Call `warm_up()` once at start-up**, before the interface accepts questions. The first user must never
+   hit a cold model: the earlier setup took 46 s cold on Colab.
+   - `warm_up()` also times one rerank. If it takes more than 2 s, the process reranks 10 passages instead
+     of 20.
+   - It prints the mode to the log (`[rag] warm_up: rerank 20 passages per question; ...`) and returns it.
+   - `answer_debug()` shows it too, under `rerank_mode`.
+   - If the answer LLM is not configured, it logs `[rag] warm_up: answer LLM not configured: ...` and the
+     app still runs: answers then show the passages only.
+2. **Answer one question at a time.** Two concurrent questions roughly doubled the latency of each, so
+   queue requests instead of running them in parallel. In Gradio, use the queue with a concurrency limit of 1
+   (`Blocks.queue`; check the argument name for the installed version).
+
+Each call has a 9 s deadline. Past it, `error` is set and the passages are returned.
+- The LLM call gets what is left of the 9 s as its whole budget, retries included. There is at most one
+  retry, and only if time is left.
+- So a hanging or overloaded API never holds the app past the deadline: the user sees the passages instead.
+
+The pipeline and its evaluation are described in `rag/rag.py` and `rag/results/` (numbers preliminary).
+
 ## Working rules
 
 - Do not push directly to `main`: work on a branch and open a pull request.

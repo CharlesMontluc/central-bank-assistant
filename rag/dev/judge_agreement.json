@@ -1,0 +1,31 @@
+{
+  "pairs": 46,
+  "human_grades_used": [
+    0,
+    1
+  ],
+  "scale": "effectively binary: the human gave no 2, so only relevant (>= 1) vs not is checked, not the judge's 2 vs 1 split",
+  "binary_agreement": 0.717,
+  "kappa_binary": 0.447,
+  "exact_agreement": 0.304,
+  "kappa_3_grades": 0.033,
+  "judge_2_rated_relevant_by_human": "19/20",
+  "confusion_human_by_judge": {
+    "human 0": {
+      "judge 0": 11,
+      "judge 1": 12,
+      "judge 2": 1
+    },
+    "human 1": {
+      "judge 0": 0,
+      "judge 1": 3,
+      "judge 2": 19
+    },
+    "human 2": {
+      "judge 0": 0,
+      "judge 1": 0,
+      "judge 2": 0
+    }
+  },
+  "filled_pairs": "46/46"
+}
