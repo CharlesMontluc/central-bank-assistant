@@ -12,7 +12,7 @@ report is in sections 1-5; appendix A has the full tables.
 `answer(question, bank)` answers only from the 159 Fed and ECB documents (2022-2026), cites the exact
 paragraphs, and refuses when the answer is not there.
 
-- **Index.** One passage per paragraph: 6,400 passages from 6,428 paragraphs.
+- **Index.** One passage per paragraph: 6,400 passages from 6,428 paragraphs (`rag/build_report.json`).
   - Dropped: 50 very short ones, 4 duplicates within a document, and 128 copies of procedural text
     repeated across meetings.
   - Two repeated policy texts are kept only at their latest meeting (49 older copies dropped).
@@ -72,7 +72,7 @@ paragraphs, and refuses when the answer is not there.
 
 **Table 1 - retrieval components on the dev set** (83 answerable questions of the final dev set, one run;
 Δ = difference with dense and its 95% paired-bootstrap interval; p95 retrieval latency per question on a
-laptop, 2 threads):
+laptop, 2 threads; `rag/results/ablation.md`):
 
 | Pipeline | hit@5 | Δ hit@5 vs dense | doc hit@5 | recall@10 | p95 latency |
 |---|---|---|---|---|---|
