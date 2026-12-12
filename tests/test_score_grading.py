@@ -93,6 +93,32 @@ def test_disagreement_needs_final_columns(tmp_path):
     assert agree["kappa"] < 1
 
 
+def test_correct_refusal_and_dash_labels_score_like_the_rubric_labels(tmp_path):
+    rows = small_sheet()
+    plain = score(load_sheet(sheet(tmp_path, rows, "plain.csv")))
+    for r in rows:
+        if not r["answerable"] and r["grader1_accuracy"] == "correct":
+            r["grader1_accuracy"] = r["grader2_accuracy"] = "correct_refusal"
+        if r["system"] == "rag" and r["refused"]:
+            r["grader1_citations_ok"] = "-"
+    assert sum(r["grader1_accuracy"] == "correct_refusal" for r in rows) == 1
+    assert score(load_sheet(sheet(tmp_path, rows, "aliases.csv"))) == plain
+
+
+def test_correct_refusal_on_an_answerable_row_refuses_to_run(tmp_path):
+    rows = small_sheet()
+    rows[3]["grader1_accuracy"] = "correct_refusal"    # t4 is answerable: a refusal there is wrong
+    with pytest.raises(GradingError, match="correct_refusal on 1 answerable"):
+        load_sheet(sheet(tmp_path, rows))
+
+
+def test_dash_on_an_answered_rag_row_counts_as_missing(tmp_path):
+    rows = small_sheet()
+    rows[0]["grader1_citations_ok"] = "-"
+    with pytest.raises(GradingError, match="citations_ok is empty"):
+        load_sheet(sheet(tmp_path, rows))
+
+
 def test_main_writes_json_and_markdown_without_question_text(tmp_path, capsys):
     path = sheet(tmp_path, small_sheet())
     assert score_grading.main(["--sheet", str(path), "--out-dir", str(tmp_path / "out")]) == 0
