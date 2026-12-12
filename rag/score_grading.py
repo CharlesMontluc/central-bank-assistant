@@ -14,6 +14,8 @@ Accuracy (correct / partial / wrong) is required on every row. On an unanswerabl
 correct refusal and "wrong" an answer that makes up the missing content (rubric, section 3).
 citations_ok (yes / no) is required on every RAG row that was answered (refused = False); on the other rows it
 may be empty or "n/a".
+Two labels the graders used are read as their rubric equivalents: "correct_refusal" = "correct" (allowed on
+unanswerable questions only) and "-" = no citations to grade.
 """
 from __future__ import annotations
 
@@ -29,6 +31,8 @@ from rag import config, metrics
 ACCURACY = ("correct", "partial", "wrong")
 CITATIONS = ("yes", "no")
 NOT_APPLICABLE = ("", "n/a", "na")
+ACCURACY_ALIASES = {"correct_refusal": "correct"}
+CITATIONS_ALIASES = {"-": ""}
 SYSTEMS = ("rag", "no_rag")
 RESULTS_JSON = config.RESULTS_DIR / "grading.json"
 RESULTS_MD = config.RESULTS_DIR / "grading.md"
@@ -64,8 +68,13 @@ def load_sheet(path: Path) -> pd.DataFrame:
     for who in ("grader1", "grader2", "final"):
         if who == "final" and "final_accuracy" not in df.columns and "final_citations_ok" not in df.columns:
             continue
-        out[f"{who}_accuracy"] = _clean(df.get(f"{who}_accuracy", pd.Series("", index=df.index)))
-        out[f"{who}_citations_ok"] = _clean(df.get(f"{who}_citations_ok", pd.Series("", index=df.index)))
+        acc = _clean(df.get(f"{who}_accuracy", pd.Series("", index=df.index)))
+        misplaced = (acc == "correct_refusal") & out["answerable"]
+        if misplaced.any():
+            raise GradingError(f"{who}_accuracy is correct_refusal on {misplaced.sum()} answerable row(s)")
+        out[f"{who}_accuracy"] = acc.replace(ACCURACY_ALIASES)
+        cit = _clean(df.get(f"{who}_citations_ok", pd.Series("", index=df.index)))
+        out[f"{who}_citations_ok"] = cit.replace(CITATIONS_ALIASES)
     _check(out)
     return out
 
