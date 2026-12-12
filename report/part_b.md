@@ -292,7 +292,18 @@ which component helps.
   every compared pipeline (365 extra pairs), so all rows share one gold.
 - **Simple query rules.** English regular expressions only, for example no "two meetings ago". The forecast
   rule needs a future tense ("will the Fed...", "what will..."), so an indirect forecast can still reach the
-  LLM. On the 84 answerable dev questions plus the 6 tuning ones, the rules refuse none.
+  LLM. On the 83 answerable dev questions plus the 6 tuning ones, the rules refuse none.
+- **Post-test change to Step A.** After the test run, one Step A rule was changed: questions asking what a
+  document projected for a later year were refused. The change leaves the plan of all 119 dev and tuning
+  questions unchanged; the test numbers are those of the frozen commit `8c17fcd`.
+  - Before: "What did the ECB project for 2027 inflation?" was refused as a date after the corpus, and
+    "According to the ECB's September 2024 statement, what will inflation average in 2025?" as a forecast.
+  - Now: a question about what a document said, projected or expected ("did ... project / expect / say",
+    "according to the ... statement / minutes / account") skips the forecast refusal; when every year it
+    names is after the corpus, the meetings of the latest corpus year are searched. "Will the Fed cut rates
+    in 2028?" and a meeting after the corpus are still refused (`tests/test_query_reported.py`).
+  - Measured with `python -m rag.audit_rules`: `rag/results/step_a_rules.json` is unchanged (same false
+    refusals and traps refused on dev and tuning).
 - **Repeated policy texts.** Kept once, at their latest meeting: a question restricted to an older set of
   minutes cannot find them there.
 - **Reproducibility.** Claude accepts no temperature setting with our SDK version. Reproducibility comes
