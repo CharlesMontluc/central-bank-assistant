@@ -4,8 +4,9 @@ Draft of 9 Dec 2026, final 12 Dec. Dev numbers come from the final dev set (109 
 the refreshed corpus; the dev tables were re-run on 12 Dec so that they all share one gold (`rag/results/`).
 Section 3a describes failures found earlier on the 112-item provisional set, and says so. Test numbers come
 from the single test run (11 Dec, commit `8c17fcd`, tag `part-b-frozen`), graded with the rubric
-(`rag/grading/grading_sheet.csv`). Nothing was changed after the test run. Paste-ready text for the 5-page
-report is in sections 1-5; appendix A has the full tables.
+(`rag/grading/grading_sheet.csv`). One Step A rule was changed after the test run (section 4, "Post-test
+change to Step A"); every test and dev number in this file comes from the frozen version. Paste-ready text
+for the 5-page report is in sections 1-5; appendix A has the full tables.
 
 ## 1. What we built (report section 3)
 
@@ -30,6 +31,10 @@ paragraphs, and refuses when the answer is not there.
   - These last two rules came from the dev failure analysis (section 3a). They were kept because they
     refuse no answerable dev or tuning question; their retrieval gain on the final dev set is small
     (Table 1c).
+  - Exception, added after the test run (section 4): a question about what a document said, projected or
+    expected ("what did the ECB project for 2027?", "according to the September 2024 statement...") is not
+    refused as a forecast. If every year it names is after the corpus, the meetings of the latest corpus
+    year are searched, since they hold the latest projections.
   - An LLM rewrite of the query was built and measured: +0.024 hit@5 [0.000, +0.060] and +0.028 recall@10
     [+0.003, +0.054]. It is switched off, because it costs a second LLM call (0.7-1.5 s) on a budget that the
     2-vCPU machine already makes tight.
@@ -304,8 +309,9 @@ Whether the passages actually contain the answer is decided by the LLM.
 
 ### 3c. Failures on the test set
 
-Analysed after the single run; nothing was changed because of them. The ranks come from the retrieval trace
-in `rag/results_test.json`.
+Analysed after the single run. No change was made because of them: the one post-test change (section 4)
+concerns another kind of question and leaves the Step A plan of every test question as it was. The ranks
+come from the retrieval trace in `rag/results_test.json`.
 - Four of the 15 answerable questions miss the gold paragraph among the 5 passages (paragraph hit@5 11/15).
 - Two of them also miss the gold document (document hit@5 13/15).
 - Three of the four are graded wrong or partial: t14, t03 and t12.
@@ -338,7 +344,7 @@ in `rag/results_test.json`.
    and both graders marked it correct. Test gold paragraphs were chosen by hand (24 for 15 questions:
    1 to 5 each), without pooled judgments, so test hit@5 undercounts passages that answer the question.
 
-What we would try next (not done, since the system is frozen):
+What we would try next (not done: the test numbers describe the frozen version):
 - Relax a date filter one step when the LLM finds nothing (t14).
 - Give the LLM more passages per meeting for comparison and number questions (t03, t12).
 - Turn "the passages do not contain..." into a refusal, so the `refused` flag counts t03.
@@ -372,6 +378,22 @@ which component helps.
   rule needs a future tense ("will the Fed...", "what will..."), so an indirect forecast can still reach the
   LLM. On the 83 answerable dev questions plus the 6 tuning ones, the rules refuse none. On test, a date
   filter excluded the right meeting once (t14, section 3c).
+- **Post-test change to Step A.** One Step A rule was changed after the single test run.
+  - Why: questions about the banks' own published projections were refused. "What did the ECB project for
+    2027 inflation?" was refused as a date after the corpus, and "According to the ECB's September 2024
+    statement, what will inflation average in 2025?" as a forecast.
+  - The change: a question about what a document said, projected or expected ("did ... project / expect /
+    say", "according to the ... statement / minutes / account") skips the forecast refusal. When every year
+    it names is after the corpus, the meetings of the latest corpus year are searched. Real forecasts ("Will
+    the Fed cut rates in 2028?") and meetings after the corpus are still refused (`tests/test_query_reported.py`).
+  - Every test and dev number in this report comes from the frozen version (tag `part-b-frozen`, commit
+    `8c17fcd`). The test set was not run again.
+  - The change leaves the Step A plan (banks, date filters, refusal) of all 20 test, 10 tuning and 109 dev
+    questions as it was, so on these questions the changed code searches exactly as the frozen one did. This
+    was checked by comparing the plans only, without printing the question texts; `python -m
+    rag.audit_rules` also regenerates `rag/results/step_a_rules.json` byte for byte.
+  - The change itself was not evaluated on a separate question set: none of our questions exercises it, so
+    beyond its unit tests its effect on real projection questions is unmeasured.
 - **Repeated policy texts.** Kept once, at their latest meeting: a question restricted to an older set of
   minutes cannot find them there.
 - **Reproducibility.** Claude accepts no temperature setting with our SDK version. Reproducibility comes
