@@ -19,9 +19,11 @@ Usage:
 """
 from __future__ import annotations
 
+import argparse
 from pathlib import Path
 
 import pandas as pd
+from scipy.stats import spearmanr
 
 from classifier.predict import classify, model_name, tone_score
 
@@ -50,6 +52,11 @@ def summarise(table: pd.DataFrame, model: str) -> list[str]:
           "| bank | decision | meetings | mean tone | min | max |", "|---|---|---|---|---|---|"]
     for (bank, decision), g in table.groupby(["bank", "decision"]):
         md.append(f"| {bank} | {decision} | {len(g)} | {g.tone.mean():+.3f} | {g.tone.min():+.3f} | {g.tone.max():+.3f} |")
+    md += ["", "Spearman rank correlation between statement tone and the rate change in bp, per bank:", "",
+           "| bank | meetings | Spearman rho | p-value |", "|---|---|---|---|"]
+    for bank, g in table.groupby("bank"):
+        rho, p = spearmanr(g.tone, g.change_bp)
+        md.append(f"| {bank} | {len(g)} | {rho:.3f} | {p:.2g} |")
     md += ["", "Largest exceptions (candidates for the failure analysis):", ""]
     hikes = table[table.decision == "hike"].nsmallest(3, "tone")
     cuts = table[table.decision == "cut"].nlargest(3, "tone")
@@ -82,6 +89,7 @@ def plot(table: pd.DataFrame, path: Path) -> None:
 
 
 def main() -> None:
+    argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
     sentences = pd.read_csv(DATA / "sentences.csv")
     decisions = pd.read_csv(DATA / "decisions.csv")
     model = model_name()

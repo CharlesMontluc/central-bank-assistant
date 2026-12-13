@@ -160,13 +160,14 @@ def test_parse_rate():
 
 def test_decisions_match_known_meetings():
     table = build_decisions.build()
-    assert len(table) == 78 and "fed_statement_20250822" not in set(table["doc_id"])
+    assert len(table) == 79 and "fed_statement_20250822" not in set(table["doc_id"])
     row = lambda bank, date: table[(table.bank == bank) & (table.meeting_date == date)].iloc[0]
     assert (row("fed", "2022-06-15").decision, row("fed", "2022-06-15").change_bp) == ("hike", 75)
     assert (row("fed", "2024-09-18").decision, row("fed", "2024-09-18").change_bp) == ("cut", -50)
     assert row("ecb", "2022-03-10").decision == "hold"
     assert (row("ecb", "2024-09-12").decision, row("ecb", "2024-09-12").change_bp) == ("cut", -25)
     assert row("ecb", "2026-10-29").decision == "hold"
+    assert (row("fed", "2026-12-09").decision, row("fed", "2026-12-09").change_bp) == ("hike", 25)
 
 
 def test_tone_score_and_classify_format(monkeypatch):
