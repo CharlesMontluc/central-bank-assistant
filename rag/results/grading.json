@@ -1,0 +1,96 @@
+{
+ "grades_used": "final (after discussion)",
+ "systems": {
+  "rag": {
+   "answerable": 15,
+   "unanswerable": 5,
+   "correct": {
+    "k": 11,
+    "n": 15,
+    "share": 0.7333,
+    "ci95": [
+     0.4805,
+     0.891
+    ]
+   },
+   "correct_or_partial": {
+    "k": 13,
+    "n": 15,
+    "share": 0.8667,
+    "ci95": [
+     0.6212,
+     0.9626
+    ]
+   },
+   "false_refusals": {
+    "k": 1,
+    "n": 15
+   },
+   "correct_refusals": {
+    "k": 5,
+    "n": 5
+   },
+   "invented_on_unanswerable": {
+    "k": 0,
+    "n": 5
+   },
+   "errors": 0,
+   "citations_ok": {
+    "k": 14,
+    "n": 14,
+    "share": 1.0,
+    "ci95": [
+     0.7847,
+     1.0
+    ]
+   }
+  },
+  "no_rag": {
+   "answerable": 15,
+   "unanswerable": 5,
+   "correct": {
+    "k": 4,
+    "n": 15,
+    "share": 0.2667,
+    "ci95": [
+     0.109,
+     0.5195
+    ]
+   },
+   "correct_or_partial": {
+    "k": 7,
+    "n": 15,
+    "share": 0.4667,
+    "ci95": [
+     0.2481,
+     0.6988
+    ]
+   },
+   "false_refusals": {
+    "k": 0,
+    "n": 15
+   },
+   "correct_refusals": {
+    "k": 5,
+    "n": 5
+   },
+   "invented_on_unanswerable": {
+    "k": 0,
+    "n": 5
+   },
+   "errors": 0
+  }
+ },
+ "agreement_before_discussion": {
+  "accuracy": {
+   "n": 40,
+   "raw_agreement": 0.975,
+   "kappa": 0.9518
+  },
+  "citations_ok": {
+   "n": 14,
+   "raw_agreement": 1.0,
+   "kappa": 1.0
+  }
+ }
+}

@@ -3,7 +3,7 @@
 Two members grade every answer **independently**, then compare. Disagreements are settled by discussion and
 both original grades are kept. Grade from the question, the `expected` answer, the gold paragraphs and the
 cited passages, never from memory. The no-RAG baseline answers are graded the same way, in a separate pass.
-The grading sheet (`rag/results/grading_sheet.csv`) is written by the test run.
+The grading sheet (`rag/grading/grading_sheet.csv`) is written by the test run.
 
 ## 1. Answer accuracy (answerable questions, 15)
 
@@ -35,7 +35,18 @@ hit@5 is computed automatically; the note helps the failure analysis).
 - Answerable questions (15): `refused = true` is a **false refusal** and the answer is graded **wrong**.
 - `error` set (LLM failure): grade the answer as **wrong**, and report the number of errors separately.
 
-## 4. What is reported
+## 4. Filling in the sheet
+
+- `graderN_accuracy`: `correct`, `partial` or `wrong`, on every row. On an unanswerable question, `correct`
+  means a correct refusal and `wrong` an answer that makes up the missing content.
+- `graderN_citations_ok`: `yes` or `no` on every RAG row with `refused = False`; leave it empty (or `n/a`)
+  on the other rows.
+- After the discussion, add the columns `final_accuracy` and `final_citations_ok` with the agreed grades
+  (same values, every row). They can be left out only if the two graders agree everywhere.
+- Then run `python -m rag.score_grading`: it refuses to run while a grade is missing, and writes
+  `rag/results/grading.json` and `rag/results/grading.md` (Table 2 of part B).
+
+## 5. What is reported
 
 - Answer accuracy: share correct and share correct-or-partial on the 15 answerable questions, with 95%
   Wilson intervals. With n = 15, an interval is about ±25 points, so differences are read with care.

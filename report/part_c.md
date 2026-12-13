@@ -45,6 +45,10 @@ the Fed 2022+ slice (42 sentences, indicative only), in `classifier/results_test
 | (a) roberta-base, LLM labels | 0.575 [0.541, 0.607] | 0.563 | 0.604 | 0.690 |
 | Base model (frozen) + log. reg. | 0.529 [0.496, 0.558] | 0.508 | 0.581 | 0.676 |
 
+FOMC-RoBERTa (Shah et al., 2023), the finance-specific baseline, is missing from this table: the model is
+gated on Hugging Face and our access request was still pending when the evaluation was run. It is scored
+as soon as access is granted (section 5).
+
 Paired bootstrap tests against (b), macro-F1 difference on all 1,050 sentences:
 
 | Compared with (b) | Difference | p-value |
@@ -58,6 +62,10 @@ Paired bootstrap tests against (b), macro-F1 difference on all 1,050 sentences:
 What the numbers say:
 - **(b) is the retained model.** The handover made (a) the demo model unless (b) or (c) was clearly
   better; (b) beats (a) by 0.14 macro-F1 (p < 0.001), on both banks and on the ECB from 2022.
+  - **This choice was made on the test set.** The validation set (LLM labels) pointed to (a), see below;
+    we kept (b) because of its test score. (b)'s test score is therefore slightly optimistic: it is the
+    best of the three fine-tuned models on the very sentences used to pick it. With a 0.14 gap the choice
+    itself is not in doubt, but (b)'s 0.713 is an upper estimate of its score on new sentences.
 - **Fine-tuning works:** (b) is 0.18 above the frozen base model (p < 0.001).
 - **(b) matches the LLMs but does not beat them significantly.** It is 0.034 above the zero-shot prompt
   (p = 0.06) and 0.017 above the labeller (p = 0.31). The gain is practical rather than statistical: a
