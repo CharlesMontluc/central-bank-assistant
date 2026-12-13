@@ -25,7 +25,7 @@ groq
 google-genai
 
 # Demo
-gradio
+gradio==6.33.0
 
 # Utilities
 matplotlib
