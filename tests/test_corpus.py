@@ -204,6 +204,7 @@ def test_dollar_roll_query_finds_the_kept_passage(real_docs):
                                                 if any("dollar roll" in text for _, text in d.paragraphs))
 
 
+@pytest.mark.network
 @pytest.mark.integration
 def test_dollar_roll_query_finds_the_kept_passage_in_the_built_index():
     from sentence_transformers import SentenceTransformer
@@ -260,6 +261,7 @@ def test_lookup_finds_passages_containing_every_term(real_docs):
 
 # --------------------------------------------------------------------------- one-command build (d)
 
+@pytest.mark.network
 @pytest.mark.integration
 def test_index_rebuilds_with_one_command(tmp_path):
     keep = {"ecb_statement_20261029", "ecb_account_20261126", "fed_statement_20250822"}
