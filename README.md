@@ -11,7 +11,7 @@ pinned: false
 
 # Central Bank Communications Assistant
 
-**Live demo:** _Hugging Face Space link added after deployment._
+**Live demo:** https://huggingface.co/spaces/lucasmd9/central-bank-assistant
 
 Ask a question about Federal Reserve or ECB monetary policy and get a short answer drawn only from 159
 official documents: FOMC statements and minutes, ECB monetary policy statements and accounts, from the ECB
