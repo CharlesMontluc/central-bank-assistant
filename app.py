@@ -86,6 +86,9 @@ with gr.Blocks(title="Central Bank Communications Assistant") as demo:
         bank = gr.Radio(["All", "Fed", "ECB"], value="All", label="Central bank", scale=1)
     button = gr.Button("Ask", variant="primary")
     gr.Examples(EXAMPLES, inputs=[question, bank])
+    gr.Markdown("The first two examples are answered from the documents, with citations. "
+                "The last two are refused on purpose: stablecoins are not in that statement, "
+                "and the assistant does not make forecasts. Try your own question, including one the documents cannot answer.")
     output = gr.Markdown()
     gr.Markdown("## Sources and tone\nTone describes the wording of the sentence (a model estimate), not a "
                 "market forecast. No investment advice.")
